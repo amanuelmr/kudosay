@@ -401,10 +401,8 @@
     "closeFilters": "Close filters",
     "typeLabel": "Type",
     "minRating": "Minimum rating",
-    "verification": "Verification",
     "verifiedOnly": "Verified only",
     "clearAll": "Clear all",
-    "apply": "Apply",
     "type": {
       "business": "Business",
       "location": "Location",
@@ -422,7 +420,10 @@
     "browseCategories": "Browse by category",
     "noResultsTitle": "No places found",
     "noResultsBody": "Nothing matches “{{query}}”. Check the spelling or try a shorter name.",
-    "noResultsFiltered": "Nothing matches “{{query}}” with these filters. Try removing one."
+    "noResultsFiltered": "Nothing matches “{{query}}” with these filters. Try removing one.",
+    "anyRating": "Any",
+    "verifiedOnlyHint": "Only places whose business has been verified.",
+    "showResults": "Show results"
   },
   "discover": {
     "categories": "Categories",

@@ -401,10 +401,8 @@
     "closeFilters": "ማጣሪያዎችን ዝጋ",
     "typeLabel": "ዓይነት",
     "minRating": "ዝቅተኛ ደረጃ",
-    "verification": "ማረጋገጫ",
     "verifiedOnly": "የተረጋገጡ ብቻ",
     "clearAll": "ሁሉንም አጽዳ",
-    "apply": "ተግብር",
     "type": {
       "business": "ንግድ",
       "location": "ቦታ",
@@ -422,7 +420,10 @@
     "browseCategories": "በምድብ ያስሱ",
     "noResultsTitle": "ምንም ቦታ አልተገኘም",
     "noResultsBody": "ከ“{{query}}” ጋር የሚዛመድ የለም። አጻጻፉን ያረጋግጡ ወይም አጭር ስም ይሞክሩ።",
-    "noResultsFiltered": "በእነዚህ ማጣሪያዎች ከ“{{query}}” ጋር የሚዛመድ የለም። አንዱን ያስወግዱ።"
+    "noResultsFiltered": "በእነዚህ ማጣሪያዎች ከ“{{query}}” ጋር የሚዛመድ የለም። አንዱን ያስወግዱ።",
+    "anyRating": "ማንኛውም",
+    "verifiedOnlyHint": "ንግዳቸው የተረጋገጠ ቦታዎች ብቻ።",
+    "showResults": "ውጤቶችን አሳይ"
   },
   "discover": {
     "categories": "ምድቦች",
