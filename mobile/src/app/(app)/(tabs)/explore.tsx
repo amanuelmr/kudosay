@@ -82,6 +82,12 @@ export default function ExploreScreen() {
             selected={activeFilterCount > 0}
             onPress={() => setSheetVisible(true)}
           />
+          {filters.category ? (
+            <FilterChip label={selectedCategory ?? t('search.category')} icon="x" selected onPress={() => clear('category')} />
+          ) : null}
+          {filters.type ? (
+            <FilterChip label={t(`search.type.${filters.type}`)} icon="x" selected onPress={() => clear('type')} />
+          ) : null}
           <FilterChip
             label={t('search.verifiedOnly')}
             selected={!!filters.verified}
@@ -94,15 +100,15 @@ export default function ExploreScreen() {
               setFilters((prev) => ({ ...prev, minRating: prev.minRating === undefined ? QUICK_MIN_RATING : undefined }))
             }
           />
-          {filters.category ? (
-            <FilterChip label={selectedCategory ?? t('search.category')} icon="x" selected onPress={() => clear('category')} />
-          ) : null}
-          {filters.type ? (
-            <FilterChip label={t(`search.type.${filters.type}`)} icon="x" selected onPress={() => clear('type')} />
-          ) : null}
         </ScrollView>
 
-        {!searching ? (
+        {!searching && selectedCategory ? (
+          <EmptyState
+            icon="search"
+            title={t('search.inCategoryTitle', { name: selectedCategory })}
+            body={t('search.inCategoryBody')}
+          />
+        ) : !searching ? (
           <BrowseCategories />
         ) : results.isPending ? (
           <View style={styles.inset}>

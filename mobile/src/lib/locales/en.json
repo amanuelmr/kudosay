@@ -185,7 +185,11 @@
     "respond": "Respond"
   },
   "category": {
-    "empty": "Nothing in this category yet."
+    "empty": "Nothing in this category yet.",
+    "subtitle_one": "{{count}} place, best rated first",
+    "subtitle_other": "{{count}} places, best rated first",
+    "emptyBody": "Know a good one? Add it so others can find it.",
+    "search": "Search in {{name}}"
   },
   "review": {
     "updateYours": "Update your review",
@@ -423,7 +427,9 @@
     "noResultsFiltered": "Nothing matches “{{query}}” with these filters. Try removing one.",
     "anyRating": "Any",
     "verifiedOnlyHint": "Only places whose business has been verified.",
-    "showResults": "Show results"
+    "showResults": "Show results",
+    "inCategoryTitle": "Search in {{name}}",
+    "inCategoryBody": "Type at least 2 letters of a place’s name."
   },
   "discover": {
     "categories": "Categories",

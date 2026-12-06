@@ -185,7 +185,11 @@
     "respond": "ምላሽ ስጥ"
   },
   "category": {
-    "empty": "በዚህ ምድብ ውስጥ እስካሁን ምንም የለም።"
+    "empty": "በዚህ ምድብ ውስጥ እስካሁን ምንም የለም።",
+    "subtitle_one": "{{count}} ቦታ፣ ከፍተኛ ደረጃ ያለው መጀመሪያ",
+    "subtitle_other": "{{count}} ቦታዎች፣ ከፍተኛ ደረጃ ያላቸው መጀመሪያ",
+    "emptyBody": "ጥሩ ቦታ ያውቃሉ? ሌሎች እንዲያገኙት ያክሉት።",
+    "search": "በ{{name}} ውስጥ ይፈልጉ"
   },
   "review": {
     "updateYours": "ግምገማዎን ያዘምኑ",
@@ -423,7 +427,9 @@
     "noResultsFiltered": "በእነዚህ ማጣሪያዎች ከ“{{query}}” ጋር የሚዛመድ የለም። አንዱን ያስወግዱ።",
     "anyRating": "ማንኛውም",
     "verifiedOnlyHint": "ንግዳቸው የተረጋገጠ ቦታዎች ብቻ።",
-    "showResults": "ውጤቶችን አሳይ"
+    "showResults": "ውጤቶችን አሳይ",
+    "inCategoryTitle": "በ{{name}} ውስጥ ይፈልጉ",
+    "inCategoryBody": "የቦታውን ስም ቢያንስ 2 ፊደሎች ይጻፉ።"
   },
   "discover": {
     "categories": "ምድቦች",
