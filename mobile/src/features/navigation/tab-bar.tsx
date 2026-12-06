@@ -161,7 +161,12 @@ const styles = StyleSheet.create({
     lineHeight: 12,
     fontWeight: 800,
   },
+  // Full width of the tab, centred inside. Sized to its own text, Android
+  // can measure a label a few pixels short after its weight changes or the
+  // bar remounts, and cut it to "Activ…".
   label: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
     fontSize: 11,
     lineHeight: 14,
   },
