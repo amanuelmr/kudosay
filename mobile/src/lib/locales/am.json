@@ -22,7 +22,8 @@
     "optional": "አማራጭ",
     "share": "አጋራ",
     "unnamed": "ስም የሌለው",
-    "save": "አስቀምጥ"
+    "save": "አስቀምጥ",
+    "clearSearch": "ፍለጋውን አጽዳ"
   },
   "nav": {
     "search": "ፈልግ",
@@ -413,7 +414,15 @@
       "repair_provider": "ጥገና አቅራቢ",
       "restaurant": "ምግብ ቤት",
       "cafe": "ካፌ"
-    }
+    },
+    "filtersCount": "ማጣሪያዎች · {{count}}",
+    "ratingAtLeast": "{{rating}}+ ★",
+    "resultCount_one": "{{count}} ቦታ",
+    "resultCount_other": "{{count}} ቦታዎች",
+    "browseCategories": "በምድብ ያስሱ",
+    "noResultsTitle": "ምንም ቦታ አልተገኘም",
+    "noResultsBody": "ከ“{{query}}” ጋር የሚዛመድ የለም። አጻጻፉን ያረጋግጡ ወይም አጭር ስም ይሞክሩ።",
+    "noResultsFiltered": "በእነዚህ ማጣሪያዎች ከ“{{query}}” ጋር የሚዛመድ የለም። አንዱን ያስወግዱ።"
   },
   "discover": {
     "categories": "ምድቦች",

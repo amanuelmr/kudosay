@@ -22,7 +22,8 @@
     "optional": "Optional",
     "share": "Share",
     "unnamed": "Unnamed",
-    "save": "Save"
+    "save": "Save",
+    "clearSearch": "Clear search"
   },
   "nav": {
     "search": "Search",
@@ -413,7 +414,15 @@
       "repair_provider": "Repair provider",
       "restaurant": "Restaurant",
       "cafe": "Café"
-    }
+    },
+    "filtersCount": "Filters · {{count}}",
+    "ratingAtLeast": "{{rating}}+ ★",
+    "resultCount_one": "{{count}} place",
+    "resultCount_other": "{{count}} places",
+    "browseCategories": "Browse by category",
+    "noResultsTitle": "No places found",
+    "noResultsBody": "Nothing matches “{{query}}”. Check the spelling or try a shorter name.",
+    "noResultsFiltered": "Nothing matches “{{query}}” with these filters. Try removing one."
   },
   "discover": {
     "categories": "Categories",

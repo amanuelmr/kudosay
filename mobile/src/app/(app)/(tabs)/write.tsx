@@ -1,19 +1,17 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useRequireSignIn } from '@/auth/use-require-sign-in';
-import { Icon } from '@/components/icon';
+import { SearchField } from '@/components/search-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { AddPlaceLink } from '@/features/places/add-place-link';
 import { useSearchTargets } from '@/features/search/queries';
 import { TargetCard } from '@/features/targets/target-card';
-import { useTheme } from '@/hooks/use-theme';
-import { fontFamilyFor } from '@/lib/fonts';
 
 /**
  * The Review tab: pick the place, then the usual review steps. Reading
@@ -21,8 +19,7 @@ import { fontFamilyFor } from '@/lib/fonts';
  * in first and then carries straight on to the form.
  */
 export default function WriteScreen() {
-  const { t, i18n } = useTranslation();
-  const theme = useTheme();
+  const { t } = useTranslation();
   const requireSignIn = useRequireSignIn();
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -42,18 +39,7 @@ export default function WriteScreen() {
           <ThemedText type="title" accessibilityRole="header">
             {t('nav.writeReview')}
           </ThemedText>
-          <View style={[styles.search, { backgroundColor: theme.backgroundElement }]}>
-            <Icon name="search" size={20} color="textSecondary" />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={t('write.placeholder')}
-              placeholderTextColor={theme.textSecondary}
-              accessibilityLabel={t('write.placeholder')}
-              returnKeyType="search"
-              style={[styles.input, { color: theme.text, fontFamily: fontFamilyFor(400, i18n.language === 'am') }]}
-            />
-          </View>
+          <SearchField value={query} onChangeText={setQuery} placeholder={t('write.placeholder')} />
         </View>
 
         {!searching ? (
@@ -107,19 +93,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     gap: Spacing.three,
-  },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 48,
-    borderRadius: Radius.button,
-    paddingHorizontal: 14,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    minHeight: 48,
   },
   intro: {
     paddingHorizontal: Spacing.four,
