@@ -24,7 +24,7 @@ export function CategoryTile({ name, code, onPress }: CategoryTileProps) {
       <View style={[styles.iconWrap, { backgroundColor: theme.backgroundElement }]}>
         <Icon name={categoryIcon(code)} size={26} color="text" strokeWidth={1.8} />
       </View>
-      <ThemedText type="caption" numberOfLines={2} style={styles.label}>
+      <ThemedText type="caption" numberOfLines={3} style={styles.label}>
         {name}
       </ThemedText>
     </Pressable>
