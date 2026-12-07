@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { Icon, type IconName } from '@/components/icon';
@@ -11,6 +11,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { categoryIcon } from '@/features/categories/category-style';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettings } from '@/lib/settings';
+import { dialablePhone, directionsUrl, websiteUrl } from './place-links';
 
 type Target = components['schemas']['Target'];
 
@@ -73,40 +74,29 @@ type PlaceAction = { key: string; icon: IconName; label: string; url: string };
 /** Only the ways to reach a place it has data for: no dead buttons. */
 function placeActions(target: Target, t: (key: string) => string): PlaceAction[] {
   const actions: PlaceAction[] = [];
-  const phone = target.phone?.replace(/[^\d+]/g, '');
+  const phone = dialablePhone(target.phone);
   if (phone) actions.push({ key: 'call', icon: 'phone', label: t('place.call'), url: `tel:${phone}` });
   if (target.latitude != null && target.longitude != null) {
     actions.push({
       key: 'directions',
       icon: 'navigation',
       label: t('place.directions'),
-      url: directionsUrl(target.latitude, target.longitude, target.name ?? ''),
+      url: directionsUrl(target.latitude, target.longitude, target.name ?? '', Platform.OS === 'ios' ? 'ios' : 'android'),
     });
   }
-  const website = target.website?.trim();
-  if (website) {
-    actions.push({
-      key: 'website',
-      icon: 'globe',
-      label: t('place.website'),
-      url: /^https?:\/\//i.test(website) ? website : `https://${website}`,
-    });
-  }
+  const website = websiteUrl(target.website);
+  if (website) actions.push({ key: 'website', icon: 'globe', label: t('place.website'), url: website });
   return actions;
-}
-
-function directionsUrl(latitude: number, longitude: number, name: string): string {
-  const label = encodeURIComponent(name);
-  return Platform.OS === 'ios'
-    ? `maps:?q=${label}&ll=${latitude},${longitude}`
-    : `geo:${latitude},${longitude}?q=${latitude},${longitude}(${label})`;
 }
 
 function ActionButton({ icon, label, url }: Omit<PlaceAction, 'key'>) {
   const theme = useTheme();
+  const { t } = useTranslation();
   return (
     <Pressable
-      onPress={() => Linking.openURL(url).catch(() => undefined)}
+      // Said out loud rather than swallowed: a phone with no dialer, maps or
+      // browser app (a tablet, a locked-down work phone) can't open the link.
+      onPress={() => Linking.openURL(url).catch(() => Alert.alert(label, t('place.openFailed')))}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [

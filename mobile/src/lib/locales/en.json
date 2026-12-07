@@ -385,7 +385,8 @@
     "filterByRating_other": "Show {{rating}}-star reviews, {{count}} reviews",
     "ratingFilter": "{{rating}}★ only",
     "showAllReviews": "Show all reviews",
-    "beFirstBody": "Tell others what it was like: it helps people decide."
+    "beFirstBody": "Tell others what it was like: it helps people decide.",
+    "openFailed": "Couldn't open this on your phone."
   },
   "tabs": {
     "home": "Home",

@@ -385,7 +385,8 @@
     "filterByRating_other": "የ{{rating}}-ኮከብ ግምገማዎችን አሳይ፣ {{count}} ግምገማዎች",
     "ratingFilter": "{{rating}}★ ብቻ",
     "showAllReviews": "ሁሉንም ግምገማዎች አሳይ",
-    "beFirstBody": "ምን እንደሚመስል ለሌሎች ይንገሩ፤ ሰዎች እንዲወስኑ ይረዳል።"
+    "beFirstBody": "ምን እንደሚመስል ለሌሎች ይንገሩ፤ ሰዎች እንዲወስኑ ይረዳል።",
+    "openFailed": "ይህን በስልክዎ መክፈት አልተቻለም።"
   },
   "tabs": {
     "home": "መነሻ",
