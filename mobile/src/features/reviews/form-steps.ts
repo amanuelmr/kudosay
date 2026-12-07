@@ -4,7 +4,8 @@ import { experienceDateError, parsePrice } from './validation';
 // Rating → criteria → text & photos → details (context + disclosure).
 // Context and disclosure share the last step: disclosure stays on screen
 // (it is trust-critical), but neither needs a page of its own.
-export const REVIEW_STEP_COUNT = 4;
+export const REVIEW_STEP_NAMES = ['rating', 'criteria', 'text', 'details'] as const;
+export const REVIEW_STEP_COUNT = REVIEW_STEP_NAMES.length;
 export const MIN_BODY_LENGTH = 20;
 
 export function canProceedFromStep(
