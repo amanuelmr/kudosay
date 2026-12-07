@@ -9,16 +9,32 @@ export function RatingStep({ value, onChange }: { value?: number; onChange: (rat
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <ThemedText type="subtitle">{t('review.ratingTitle')}</ThemedText>
-      <StarPicker value={value} onChange={onChange} size={40} label={t('review.ratingLabel')} />
-      {value ? <ThemedText themeColor="textSecondary">{t(`review.rating.${value}`)}</ThemedText> : null}
+      <ThemedText type="title" accessibilityRole="header" style={styles.center}>
+        {t('review.ratingTitle')}
+      </ThemedText>
+      <StarPicker value={value} onChange={onChange} size={44} label={t('review.ratingLabel')} />
+      {/* Always takes the same height, so picking a star doesn't move the stars. */}
+      <ThemedText
+        type={value ? 'subtitle' : 'default'}
+        themeColor={value ? 'text' : 'textSecondary'}
+        accessibilityLiveRegion="polite"
+        style={[styles.center, styles.verdict]}>
+        {value ? t(`review.rating.${value}`) : t('review.ratingHint')}
+      </ThemedText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: Spacing.three,
     alignItems: 'center',
+    gap: Spacing.four,
+    paddingTop: Spacing.five,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  verdict: {
+    minHeight: 26,
   },
 });

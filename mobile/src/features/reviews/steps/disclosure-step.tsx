@@ -1,13 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { components } from '@/api/schema';
+import { Card } from '@/components/card';
+import { Icon } from '@/components/icon';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { ChipGroup } from '../chip-group';
 import { INCENTIVE_TYPES, MATERIAL_CONNECTIONS } from '../types';
 
+// Trust-critical (docs/moderation-policy.md §6), so it gets its own card
+// rather than reading as two more optional questions.
 export function DisclosureStep({
   incentiveType,
   materialConnection,
@@ -23,7 +27,6 @@ export function DisclosureStep({
   onChangeMaterialConnection: (value: components['schemas']['MaterialConnection']) => void;
   onChangeDisclosureDetails: (value: string) => void;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const incentiveOptions = INCENTIVE_TYPES.map((value) => ({ value, label: t(`disclosure.incentiveOption.${value}`) }));
   const connectionOptions = MATERIAL_CONNECTIONS.map((value) => ({
@@ -34,11 +37,18 @@ export function DisclosureStep({
   const detailsRequired = incentiveType === 'other' || materialConnection === 'other';
 
   return (
-    <View style={styles.container}>
-      <ThemedText type="subtitle">{t('disclosure.title')}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {t('disclosure.body')}
-      </ThemedText>
+    <Card style={styles.card}>
+      <View style={styles.heading}>
+        <View style={styles.titleRow}>
+          <Icon name="shield" size={20} color="text" />
+          <ThemedText type="headline" accessibilityRole="header" style={styles.title}>
+            {t('disclosure.title')}
+          </ThemedText>
+        </View>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('disclosure.body')}
+        </ThemedText>
+      </View>
 
       <View style={styles.field}>
         <ThemedText type="smallBold">{t('disclosure.incentiveQuestion')}</ThemedText>
@@ -51,33 +61,33 @@ export function DisclosureStep({
       </View>
 
       {needsDetails ? (
-        <View style={styles.field}>
-          <ThemedText type="smallBold">{t(detailsRequired ? 'disclosure.details' : 'disclosure.detailsOptional')}</ThemedText>
-          <TextInput
-            value={disclosureDetails}
-            onChangeText={onChangeDisclosureDetails}
-            placeholder={t('disclosure.detailsPlaceholder')}
-            placeholderTextColor={theme.textSecondary}
-            accessibilityLabel={t(detailsRequired ? 'disclosure.details' : 'disclosure.detailsOptional')}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          />
-        </View>
+        <TextField
+          label={t(detailsRequired ? 'disclosure.details' : 'disclosure.detailsOptional')}
+          value={disclosureDetails}
+          onChangeText={onChangeDisclosureDetails}
+          placeholder={t('disclosure.detailsPlaceholder')}
+        />
       ) : null}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
     gap: Spacing.four,
   },
-  field: {
+  heading: {
+    gap: Spacing.one,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.two,
   },
-  input: {
-    minHeight: 44,
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
+  title: {
+    flex: 1,
+  },
+  field: {
+    gap: Spacing.twoHalf,
   },
 });

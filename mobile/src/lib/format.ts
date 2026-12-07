@@ -14,6 +14,20 @@ export function formatDate(value: string | Date, language?: string): string {
   return new Intl.DateTimeFormat(locale(language), { ...BASE, dateStyle: 'medium' }).format(new Date(value));
 }
 
+/** "December 2026", for a calendar's heading. */
+export function formatMonthYear(year: number, month: number, language?: string): string {
+  return new Intl.DateTimeFormat(locale(language), { ...BASE, month: 'long', year: 'numeric' }).format(
+    new Date(year, month, 1)
+  );
+}
+
+/** Short weekday names from Sunday to Saturday, for a calendar's column heads. */
+export function weekdayNames(language?: string): string[] {
+  const format = new Intl.DateTimeFormat(locale(language), { ...BASE, weekday: 'narrow' });
+  // Jan 4, 2026 is a Sunday.
+  return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 0, 4 + i)));
+}
+
 export function formatDateTime(value: string | Date, language?: string): string {
   return new Intl.DateTimeFormat(locale(language), { ...BASE, dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(value)
