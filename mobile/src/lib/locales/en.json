@@ -23,7 +23,8 @@
     "share": "Share",
     "unnamed": "Unnamed",
     "save": "Save",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "loading": "Loading"
   },
   "nav": {
     "search": "Search",
@@ -271,7 +272,9 @@
       "low": "What went wrong? Did you raise it, and was it resolved?",
       "mid": "What was good, and what could have been better?",
       "high": "What stood out? Mention anything worth ordering, asking for, or knowing before you go."
-    }
+    },
+    "verifiedVisit": "Verified visit",
+    "edited": "Edited"
   },
   "report": {
     "title": "Report review",
@@ -371,6 +374,19 @@
       "lowest": "Lowest rated",
       "most_helpful": "Most helpful"
     }
+  },
+  "place": {
+    "call": "Call",
+    "directions": "Directions",
+    "website": "Website",
+    "reviews": "Reviews",
+    "recommend": "{{percent}}% would recommend it",
+    "filterByRating_one": "Show {{rating}}-star reviews, {{count}} review",
+    "filterByRating_other": "Show {{rating}}-star reviews, {{count}} reviews",
+    "ratingFilter": "{{rating}}★ only",
+    "showAllReviews": "Show all reviews",
+    "beFirstBody": "Tell others what it was like: it helps people decide.",
+    "openFailed": "Couldn't open this on your phone."
   },
   "tabs": {
     "home": "Home",

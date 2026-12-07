@@ -23,7 +23,8 @@
     "share": "አጋራ",
     "unnamed": "ስም የሌለው",
     "save": "አስቀምጥ",
-    "clearSearch": "ፍለጋውን አጽዳ"
+    "clearSearch": "ፍለጋውን አጽዳ",
+    "loading": "በመጫን ላይ"
   },
   "nav": {
     "search": "ፈልግ",
@@ -271,7 +272,9 @@
       "low": "ምን ችግር ተፈጠረ? አሳውቀዋል? ተፈቷል?",
       "mid": "ምን ጥሩ ነበር? ምን የተሻለ ሊሆን ይችል ነበር?",
       "high": "ምን ጎልቶ ታየዎት? ሊታዘዝ፣ ሊጠየቅ ወይም ከመሄድ በፊት ሊታወቅ የሚገባ ነገር ካለ ይጥቀሱ።"
-    }
+    },
+    "verifiedVisit": "የተረጋገጠ ጉብኝት",
+    "edited": "ተስተካክሏል"
   },
   "report": {
     "title": "ግምገማ ሪፖርት አድርግ",
@@ -371,6 +374,19 @@
       "lowest": "ዝቅተኛ ደረጃ",
       "most_helpful": "በጣም ጠቃሚ"
     }
+  },
+  "place": {
+    "call": "ይደውሉ",
+    "directions": "አቅጣጫ",
+    "website": "ድረ-ገጽ",
+    "reviews": "ግምገማዎች",
+    "recommend": "{{percent}}% ይመክሩታል",
+    "filterByRating_one": "የ{{rating}}-ኮከብ ግምገማዎችን አሳይ፣ {{count}} ግምገማ",
+    "filterByRating_other": "የ{{rating}}-ኮከብ ግምገማዎችን አሳይ፣ {{count}} ግምገማዎች",
+    "ratingFilter": "{{rating}}★ ብቻ",
+    "showAllReviews": "ሁሉንም ግምገማዎች አሳይ",
+    "beFirstBody": "ምን እንደሚመስል ለሌሎች ይንገሩ፤ ሰዎች እንዲወስኑ ይረዳል።",
+    "openFailed": "ይህን በስልክዎ መክፈት አልተቻለም።"
   },
   "tabs": {
     "home": "መነሻ",
