@@ -188,6 +188,7 @@
     "empty": "Nothing in this category yet.",
     "subtitle_one": "{{count}} place, best rated first",
     "subtitle_other": "{{count}} places, best rated first",
+    "subtitleTop": "Top {{count}} places, best rated first",
     "emptyBody": "Know a good one? Add it so others can find it.",
     "search": "Search in {{name}}"
   },

@@ -12,7 +12,7 @@ import { Spacing } from '@/constants/theme';
 import { categoryIcon } from '@/features/categories/category-style';
 import { AddPlaceLink } from '@/features/places/add-place-link';
 import { categoryName } from '@/features/targets/category-name';
-import { useCategories, useCategoryTargets } from '@/features/targets/queries';
+import { CATEGORY_PAGE_SIZE, useCategories, useCategoryTargets } from '@/features/targets/queries';
 import { TargetCard } from '@/features/targets/target-card';
 import { TargetListSeparator, TargetListSkeleton } from '@/features/targets/target-list';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,7 +58,9 @@ export default function CategoryScreen() {
               </ThemedText>
               {targets.isSuccess && targets.data.length > 0 ? (
                 <ThemedText type="small" themeColor="textSecondary">
-                  {t('category.subtitle', { count: targets.data.length })}
+                  {targets.data.length >= CATEGORY_PAGE_SIZE
+                    ? t('category.subtitleTop', { count: targets.data.length })
+                    : t('category.subtitle', { count: targets.data.length })}
                 </ThemedText>
               ) : null}
             </View>
