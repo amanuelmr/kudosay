@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { criteriaView } from '../form-steps';
 import { useCriteria } from '../queries';
 import { StarPicker } from '../star-picker';
 
@@ -33,7 +34,9 @@ export function CriteriaStep({
     </View>
   );
 
-  if (criteria.isPending) {
+  const view = criteriaView(criteria);
+
+  if (view === 'loading') {
     return (
       <View style={styles.container} accessibilityLabel={t('common.loading')}>
         {heading}
@@ -47,16 +50,16 @@ export function CriteriaStep({
     );
   }
 
-  // Nothing to rate here, or the list didn't load: the step can be skipped
+  // Nothing to rate here, or the list never loaded: the step can be skipped
   // either way (required criteria only block Next once they're known).
-  if (criteria.isError || criteria.data.length === 0) {
+  if (view !== 'pickers') {
     return (
       <View style={styles.container}>
         {heading}
         <View style={[styles.note, { backgroundColor: theme.backgroundElement }]}>
           <Icon name="info" size={16} color="textSecondary" />
           <ThemedText type="small" themeColor="textSecondary" style={styles.noteText}>
-            {t(criteria.isError ? 'review.criteriaError' : 'review.criteriaNone')}
+            {t(view === 'error' ? 'review.criteriaError' : 'review.criteriaNone')}
           </ThemedText>
         </View>
       </View>
@@ -67,7 +70,7 @@ export function CriteriaStep({
     <View style={styles.container}>
       {heading}
       <View>
-        {criteria.data.map((criterion, index) => (
+        {(criteria.data ?? []).map((criterion, index) => (
           <View
             key={criterion.code ?? index}
             style={[styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border }]}>

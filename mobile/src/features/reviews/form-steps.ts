@@ -1,3 +1,4 @@
+import type { components } from '@/api/schema';
 import type { ReviewFormState } from './types';
 import { experienceDateError, parsePrice } from './validation';
 
@@ -31,6 +32,32 @@ export function canProceedFromStep(
     default:
       return false;
   }
+}
+
+type Criterion = components['schemas']['Criterion'];
+type CriteriaQuery = { data?: Criterion[]; isError: boolean };
+
+/**
+ * What the criteria step shows. Cached criteria win over an error: a failed
+ * background refetch keeps the old data, and the pickers must stay on screen
+ * because required ones still have to be rated to go on.
+ */
+export function criteriaView(query: CriteriaQuery): 'loading' | 'pickers' | 'none' | 'error' {
+  if (query.data) return query.data.length > 0 ? 'pickers' : 'none';
+  return query.isError ? 'error' : 'loading';
+}
+
+/** The criteria step's input to canProceedFromStep, from the same view the step shows. */
+export function criteriaGate(
+  query: CriteriaQuery,
+  scores: Record<string, number>
+): { pending: boolean; missingRequired: number } {
+  const view = criteriaView(query);
+  const missing =
+    view === 'pickers'
+      ? (query.data ?? []).filter((criterion) => criterion.required && criterion.code && !scores[criterion.code])
+      : [];
+  return { pending: view === 'loading', missingRequired: missing.length };
 }
 
 /** A local calendar date as YYYY-MM-DD (the format experience_date takes). */
@@ -74,11 +101,27 @@ export function shiftMonth({ year, month }: CalendarMonth, by: number): Calendar
   return { year: date.getFullYear(), month: date.getMonth() };
 }
 
-/** The month an experience_date falls in, or this month when there isn't a valid one. */
+/** Months since year 0, for comparing two months. */
+function monthIndex({ year, month }: CalendarMonth): number {
+  return year * 12 + month;
+}
+
+/** True for this month and any later one: the calendar goes no further forward. */
+export function isAtOrAfterMonth(shown: CalendarMonth, today: Date = new Date()): boolean {
+  return monthIndex(shown) >= monthIndex({ year: today.getFullYear(), month: today.getMonth() });
+}
+
+/**
+ * The month the calendar opens on: the experience_date's, but never later
+ * than this month (an old draft can hold a typed future date), and this
+ * month when there isn't a valid date.
+ */
 export function monthOf(value: string, today: Date = new Date()): CalendarMonth {
+  const current = { year: today.getFullYear(), month: today.getMonth() };
   const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value.trim());
-  if (match) return { year: Number(match[1]), month: Number(match[2]) - 1 };
-  return { year: today.getFullYear(), month: today.getMonth() };
+  if (!match) return current;
+  const month = { year: Number(match[1]), month: Number(match[2]) - 1 };
+  return monthIndex(month) > monthIndex(current) ? current : month;
 }
 
 export type WritingPrompt = 'low' | 'mid' | 'high';

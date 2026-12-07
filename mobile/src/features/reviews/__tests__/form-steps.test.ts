@@ -1,7 +1,10 @@
 import {
   canProceedFromStep,
+  criteriaGate,
+  criteriaView,
   dateChoiceFor,
   daysAgo,
+  isAtOrAfterMonth,
   monthCells,
   monthOf,
   REVIEW_STEP_COUNT,
@@ -90,5 +93,54 @@ describe('the date calendar', () => {
     expect(monthOf('2026-03-15', today)).toEqual({ year: 2026, month: 2 });
     expect(monthOf('', today)).toEqual({ year: 2026, month: 9 });
     expect(monthOf('15/03/2026', today)).toEqual({ year: 2026, month: 9 });
+  });
+
+  it('never opens on a month after this one', () => {
+    // An old draft can hold a typed future date.
+    expect(monthOf('2027-03-10', today)).toEqual({ year: 2026, month: 9 });
+  });
+
+  it('stops going forward at this month, across a year boundary too', () => {
+    expect(isAtOrAfterMonth({ year: 2026, month: 8 }, today)).toBe(false);
+    expect(isAtOrAfterMonth({ year: 2026, month: 9 }, today)).toBe(true);
+    expect(isAtOrAfterMonth({ year: 2027, month: 0 }, today)).toBe(true);
+    expect(isAtOrAfterMonth({ year: 2025, month: 11 }, today)).toBe(false);
+  });
+});
+
+describe('the criteria step', () => {
+  const taste = { code: 'taste', name: 'Taste', required: true };
+  const value = { code: 'value', name: 'Value', required: false };
+
+  it('keeps the pickers when a refetch fails but required criteria are cached', () => {
+    const query = { data: [taste, value], isError: true };
+    expect(criteriaView(query)).toBe('pickers');
+    // Not skippable: the cached required criterion still has to be rated...
+    expect(canProceedFromStep(1, form({}), criteriaGate(query, {}))).toBe(false);
+    // ...and once it is, Next opens.
+    const scores = { taste: 4 };
+    expect(canProceedFromStep(1, form({ criterionScores: scores }), criteriaGate(query, scores))).toBe(true);
+  });
+
+  it('lets the step be skipped when the criteria never loaded', () => {
+    const query = { data: undefined, isError: true };
+    expect(criteriaView(query)).toBe('error');
+    expect(criteriaGate(query, {})).toEqual({ pending: false, missingRequired: 0 });
+  });
+
+  it('waits while the criteria first load', () => {
+    const query = { data: undefined, isError: false };
+    expect(criteriaView(query)).toBe('loading');
+    expect(criteriaGate(query, {}).pending).toBe(true);
+  });
+
+  it('has nothing to rate for a category without criteria', () => {
+    expect(criteriaView({ data: [], isError: false })).toBe('none');
+    expect(criteriaGate({ data: [], isError: false }, {})).toEqual({ pending: false, missingRequired: 0 });
+  });
+
+  it('only counts required criteria that are still unrated', () => {
+    expect(criteriaGate({ data: [taste, value], isError: false }, {}).missingRequired).toBe(1);
+    expect(criteriaGate({ data: [taste, value], isError: false }, { taste: 2 }).missingRequired).toBe(0);
   });
 });

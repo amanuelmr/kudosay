@@ -21,7 +21,7 @@ import { enqueueReviewSubmission } from '@/features/reviews/offline-queue';
 import { invalidateReviewCaches, submitReview, submitReviewEdit, useCriteria, useReview } from '@/features/reviews/queries';
 import { isConnected } from '@/lib/network-status';
 import { INITIAL_REVIEW_FORM, type ReviewFormState } from '@/features/reviews/types';
-import { canProceedFromStep, REVIEW_STEP_COUNT } from '@/features/reviews/form-steps';
+import { canProceedFromStep, criteriaGate, REVIEW_STEP_COUNT } from '@/features/reviews/form-steps';
 import { CriteriaStep } from '@/features/reviews/steps/criteria-step';
 import { ContextStep } from '@/features/reviews/steps/context-step';
 import { DisclosureStep } from '@/features/reviews/steps/disclosure-step';
@@ -118,20 +118,26 @@ export default function WriteReviewScreen() {
     if (isEditing || !targetId) return;
     let cancelled = false;
     (async () => {
-      const uid = await getCurrentUserId();
-      const [draft, recovered] = await Promise.all([
-        uid ? loadDraft(uid, targetId) : undefined,
-        recoverPendingPhoto().catch(() => undefined),
-      ]);
-      if (cancelled) return;
-      setUserId(uid);
-      setRecoveredPhoto(recovered);
-      if (draft) {
-        setFoundDraft(draft);
-        setDraftState('prompt');
-      } else {
-        if (recovered) setForm((prev) => withPhoto(prev, recovered));
-        setDraftState('ready');
+      try {
+        const uid = await getCurrentUserId();
+        const [draft, recovered] = await Promise.all([
+          uid ? loadDraft(uid, targetId) : undefined,
+          recoverPendingPhoto().catch(() => undefined),
+        ]);
+        if (cancelled) return;
+        setUserId(uid);
+        setRecoveredPhoto(recovered);
+        if (draft) {
+          setFoundDraft(draft);
+          setDraftState('prompt');
+        } else {
+          if (recovered) setForm((prev) => withPhoto(prev, recovered));
+          setDraftState('ready');
+        }
+      } catch {
+        // Secure storage or the draft file failed: write the review without
+        // drafts (no user id means no autosave) rather than spin forever.
+        if (!cancelled) setDraftState('ready');
       }
     })();
     return () => {
@@ -162,7 +168,11 @@ export default function WriteReviewScreen() {
     // By default TanStack Query pauses mutations while offline, which left
     // the Post button spinning and the queue below never reached.
     networkMode: 'always',
-    mutationFn: async (): Promise<{
+    // Takes the form as it was when Post was tapped, so everything after
+    // (the queue, and Share on the result screen) uses what was posted.
+    mutationFn: async (
+      submitted: ReviewFormState
+    ): Promise<{
       queued: boolean;
       retryingPhotoCount: number;
       rejectedPhotoCount: number;
@@ -174,13 +184,13 @@ export default function WriteReviewScreen() {
         // Full-replace PUT with no Idempotency-Key support — editing stays
         // online-only rather than growing the offline queue a third job type.
         if (!(await isConnected())) throw new Error('offline');
-        const result = await submitReviewEdit(reviewId!, targetId, form, hydratedVersion!);
+        const result = await submitReviewEdit(reviewId!, targetId, submitted, hydratedVersion!);
         if (result.photos.retryable.length > 0) {
           // The edit is saved; only new photos need another attempt. A job
           // with a reviewId skips creation and just uploads them.
           await enqueueReviewSubmission({
             targetId,
-            form,
+            form: submitted,
             idempotencyKey,
             reviewId,
             pendingPhotoUris: result.photos.retryable,
@@ -195,17 +205,17 @@ export default function WriteReviewScreen() {
       }
 
       if (!(await isConnected())) {
-        await enqueueReviewSubmission({ targetId, form, idempotencyKey });
+        await enqueueReviewSubmission({ targetId, form: submitted, idempotencyKey });
         return { queued: true, retryingPhotoCount: 0, rejectedPhotoCount: 0 };
       }
 
       try {
-        const result = await submitReview(targetId, form, idempotencyKey);
+        const result = await submitReview(targetId, submitted, idempotencyKey);
         if (result.photos.retryable.length > 0) {
           // The review itself is live; only the photos need another attempt.
           await enqueueReviewSubmission({
             targetId,
-            form,
+            form: submitted,
             idempotencyKey,
             reviewId: result.reviewId,
             pendingPhotoUris: result.photos.retryable,
@@ -222,7 +232,7 @@ export default function WriteReviewScreen() {
         // Network dropped mid-attempt — the review may or may not have been
         // created; queuing a fresh attempt is safe either way because the
         // Idempotency-Key makes a duplicate POST /reviews a no-op.
-        await enqueueReviewSubmission({ targetId, form, idempotencyKey });
+        await enqueueReviewSubmission({ targetId, form: submitted, idempotencyKey });
         return { queued: true, retryingPhotoCount: 0, rejectedPhotoCount: 0 };
       }
     },
@@ -320,7 +330,12 @@ export default function WriteReviewScreen() {
                   icon="share"
                   onPress={() =>
                     shareReview(
-                      { id: postedId, title: form.title, body: form.body, overall_rating: form.overallRating },
+                      {
+                        id: postedId,
+                        title: submit.variables.title,
+                        body: submit.variables.body,
+                        overall_rating: submit.variables.overallRating,
+                      },
                       placeName
                     ).catch(() => undefined)
                   }
@@ -335,11 +350,13 @@ export default function WriteReviewScreen() {
                 />
               ) : null}
               <Button
-                title={t('review.backToPlace')}
+                // Goes back to wherever the form was opened from: the place,
+                // or for an edit possibly the profile's reviews, hence "Done".
+                // Going back (not pushing the place) avoids stacking a second
+                // copy of it; its data was just refreshed.
+                title={isEditing ? t('common.done') : t('review.backToPlace')}
                 variant={postedId ? 'ghost' : 'primary'}
                 onPress={() =>
-                  // The form was opened from the place's screen; going back avoids
-                  // stacking a second copy of it (its data was just refreshed).
                   router.canGoBack() ? router.back() : router.replace(`/target/${idOrSlug}`)
                 }
               />
@@ -360,13 +377,7 @@ export default function WriteReviewScreen() {
     );
   }
 
-  const missingRequiredCriteria = (criteria.data ?? []).filter(
-    (criterion) => criterion.required && criterion.code && !form.criterionScores[criterion.code]
-  );
-  const canProceed = canProceedFromStep(step, form, {
-    pending: criteria.isPending,
-    missingRequired: missingRequiredCriteria.length,
-  });
+  const canProceed = canProceedFromStep(step, form, criteriaGate(criteria, form.criterionScores));
 
   const submitError = submit.error
     ? submit.error instanceof ApiError && submit.error.code === 'cooldown_active'
@@ -461,13 +472,14 @@ export default function WriteReviewScreen() {
                   <Button
                     title={t('common.back')}
                     variant="secondary"
+                    disabled={submit.isPending}
                     onPress={() => setStep((s) => s - 1)}
                     style={styles.backButton}
                   />
                 ) : null}
                 <Button
                   title={isLastStep ? (isEditing ? t('common.saveChanges') : t('review.post')) : t('common.next')}
-                  onPress={isLastStep ? () => submit.mutate() : () => setStep((s) => s + 1)}
+                  onPress={isLastStep ? () => submit.mutate(form) : () => setStep((s) => s + 1)}
                   loading={isLastStep && submit.isPending}
                   disabled={!canProceed}
                   style={styles.nextButton}

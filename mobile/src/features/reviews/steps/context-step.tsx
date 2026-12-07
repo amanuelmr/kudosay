@@ -38,9 +38,12 @@ export function ContextStep({
   const dateError = experienceDateError(experienceDate);
   const priceError = parsePrice(pricePaid).error;
   const isSocial = discoverySource ? SOCIAL_DISCOVERY_SOURCES.has(discoverySource) : false;
-  // "Pick a date" with no day picked yet has no stored value to derive from.
-  const [picking, setPicking] = useState(false);
-  const dateChoice = dateChoiceFor(experienceDate) ?? (picking ? 'pick' : undefined);
+  // While the calendar is open the choice stays "pick", even when the day
+  // tapped is today or yesterday: otherwise those would close it under the
+  // user's finger by selecting the Today/Yesterday chips instead. A draft
+  // that comes back with an earlier date opens with the calendar showing.
+  const [picking, setPicking] = useState(() => dateChoiceFor(experienceDate) === 'pick');
+  const dateChoice = picking ? 'pick' : dateChoiceFor(experienceDate);
   const pickedDate = dateError ? undefined : localDate(experienceDate);
   const dateOptions: { value: DateChoice; label: string }[] = [
     { value: 'today', label: t('review.dateToday') },

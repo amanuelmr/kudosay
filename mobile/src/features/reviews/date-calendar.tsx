@@ -9,7 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDate, formatMonthYear, weekdayNames } from '@/lib/format';
 import { selectionFeedback } from '@/lib/haptics';
-import { monthCells, monthOf, shiftMonth, toIsoDate } from './form-steps';
+import { isAtOrAfterMonth, monthCells, monthOf, shiftMonth, toIsoDate } from './form-steps';
 
 const CELL = 44;
 
@@ -23,7 +23,7 @@ export function DateCalendar({ value, onChange }: { value: string; onChange: (is
   const [shown, setShown] = useState(() => monthOf(value));
   const today = new Date();
   const todayIso = toIsoDate(today);
-  const atCurrentMonth = shown.year === today.getFullYear() && shown.month === today.getMonth();
+  const atCurrentMonth = isAtOrAfterMonth(shown, today);
   // Always six rows, so the form below doesn't jump between months.
   const days = monthCells(shown);
   const cells = [...days, ...Array<null>(42 - days.length).fill(null)];
