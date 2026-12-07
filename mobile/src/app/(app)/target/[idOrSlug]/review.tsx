@@ -2,8 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/client';
 import { getCurrentUserId } from '@/auth/storage';
@@ -76,6 +76,13 @@ export default function WriteReviewScreen() {
   const [form, setForm] = useState<ReviewFormState>(INITIAL_REVIEW_FORM);
   const [idempotencyKey] = useState(generateIdempotencyKey);
   const scrollRef = useRef<ScrollView>(null);
+  // How far down the screen the form starts (below the status bar and
+  // header): KeyboardAvoidingView measures itself from there, but the
+  // keyboard's position is given from the top of the screen.
+  const formRef = useRef<View>(null);
+  const [formTop, setFormTop] = useState(0);
+  // The keyboard covers the bottom safe area too, so the bar needn't clear it.
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   // Each step starts at its top, not wherever the last one was scrolled to.
   useEffect(() => {
@@ -375,87 +382,97 @@ export default function WriteReviewScreen() {
   return (
     <ThemedView style={styles.container}>
       <Stack.Screen options={screenOptions} />
-      <SafeAreaView style={styles.container} edges={['bottom']}>
-        <ReviewFormHeader
-          placeName={placeName}
-          coverUrl={target.data.cover_url}
-          categoryCode={category?.code}
-          step={step}
-        />
+      {/* The app draws edge to edge, so the window doesn't shrink for the
+          keyboard: this lifts the form instead, keeping the field being
+          typed in and the Back/Next bar above it. */}
+      <View
+        ref={formRef}
+        style={styles.container}
+        onLayout={() => formRef.current?.measureInWindow((_x, y) => setFormTop(y))}>
+        <KeyboardAvoidingView style={styles.container} behavior="padding" keyboardVerticalOffset={formTop - bottomInset}>
+          <SafeAreaView style={styles.container} edges={['bottom']}>
+            <ReviewFormHeader
+              placeName={placeName}
+              coverUrl={target.data.cover_url}
+              categoryCode={category?.code}
+              step={step}
+            />
 
-        <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {step === 0 ? (
-            <RatingStep value={form.overallRating} onChange={(rating) => update('overallRating', rating)} />
-          ) : step === 1 ? (
-            <CriteriaStep
-              categoryId={target.data.category_id}
-              scores={form.criterionScores}
-              onChange={(code, rating) => update('criterionScores', { ...form.criterionScores, [code]: rating })}
-            />
-          ) : step === 2 ? (
-            <TextPhotoStep
-              rating={form.overallRating}
-              title={form.title}
-              body={form.body}
-              photos={form.photos}
-              onChangeTitle={(title) => update('title', title)}
-              onChangeBody={(body) => update('body', body)}
-              onChangePhotos={(photos) => update('photos', photos)}
-            />
-          ) : (
-            <View style={styles.detailsStep}>
-              <ContextStep
-                experienceDate={form.experienceDate}
-                discoverySource={form.discoverySource}
-                expectationMatch={form.expectationMatch}
-                pricePaid={form.pricePaid}
-                onChangeExperienceDate={(value) => update('experienceDate', value)}
-                onChangeDiscoverySource={(value) => update('discoverySource', value)}
-                onChangeExpectationMatch={(value) => update('expectationMatch', value)}
-                onChangePricePaid={(value) => update('pricePaid', value)}
-              />
-              <DisclosureStep
-                incentiveType={form.incentiveType}
-                materialConnection={form.materialConnection}
-                disclosureDetails={form.disclosureDetails}
-                onChangeIncentiveType={(value) => update('incentiveType', value)}
-                onChangeMaterialConnection={(value) => update('materialConnection', value)}
-                onChangeDisclosureDetails={(value) => update('disclosureDetails', value)}
-              />
-            </View>
-          )}
-        </ScrollView>
+            <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+              {step === 0 ? (
+                <RatingStep value={form.overallRating} onChange={(rating) => update('overallRating', rating)} />
+              ) : step === 1 ? (
+                <CriteriaStep
+                  categoryId={target.data.category_id}
+                  scores={form.criterionScores}
+                  onChange={(code, rating) => update('criterionScores', { ...form.criterionScores, [code]: rating })}
+                />
+              ) : step === 2 ? (
+                <TextPhotoStep
+                  rating={form.overallRating}
+                  title={form.title}
+                  body={form.body}
+                  photos={form.photos}
+                  onChangeTitle={(title) => update('title', title)}
+                  onChangeBody={(body) => update('body', body)}
+                  onChangePhotos={(photos) => update('photos', photos)}
+                />
+              ) : (
+                <View style={styles.detailsStep}>
+                  <ContextStep
+                    experienceDate={form.experienceDate}
+                    discoverySource={form.discoverySource}
+                    expectationMatch={form.expectationMatch}
+                    pricePaid={form.pricePaid}
+                    onChangeExperienceDate={(value) => update('experienceDate', value)}
+                    onChangeDiscoverySource={(value) => update('discoverySource', value)}
+                    onChangeExpectationMatch={(value) => update('expectationMatch', value)}
+                    onChangePricePaid={(value) => update('pricePaid', value)}
+                  />
+                  <DisclosureStep
+                    incentiveType={form.incentiveType}
+                    materialConnection={form.materialConnection}
+                    disclosureDetails={form.disclosureDetails}
+                    onChangeIncentiveType={(value) => update('incentiveType', value)}
+                    onChangeMaterialConnection={(value) => update('materialConnection', value)}
+                    onChangeDisclosureDetails={(value) => update('disclosureDetails', value)}
+                  />
+                </View>
+              )}
+            </ScrollView>
 
-        <View style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border }]}>
-          {submitError ? (
-            <View
-              style={[styles.error, { backgroundColor: theme.dangerContainer }]}
-              accessibilityLiveRegion="polite">
-              <Icon name="alert" size={16} color="danger" />
-              <ThemedText type="small" themeColor="danger" style={styles.errorText}>
-                {submitError}
-              </ThemedText>
+            <View style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border }]}>
+              {submitError ? (
+                <View
+                  style={[styles.error, { backgroundColor: theme.dangerContainer }]}
+                  accessibilityLiveRegion="polite">
+                  <Icon name="alert" size={16} color="danger" />
+                  <ThemedText type="small" themeColor="danger" style={styles.errorText}>
+                    {submitError}
+                  </ThemedText>
+                </View>
+              ) : null}
+              <View style={styles.buttons}>
+                {step > 0 ? (
+                  <Button
+                    title={t('common.back')}
+                    variant="secondary"
+                    onPress={() => setStep((s) => s - 1)}
+                    style={styles.backButton}
+                  />
+                ) : null}
+                <Button
+                  title={isLastStep ? (isEditing ? t('common.saveChanges') : t('review.post')) : t('common.next')}
+                  onPress={isLastStep ? () => submit.mutate() : () => setStep((s) => s + 1)}
+                  loading={isLastStep && submit.isPending}
+                  disabled={!canProceed}
+                  style={styles.nextButton}
+                />
+              </View>
             </View>
-          ) : null}
-          <View style={styles.buttons}>
-            {step > 0 ? (
-              <Button
-                title={t('common.back')}
-                variant="secondary"
-                onPress={() => setStep((s) => s - 1)}
-                style={styles.backButton}
-              />
-            ) : null}
-            <Button
-              title={isLastStep ? (isEditing ? t('common.saveChanges') : t('review.post')) : t('common.next')}
-              onPress={isLastStep ? () => submit.mutate() : () => setStep((s) => s + 1)}
-              loading={isLastStep && submit.isPending}
-              disabled={!canProceed}
-              style={styles.nextButton}
-            />
-          </View>
-        </View>
-      </SafeAreaView>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
+      </View>
     </ThemedView>
   );
 }

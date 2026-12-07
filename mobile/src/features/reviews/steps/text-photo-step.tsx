@@ -183,8 +183,11 @@ const styles = StyleSheet.create({
   bodyField: {
     gap: Spacing.two,
   },
+  // Grows with the text up to a point, then scrolls inside itself, so the
+  // line being typed stays on screen above the keyboard.
   bodyInput: {
     minHeight: 168,
+    maxHeight: 260,
     paddingTop: Spacing.twoHalf,
     textAlignVertical: 'top',
     lineHeight: 22,
