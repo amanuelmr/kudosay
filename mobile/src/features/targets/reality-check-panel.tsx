@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import type { components } from '@/api/schema';
+import { Card } from '@/components/card';
+import { Icon } from '@/components/icon';
+import { RatingBar } from '@/components/rating-bar';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import type { components } from '@/api/schema';
 
 type RealityCheck = components['schemas']['RealityCheck'];
 
@@ -14,23 +16,63 @@ const CAVEAT_KEYS: Partial<Record<NonNullable<RealityCheck['confidence']>, strin
   low: 'realityCheck.caveatLow',
 };
 
+const EXPECTATIONS = ['better', 'as_expected', 'worse', 'very_different'] as const;
+
 export function RealityCheckPanel({ realityCheck }: { realityCheck: RealityCheck }) {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const expectations = realityCheck.expectation_distribution;
-  const percentages = expectations?.percentages;
+  const percentages = realityCheck.expectation_distribution?.percentages;
   const caveatKey = realityCheck.confidence ? CAVEAT_KEYS[realityCheck.confidence] : undefined;
   const socialCount = realityCheck.social_review_count ?? 0;
 
   return (
-    <View style={styles.container}>
-      <ThemedText type="smallBold">{t('realityCheck.title')}</ThemedText>
+    <Card style={styles.card}>
+      <View style={styles.titleRow}>
+        <Icon name="eye" size={18} color="text" />
+        <ThemedText type="headline" accessibilityRole="header">
+          {t('realityCheck.title')}
+        </ThemedText>
+      </View>
       <ThemedText type="small" themeColor="textSecondary">
         {t('realityCheck.question')}
       </ThemedText>
 
-      {realityCheck.trend_available && realityCheck.recent_trend != null ? (
+      {percentages ? (
+        <View style={styles.bars}>
+          {percentages.matched_or_better != null ? (
+            <ThemedText type="headline">
+              {t('realityCheck.matched', { percent: percentages.matched_or_better.toFixed(0) })}
+            </ThemedText>
+          ) : null}
+          {EXPECTATIONS.map((key) => {
+            const value = percentages[key];
+            if (value == null) return null;
+            return (
+              <View key={key} style={styles.bar}>
+                <View style={styles.labelRow}>
+                  <ThemedText type="small" style={styles.barLabel}>
+                    {t(`review.expectation.${key}`)}
+                  </ThemedText>
+                  <ThemedText type="smallBold">{value.toFixed(0)}%</ThemedText>
+                </View>
+                {/* RatingBar fills a row's width, so it sits in one. */}
+                <View style={styles.barRow}>
+                  <RatingBar fraction={value / 100} />
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ) : (
+        // Below 5 social-discovery answers the API withholds percentages
+        // (internal/ratings); its English `note` explains that, so the same
+        // facts are stated here in the user's language instead.
         <ThemedText type="small">
+          {socialCount > 0 ? t('realityCheck.notEnough', { count: socialCount }) : t('realityCheck.noneYet')}
+        </ThemedText>
+      )}
+
+      {realityCheck.trend_available && realityCheck.recent_trend != null ? (
+        <ThemedText type="small" themeColor="textSecondary">
           {t('realityCheck.trend', {
             recent: realityCheck.recent_average?.toFixed(1),
             overall: realityCheck.historical_average?.toFixed(1),
@@ -40,80 +82,41 @@ export function RealityCheckPanel({ realityCheck }: { realityCheck: RealityCheck
         </ThemedText>
       ) : null}
 
-      {percentages ? (
-        <View style={styles.bars}>
-          <ThemedText type="small">
-            {t('realityCheck.matched', { percent: percentages.matched_or_better?.toFixed(0) })}
-          </ThemedText>
-          <ExpectationBar label={t('review.expectation.better')} value={percentages.better} theme={theme} />
-          <ExpectationBar label={t('review.expectation.as_expected')} value={percentages.as_expected} theme={theme} />
-          <ExpectationBar label={t('review.expectation.worse')} value={percentages.worse} theme={theme} />
-          <ExpectationBar label={t('review.expectation.very_different')} value={percentages.very_different} theme={theme} />
-        </View>
-      ) : (
-        // Below 5 social-discovery answers the API withholds percentages
-        // (internal/ratings); its English `note` explains that, so the same
-        // facts are stated here in the user's language instead.
-        <ThemedText type="small" themeColor="textSecondary">
-          {socialCount > 0 ? t('realityCheck.notEnough', { count: socialCount }) : t('realityCheck.noneYet')}
-        </ThemedText>
-      )}
-
       {caveatKey ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="caption" themeColor="textSecondary">
           {t(caveatKey)}
         </ThemedText>
       ) : null}
-    </View>
-  );
-}
-
-function ExpectationBar({ label, value, theme }: { label: string; value?: number; theme: ReturnType<typeof useTheme> }) {
-  if (value == null) return null;
-  return (
-    <View style={styles.barRow}>
-      <ThemedText type="small" style={styles.barLabel} numberOfLines={1}>
-        {label}
-      </ThemedText>
-      <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>
-        <View style={[styles.fill, { width: `${value}%`, backgroundColor: theme.backgroundSelected }]} />
-      </View>
-      <ThemedText type="small" themeColor="textSecondary" style={styles.barValue}>
-        {value.toFixed(0)}%
-      </ThemedText>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
     gap: Spacing.two,
   },
-  bars: {
-    gap: Spacing.one,
-    marginTop: Spacing.one,
-  },
-  barRow: {
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    minHeight: 24,
+  },
+  bars: {
+    gap: Spacing.twoHalf,
+    marginTop: Spacing.one,
+  },
+  bar: {
+    gap: 6,
+  },
+  // The label gets the full width and wraps: Amharic labels run longer.
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: Spacing.two,
   },
   barLabel: {
-    width: 128,
-  },
-  track: {
     flex: 1,
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
   },
-  fill: {
-    height: '100%',
-    borderRadius: 3,
-  },
-  barValue: {
-    width: 36,
-    textAlign: 'right',
+  barRow: {
+    flexDirection: 'row',
   },
 });

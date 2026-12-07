@@ -23,7 +23,8 @@
     "share": "አጋራ",
     "unnamed": "ስም የሌለው",
     "save": "አስቀምጥ",
-    "clearSearch": "ፍለጋውን አጽዳ"
+    "clearSearch": "ፍለጋውን አጽዳ",
+    "loading": "በመጫን ላይ"
   },
   "nav": {
     "search": "ፈልግ",
@@ -371,6 +372,15 @@
       "lowest": "ዝቅተኛ ደረጃ",
       "most_helpful": "በጣም ጠቃሚ"
     }
+  },
+  "place": {
+    "call": "ይደውሉ",
+    "directions": "አቅጣጫ",
+    "website": "ድረ-ገጽ",
+    "reviews": "ግምገማዎች",
+    "recommend": "{{percent}}% ይመክሩታል",
+    "filterByRating_one": "የ{{rating}}-ኮከብ ግምገማዎችን አሳይ፣ {{count}} ግምገማ",
+    "filterByRating_other": "የ{{rating}}-ኮከብ ግምገማዎችን አሳይ፣ {{count}} ግምገማዎች"
   },
   "tabs": {
     "home": "መነሻ",

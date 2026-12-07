@@ -23,7 +23,8 @@
     "share": "Share",
     "unnamed": "Unnamed",
     "save": "Save",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "loading": "Loading"
   },
   "nav": {
     "search": "Search",
@@ -371,6 +372,15 @@
       "lowest": "Lowest rated",
       "most_helpful": "Most helpful"
     }
+  },
+  "place": {
+    "call": "Call",
+    "directions": "Directions",
+    "website": "Website",
+    "reviews": "Reviews",
+    "recommend": "{{percent}}% would recommend it",
+    "filterByRating_one": "Show {{rating}}-star reviews, {{count}} review",
+    "filterByRating_other": "Show {{rating}}-star reviews, {{count}} reviews"
   },
   "tabs": {
     "home": "Home",

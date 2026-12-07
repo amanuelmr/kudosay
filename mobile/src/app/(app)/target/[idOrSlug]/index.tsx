@@ -1,16 +1,18 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CachedDataBanner } from '@/components/cached-data-banner';
+import { Card } from '@/components/card';
+import { Icon } from '@/components/icon';
 import { QueryError } from '@/components/query-error';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { CriterionBars } from '@/features/targets/criterion-bars';
-import { RatingHistogram } from '@/features/targets/rating-histogram';
+import { PlaceHeader, PlaceHeaderSkeleton } from '@/features/targets/place-header';
+import { RatingSummary, RatingSummarySkeleton } from '@/features/targets/rating-summary';
 import { RealityCheckPanel } from '@/features/targets/reality-check-panel';
 import {
   useCategories,
@@ -25,6 +27,7 @@ import { categoryName } from '@/features/targets/category-name';
 import { FilterChip } from '@/features/search/filter-chip';
 import { WriteReviewCta } from '@/features/reviews/write-review-cta';
 import { shareTarget } from '@/features/share/share';
+import { useTheme } from '@/hooks/use-theme';
 
 const REALITY_CHECK_CATEGORY_CODE = 'restaurant_cafe';
 
@@ -33,6 +36,7 @@ const SORT_OPTIONS: ReviewSort[] = ['newest', 'highest', 'lowest', 'most_helpful
 export default function TargetProfileScreen() {
   const { idOrSlug } = useLocalSearchParams<{ idOrSlug: string }>();
   const { t } = useTranslation();
+  const theme = useTheme();
   const target = useTarget(idOrSlug);
   const categories = useCategories();
   const stats = useTargetStats(target.data?.id);
@@ -45,35 +49,54 @@ export default function TargetProfileScreen() {
   const reviews = useTargetReviews(target.data?.id, { sort, rating });
   const reviewItems = useMemo(() => reviews.data?.pages.flatMap((page) => page.data) ?? [], [reviews.data]);
 
+  // The header matches the page so the cover photo reads as the top of the screen.
+  const screenOptions = {
+    title: '',
+    headerShadowVisible: false,
+    headerStyle: { backgroundColor: theme.background },
+  };
+
   if (target.isPending) {
     return (
-      <ThemedView style={styles.centered}>
-        <ActivityIndicator />
+      <ThemedView style={styles.container}>
+        <Stack.Screen options={screenOptions} />
+        <View style={styles.list}>
+          <PlaceHeaderSkeleton />
+          <View style={styles.section}>
+            <RatingSummarySkeleton />
+          </View>
+        </View>
       </ThemedView>
     );
   }
 
   if (target.isError || !target.data) {
     return (
-      <ThemedView style={styles.centered}>
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('review.loadTargetFailed')}
-        </ThemedText>
+      <ThemedView style={styles.container}>
+        <Stack.Screen options={screenOptions} />
+        <View style={styles.list}>
+          <ThemedText type="headline">{t('review.loadTargetFailed')}</ThemedText>
+          <QueryError onRetry={() => target.refetch()} retrying={target.isRefetching} />
+        </View>
       </ThemedView>
     );
   }
 
-  const categoryLabel = categoryName(category);
+  const place = target.data;
   const showAggregates = !stats.data || stats.data.confidence !== 'none';
 
   return (
     <ThemedView style={styles.container}>
       <Stack.Screen
         options={{
-          title: target.data.name ?? '',
+          ...screenOptions,
           headerRight: () => (
-            <Pressable onPress={() => shareTarget(target.data!)} accessibilityRole="button">
-              <ThemedText type="link">{t('common.share')}</ThemedText>
+            <Pressable
+              onPress={() => shareTarget(place)}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.share')}
+              hitSlop={12}>
+              <Icon name="share" size={22} color="text" />
             </Pressable>
           ),
         }}
@@ -88,58 +111,44 @@ export default function TargetProfileScreen() {
             if (reviews.hasNextPage && !reviews.isFetchingNextPage) reviews.fetchNextPage();
           }}
           ListHeaderComponent={
-            <View style={styles.header}>
+            <View>
               <CachedDataBanner query={target} />
-              <ThemedText type="title" style={styles.name}>
-                {target.data.name}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {[categoryLabel, target.data.address_text].filter(Boolean).join(' · ')}
-              </ThemedText>
+              <PlaceHeader target={place} categoryLabel={categoryName(category)} categoryCode={category?.code} />
 
-              {stats.isPending ? (
-                <ActivityIndicator style={styles.aggregateGap} />
-              ) : stats.isError ? (
-                <ThemedText type="small" themeColor="textSecondary" style={styles.aggregateGap}>
-                  {t('target.statsFailed')}
-                </ThemedText>
-              ) : !showAggregates ? (
-                <ThemedText type="small" themeColor="textSecondary" style={styles.aggregateGap}>
-                  {t('target.notEnoughReviews')}
-                </ThemedText>
-              ) : stats.data ? (
-                <View style={styles.aggregateGap}>
-                  <View style={styles.averageRow}>
-                    <ThemedText
-                      type="subtitle"
-                      accessibilityLabel={t('rating.summary', {
-                        rating: (stats.data.average ?? 0).toFixed(1),
-                        count: stats.data.review_count ?? 0,
-                      })}>
-                      {(stats.data.average ?? 0).toFixed(1)}
-                    </ThemedText>
+              <View style={styles.section}>
+                {stats.isPending ? (
+                  <RatingSummarySkeleton />
+                ) : stats.isError ? (
+                  <Card>
                     <ThemedText type="small" themeColor="textSecondary">
-                      {t('account.reviewCount', { count: stats.data.review_count ?? 0 })}
+                      {t('target.statsFailed')}
                     </ThemedText>
-                  </View>
-
-                  <RatingHistogram distribution={stats.data.distribution ?? []} selectedRating={rating} onSelectRating={setRating} />
-
-                  {stats.data.criterion_averages && stats.data.criterion_averages.length > 0 ? (
-                    <View style={styles.criteria}>
-                      <CriterionBars criteria={stats.data.criterion_averages} />
-                    </View>
-                  ) : null}
-                </View>
-              ) : null}
+                  </Card>
+                ) : !showAggregates ? (
+                  <Card>
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {t('target.notEnoughReviews')}
+                    </ThemedText>
+                  </Card>
+                ) : stats.data ? (
+                  <RatingSummary stats={stats.data} selectedRating={rating} onSelectRating={setRating} />
+                ) : null}
+              </View>
 
               {showRealityCheck && realityCheck.data ? (
-                <View style={styles.realityCheck}>
+                <View style={styles.section}>
                   <RealityCheckPanel realityCheck={realityCheck.data} />
                 </View>
               ) : null}
 
-              <View style={styles.sortRow}>
+              <ThemedText type="subtitle" accessibilityRole="header" style={styles.reviewsTitle}>
+                {t('place.reviews')}
+              </ThemedText>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.sortScroll}
+                contentContainerStyle={styles.sortRow}>
                 {SORT_OPTIONS.map((option) => (
                   <FilterChip
                     key={option}
@@ -148,11 +157,11 @@ export default function TargetProfileScreen() {
                     onPress={() => setSort(option)}
                   />
                 ))}
-              </View>
+              </ScrollView>
             </View>
           }
           renderItem={({ item }) => (
-            <ReviewCard review={item} targetId={target.data.id ?? ''} targetName={target.data.name ?? ''} />
+            <ReviewCard review={item} targetId={place.id ?? ''} targetName={place.name ?? ''} />
           )}
           ItemSeparatorComponent={() => <View style={{ height: Spacing.two }} />}
           ListEmptyComponent={
@@ -169,7 +178,7 @@ export default function TargetProfileScreen() {
           ListFooterComponent={reviews.isFetchingNextPage ? <ActivityIndicator style={styles.footer} /> : null}
         />
 
-        <WriteReviewCta targetId={target.data.id} idOrSlug={idOrSlug} />
+        <WriteReviewCta targetId={place.id} idOrSlug={idOrSlug} />
       </SafeAreaView>
     </ThemedView>
   );
@@ -189,37 +198,24 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   list: {
-    padding: Spacing.four,
-    gap: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.five,
   },
-  header: {
-    gap: Spacing.two,
+  section: {
+    marginTop: Spacing.four,
+  },
+  reviewsTitle: {
+    marginTop: Spacing.five,
+  },
+  sortScroll: {
+    marginHorizontal: -Spacing.four,
+    marginTop: Spacing.twoHalf,
     marginBottom: Spacing.three,
   },
-  name: {
-    fontSize: 28,
-    lineHeight: 34,
-  },
-  aggregateGap: {
-    marginTop: Spacing.three,
-    gap: Spacing.three,
-  },
-  averageRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: Spacing.two,
-  },
-  criteria: {
-    marginTop: Spacing.one,
-  },
-  realityCheck: {
-    marginTop: Spacing.three,
-  },
   sortRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: Spacing.two,
-    marginTop: Spacing.three,
+    paddingHorizontal: Spacing.four,
   },
   footer: {
     paddingVertical: Spacing.three,
