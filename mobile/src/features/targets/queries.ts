@@ -24,6 +24,9 @@ export function useTopRatedTargets() {
   });
 }
 
+/** One page of a category; the API returns no total, so a full page means there may be more. */
+export const CATEGORY_PAGE_SIZE = 50;
+
 /** Best-first within one category — a single ranked page (max 50, no cursor), like search. */
 export function useCategoryTargets(categoryId: string | undefined) {
   return useQuery({
@@ -31,7 +34,7 @@ export function useCategoryTargets(categoryId: string | undefined) {
     queryKey: ['targets', 'top-rated', categoryId],
     queryFn: async () =>
       unwrapList(
-        await apiClient.GET('/api/v1/targets/top-rated', { params: { query: { category: categoryId!, limit: 50 } } })
+        await apiClient.GET('/api/v1/targets/top-rated', { params: { query: { category: categoryId!, limit: CATEGORY_PAGE_SIZE } } })
       ),
   });
 }

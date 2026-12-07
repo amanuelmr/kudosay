@@ -22,7 +22,8 @@
     "optional": "Optional",
     "share": "Share",
     "unnamed": "Unnamed",
-    "save": "Save"
+    "save": "Save",
+    "clearSearch": "Clear search"
   },
   "nav": {
     "search": "Search",
@@ -184,7 +185,12 @@
     "respond": "Respond"
   },
   "category": {
-    "empty": "Nothing in this category yet."
+    "empty": "Nothing in this category yet.",
+    "subtitle_one": "{{count}} place, best rated first",
+    "subtitle_other": "{{count}} places, best rated first",
+    "subtitleTop": "Top {{count}} places, best rated first",
+    "emptyBody": "Know a good one? Add it so others can find it.",
+    "search": "Search in {{name}}"
   },
   "review": {
     "updateYours": "Update your review",
@@ -394,16 +400,13 @@
     "filtersLabel_other": "Filters, {{count}} active",
     "filtersLabel_zero": "Filters",
     "verified": "Verified",
-    "minChars": "Type at least 2 characters to search.",
     "failed": "Couldn't search right now. Check your connection and try again.",
     "noMatches": "No matches for “{{query}}”. Try a wider area or different spelling.",
     "closeFilters": "Close filters",
     "typeLabel": "Type",
     "minRating": "Minimum rating",
-    "verification": "Verification",
     "verifiedOnly": "Verified only",
     "clearAll": "Clear all",
-    "apply": "Apply",
     "type": {
       "business": "Business",
       "location": "Location",
@@ -413,7 +416,21 @@
       "repair_provider": "Repair provider",
       "restaurant": "Restaurant",
       "cafe": "Café"
-    }
+    },
+    "filtersCount": "Filters · {{count}}",
+    "ratingAtLeast": "{{rating}}+ ★",
+    "resultCount_one": "{{count}} place",
+    "resultCount_other": "{{count}} places",
+    "resultCountMore": "{{count}}+ places",
+    "browseCategories": "Browse by category",
+    "noResultsTitle": "No places found",
+    "noResultsBody": "Nothing matches “{{query}}”. Check the spelling or try a shorter name.",
+    "noResultsFiltered": "Nothing matches “{{query}}” with these filters. Try removing one.",
+    "anyRating": "Any",
+    "verifiedOnlyHint": "Only places whose business has been verified.",
+    "showResults": "Show results",
+    "inCategoryTitle": "Search in {{name}}",
+    "inCategoryBody": "Type at least 2 letters of a place’s name."
   },
   "discover": {
     "categories": "Categories",

@@ -72,7 +72,11 @@ it('labels every review-form option the API accepts', () => {
 
 // An Amharic value identical to its English is almost always a string that
 // was copied over and never translated. Brand names are the exception.
-const SAME_IN_BOTH = new Set(['tiktok', 'instagram', 'youtube', 'facebook', 'telegram', 'google_maps'].map((k) => `review.discovery.${k}`));
+const SAME_IN_BOTH = new Set([
+  ...['tiktok', 'instagram', 'youtube', 'facebook', 'telegram', 'google_maps'].map((k) => `review.discovery.${k}`),
+  // A number and a star: "4.0+ ★" reads the same in both.
+  'search.ratingAtLeast',
+]);
 
 it('translates every Amharic string rather than copying the English', () => {
   const untranslated = keyPaths(en).filter(

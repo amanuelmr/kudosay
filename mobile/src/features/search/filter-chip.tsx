@@ -11,9 +11,11 @@ export type FilterChipProps = {
   selected: boolean;
   onPress: () => void;
   icon?: IconName;
+  /** When the visible label alone doesn't say enough, e.g. how many filters are on. */
+  accessibilityLabel?: string;
 };
 
-export function FilterChip({ label, selected, onPress, icon }: FilterChipProps) {
+export function FilterChip({ label, selected, onPress, icon, accessibilityLabel }: FilterChipProps) {
   const theme = useTheme();
   return (
     <Pressable
@@ -22,6 +24,7 @@ export function FilterChip({ label, selected, onPress, icon }: FilterChipProps) 
         onPress();
       }}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       // Visually 38px tall; the touch area extends to the 44px minimum.
       hitSlop={{ top: 3, bottom: 3 }}
