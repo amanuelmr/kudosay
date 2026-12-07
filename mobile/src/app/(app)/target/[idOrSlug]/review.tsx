@@ -158,6 +158,10 @@ export default function WriteReviewScreen() {
   }
 
   const submit = useMutation({
+    // Run even when offline: this function queues the review itself then.
+    // By default TanStack Query pauses mutations while offline, which left
+    // the Post button spinning and the queue below never reached.
+    networkMode: 'always',
     mutationFn: async (): Promise<{
       queued: boolean;
       retryingPhotoCount: number;

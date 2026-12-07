@@ -119,6 +119,9 @@ export function useTargetReviews(targetId: string | undefined, filters: ReviewFi
 export function useToggleHelpful(targetId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
+    // Run even when offline, so a failed request reaches the queue below
+    // instead of TanStack Query pausing the vote until the network returns.
+    networkMode: 'always',
     mutationFn: async ({ reviewId, voted }: { reviewId: string; voted: boolean }) => {
       try {
         unwrap(
