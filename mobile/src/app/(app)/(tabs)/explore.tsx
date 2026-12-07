@@ -28,7 +28,9 @@ const QUICK_MIN_RATING = 4;
 
 export default function ExploreScreen() {
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ category?: string }>();
+  // `request` is a nonce the caller sets, so opening the same category twice
+  // still counts as a new request after the user has cleared its chip.
+  const params = useLocalSearchParams<{ category?: string; request?: string }>();
   const categories = useCategories();
 
   const [query, setQuery] = useState('');
@@ -39,9 +41,10 @@ export default function ExploreScreen() {
   // Explore is a tab and stays mounted, so the initial state above only sees
   // the first category it was opened with. A later one is applied while
   // rendering, the pattern React recommends over an effect for this.
-  const [appliedCategory, setAppliedCategory] = useState(params.category);
-  if (params.category !== appliedCategory) {
-    setAppliedCategory(params.category);
+  const categoryRequest = `${params.category ?? ''}:${params.request ?? ''}`;
+  const [appliedRequest, setAppliedRequest] = useState(categoryRequest);
+  if (categoryRequest !== appliedRequest) {
+    setAppliedRequest(categoryRequest);
     if (params.category) setFilters((current) => ({ ...current, category: params.category }));
   }
 

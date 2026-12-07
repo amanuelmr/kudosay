@@ -35,7 +35,7 @@ export default function CategoryScreen() {
           headerStyle: { backgroundColor: theme.background },
           headerRight: () => (
             <Pressable
-              onPress={() => router.navigate({ pathname: '/explore', params: { category: id } })}
+              onPress={() => router.navigate({ pathname: '/explore', params: { category: id, request: String(Date.now()) } })}
               accessibilityRole="button"
               accessibilityLabel={t('category.search', { name })}
               hitSlop={12}>
