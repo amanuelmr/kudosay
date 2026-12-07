@@ -95,18 +95,27 @@ export default function ExploreScreen() {
           {filters.type ? (
             <FilterChip label={t(`search.type.${filters.type}`)} icon="x" selected onPress={() => clear('type')} />
           ) : null}
-          <FilterChip
-            label={t('search.verifiedOnly')}
-            selected={!!filters.verified}
-            onPress={() => setFilters((prev) => ({ ...prev, verified: prev.verified ? undefined : true }))}
-          />
-          <FilterChip
-            label={t('search.ratingAtLeast', { rating: (filters.minRating ?? QUICK_MIN_RATING).toFixed(1) })}
-            selected={filters.minRating !== undefined}
-            onPress={() =>
-              setFilters((prev) => ({ ...prev, minRating: prev.minRating === undefined ? QUICK_MIN_RATING : undefined }))
-            }
-          />
+          {/* Only once there are results for them to narrow; before a search
+              they would toggle with nothing on screen changing. */}
+          {searching ? (
+            <>
+              <FilterChip
+                label={t('search.verifiedOnly')}
+                selected={!!filters.verified}
+                onPress={() => setFilters((prev) => ({ ...prev, verified: prev.verified ? undefined : true }))}
+              />
+              <FilterChip
+                label={t('search.ratingAtLeast', { rating: (filters.minRating ?? QUICK_MIN_RATING).toFixed(1) })}
+                selected={filters.minRating !== undefined}
+                onPress={() =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    minRating: prev.minRating === undefined ? QUICK_MIN_RATING : undefined,
+                  }))
+                }
+              />
+            </>
+          ) : null}
         </ScrollView>
 
         {!searching && selectedCategory ? (
