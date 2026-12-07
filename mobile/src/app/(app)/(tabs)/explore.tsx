@@ -58,7 +58,11 @@ export default function ExploreScreen() {
   const results = useSearchTargets(debouncedQuery, filters);
   // Discover links over a category id only; the name is derived here rather
   // than stored, so it can never drift from the categories list.
-  const selectedCategory = categoryName(categories.data?.find((category) => category.id === filters.category));
+  // Falls back to a generic label while categories load, fail, or don't list
+  // the id, so a category filter never goes unshown.
+  const selectedCategory = filters.category
+    ? (categoryName(categories.data?.find((category) => category.id === filters.category)) ?? t('search.category'))
+    : undefined;
   const activeFilterCount = Object.values(filters).filter((value) => value !== undefined).length;
 
   function clear(key: keyof SearchFilters) {
@@ -85,8 +89,8 @@ export default function ExploreScreen() {
             selected={activeFilterCount > 0}
             onPress={() => setSheetVisible(true)}
           />
-          {filters.category ? (
-            <FilterChip label={selectedCategory ?? t('search.category')} icon="x" selected onPress={() => clear('category')} />
+          {selectedCategory ? (
+            <FilterChip label={selectedCategory} icon="x" selected onPress={() => clear('category')} />
           ) : null}
           {filters.type ? (
             <FilterChip label={t(`search.type.${filters.type}`)} icon="x" selected onPress={() => clear('type')} />
