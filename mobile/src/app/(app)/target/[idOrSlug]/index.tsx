@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CachedDataBanner } from '@/components/cached-data-banner';
+import { EmptyState } from '@/components/empty-state';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { QueryError } from '@/components/query-error';
@@ -22,7 +23,8 @@ import {
   useTargetStats,
   type ReviewSort,
 } from '@/features/targets/queries';
-import { ReviewCard } from '@/features/targets/review-card';
+import { ReviewCard, ReviewCardSkeletons } from '@/features/targets/review-card';
+import { TargetListSeparator } from '@/features/targets/target-list';
 import { categoryName } from '@/features/targets/category-name';
 import { FilterChip } from '@/features/search/filter-chip';
 import { WriteReviewCta } from '@/features/reviews/write-review-cta';
@@ -149,6 +151,15 @@ export default function TargetProfileScreen() {
                 showsHorizontalScrollIndicator={false}
                 style={styles.sortScroll}
                 contentContainerStyle={styles.sortRow}>
+                {/* A star filter picked from the distribution, shown so it can't go unnoticed. */}
+                {rating ? (
+                  <FilterChip
+                    label={t('place.ratingFilter', { rating })}
+                    icon="x"
+                    selected
+                    onPress={() => setRating(undefined)}
+                  />
+                ) : null}
                 {SORT_OPTIONS.map((option) => (
                   <FilterChip
                     key={option}
@@ -158,21 +169,26 @@ export default function TargetProfileScreen() {
                   />
                 ))}
               </ScrollView>
+              <TargetListSeparator />
             </View>
           }
           renderItem={({ item }) => (
             <ReviewCard review={item} targetId={place.id ?? ''} targetName={place.name ?? ''} />
           )}
-          ItemSeparatorComponent={() => <View style={{ height: Spacing.two }} />}
+          ItemSeparatorComponent={TargetListSeparator}
           ListEmptyComponent={
             reviews.isPending ? (
-              <ActivityIndicator style={styles.centered} />
+              <ReviewCardSkeletons />
             ) : reviews.isError ? (
               <QueryError onRetry={() => reviews.refetch()} retrying={reviews.isRefetching} />
+            ) : rating ? (
+              <EmptyState
+                icon="star"
+                title={t('target.noReviewsAtRating')}
+                action={{ label: t('place.showAllReviews'), onPress: () => setRating(undefined) }}
+              />
             ) : (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.centered}>
-                {t(rating ? 'target.noReviewsAtRating' : 'target.beFirst')}
-              </ThemedText>
+              <EmptyState icon="message" title={t('target.beFirst')} body={t('place.beFirstBody')} />
             )
           }
           ListFooterComponent={reviews.isFetchingNextPage ? <ActivityIndicator style={styles.footer} /> : null}
@@ -191,12 +207,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.four,
-  },
   list: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
@@ -211,7 +221,7 @@ const styles = StyleSheet.create({
   sortScroll: {
     marginHorizontal: -Spacing.four,
     marginTop: Spacing.twoHalf,
-    marginBottom: Spacing.three,
+    marginBottom: Spacing.two,
   },
   sortRow: {
     gap: Spacing.two,

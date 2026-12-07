@@ -7,6 +7,7 @@ import { useRequireSignIn } from '@/auth/use-require-sign-in';
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useReviewEligibility } from './queries';
 
 /**
@@ -18,14 +19,17 @@ import { useReviewEligibility } from './queries';
  */
 export function WriteReviewCta({ targetId, idOrSlug }: { targetId: string | undefined; idOrSlug: string }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const { status } = useAuth();
+  // A bar pinned under the page, set apart by a hairline rather than a shadow.
+  const bar = [styles.container, { backgroundColor: theme.background, borderTopColor: theme.border }];
   const requireSignIn = useRequireSignIn();
   const eligibility = useReviewEligibility(status === 'signedIn' ? targetId : undefined);
   const result = eligibility.data;
 
   if (result?.reason === 'cooldown_active' && result.existing_review_id) {
     return (
-      <View style={styles.container}>
+      <View style={bar}>
         <ThemedText type="small" themeColor="textSecondary">
           {t('errors.reviewCooldown')}
         </ThemedText>
@@ -39,7 +43,7 @@ export function WriteReviewCta({ targetId, idOrSlug }: { targetId: string | unde
 
   if (result?.reason === 'rate_limited') {
     return (
-      <View style={styles.container}>
+      <View style={bar}>
         <ThemedText type="small" themeColor="textSecondary">
           {t('errors.reviewRateLimited')}
         </ThemedText>
@@ -49,7 +53,7 @@ export function WriteReviewCta({ targetId, idOrSlug }: { targetId: string | unde
   }
 
   return (
-    <View style={styles.container}>
+    <View style={bar}>
       <Button
         title={t('nav.writeReview')}
         onPress={() => requireSignIn(() => router.push(`/target/${idOrSlug}/review`), 'writeReview')}
@@ -60,7 +64,10 @@ export function WriteReviewCta({ targetId, idOrSlug }: { targetId: string | unde
 
 const styles = StyleSheet.create({
   container: {
-    padding: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.twoHalf,
+    paddingBottom: Spacing.two,
     gap: Spacing.two,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
 });
