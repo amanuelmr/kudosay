@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient, unwrapList } from '@/api/client';
 import type { SearchFilters } from './types';
 
+/** One page of results; the API returns no total, so a full page means there may be more. */
+export const SEARCH_PAGE_SIZE = 20;
+
 export function useSearchTargets(query: string, filters: SearchFilters) {
   const trimmed = query.trim();
   return useQuery({
@@ -19,6 +22,7 @@ export function useSearchTargets(query: string, filters: SearchFilters) {
               type: filters.type,
               min_rating: filters.minRating,
               verified: filters.verified,
+              limit: SEARCH_PAGE_SIZE,
             },
           },
         })

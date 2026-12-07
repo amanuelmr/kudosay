@@ -420,6 +420,7 @@
     "ratingAtLeast": "{{rating}}+ ★",
     "resultCount_one": "{{count}} place",
     "resultCount_other": "{{count}} places",
+    "resultCountMore": "{{count}}+ places",
     "browseCategories": "Browse by category",
     "noResultsTitle": "No places found",
     "noResultsBody": "Nothing matches “{{query}}”. Check the spelling or try a shorter name.",

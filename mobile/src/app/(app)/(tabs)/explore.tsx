@@ -15,7 +15,7 @@ import { categoryIcon } from '@/features/categories/category-style';
 import { AddPlaceLink } from '@/features/places/add-place-link';
 import { FilterChip } from '@/features/search/filter-chip';
 import { FiltersSheet } from '@/features/search/filters-sheet';
-import { useSearchTargets } from '@/features/search/queries';
+import { SEARCH_PAGE_SIZE, useSearchTargets } from '@/features/search/queries';
 import type { SearchFilters } from '@/features/search/types';
 import { categoryName } from '@/features/targets/category-name';
 import { useCategories } from '@/features/targets/queries';
@@ -152,7 +152,9 @@ export default function ExploreScreen() {
             contentContainerStyle={styles.list}
             ListHeaderComponent={
               <ThemedText type="small" themeColor="textSecondary" style={styles.count}>
-                {t('search.resultCount', { count: results.data.length })}
+                {results.data.length >= SEARCH_PAGE_SIZE
+                  ? t('search.resultCountMore', { count: results.data.length })
+                  : t('search.resultCount', { count: results.data.length })}
               </ThemedText>
             }
             ItemSeparatorComponent={TargetListSeparator}
