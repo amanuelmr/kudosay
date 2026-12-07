@@ -116,8 +116,10 @@ export default function TargetProfileScreen() {
           }}
           ListHeaderComponent={
             <View>
-              <CachedDataBanner query={target} />
-              <PlaceHeader target={place} categoryLabel={categoryName(category)} categoryCode={category?.code} />
+              <View style={styles.top}>
+                <CachedDataBanner query={target} />
+                <PlaceHeader target={place} categoryLabel={categoryName(category)} categoryCode={category?.code} />
+              </View>
 
               <View style={styles.section}>
                 {stats.isPending ? (
@@ -213,6 +215,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
     paddingBottom: Spacing.five,
+  },
+  // Spaces the offline banner from the cover; nothing when there's no banner.
+  top: {
+    gap: Spacing.three,
   },
   section: {
     marginTop: Spacing.four,
