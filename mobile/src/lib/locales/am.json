@@ -399,7 +399,6 @@
     "filtersLabel_other": "ማጣሪያዎች፣ {{count}} ንቁ",
     "filtersLabel_zero": "ማጣሪያዎች",
     "verified": "የተረጋገጠ",
-    "minChars": "ለመፈለግ ቢያንስ 2 ፊደሎችን ይጻፉ።",
     "failed": "አሁን መፈለግ አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
     "noMatches": "ለ“{{query}}” ምንም ውጤት የለም። ሰፋ ያለ ቦታ ወይም የተለየ አጻጻፍ ይሞክሩ።",
     "closeFilters": "ማጣሪያዎችን ዝጋ",
