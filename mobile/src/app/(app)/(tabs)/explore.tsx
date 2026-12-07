@@ -199,10 +199,11 @@ function BrowseCategories() {
       ) : categories.isError ? (
         <QueryError onRetry={() => categories.refetch()} retrying={categories.isRefetching} />
       ) : (
-        categories.data.map((category, index) => {
+        // The schema makes id optional; a row without one would open /category/undefined.
+        categories.data.filter(hasId).map((category, index) => {
           const name = categoryName(category) ?? t('common.unnamed');
           return (
-            <View key={category.id ?? index}>
+            <View key={category.id}>
               {index > 0 ? <TargetListSeparator /> : null}
               <Pressable
                 onPress={() => router.push(`/category/${category.id}`)}
@@ -226,6 +227,10 @@ function BrowseCategories() {
       </View>
     </ScrollView>
   );
+}
+
+function hasId<T extends { id?: string }>(item: T): item is T & { id: string } {
+  return !!item.id;
 }
 
 const styles = StyleSheet.create({
