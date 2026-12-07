@@ -72,7 +72,9 @@ export default function TargetProfileScreen() {
     );
   }
 
-  if (target.isError || !target.data) {
+  // Only when there is nothing to show: a failed refresh of a loaded place
+  // keeps the page, and CachedDataBanner says the refresh failed.
+  if (!target.data) {
     return (
       <ThemedView style={styles.container}>
         <Stack.Screen options={screenOptions} />

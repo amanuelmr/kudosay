@@ -71,11 +71,14 @@ export function RealityCheckPanel({ realityCheck }: { realityCheck: RealityCheck
         </ThemedText>
       )}
 
-      {realityCheck.trend_available && realityCheck.recent_trend != null ? (
+      {realityCheck.trend_available &&
+      realityCheck.recent_trend != null &&
+      realityCheck.recent_average != null &&
+      realityCheck.historical_average != null ? (
         <ThemedText type="small" themeColor="textSecondary">
           {t('realityCheck.trend', {
-            recent: realityCheck.recent_average?.toFixed(1),
-            overall: realityCheck.historical_average?.toFixed(1),
+            recent: realityCheck.recent_average.toFixed(1),
+            overall: realityCheck.historical_average.toFixed(1),
             arrow: realityCheck.recent_trend > 0 ? '▲' : realityCheck.recent_trend < 0 ? '▼' : '–',
             delta: Math.abs(realityCheck.recent_trend).toFixed(1),
           })}

@@ -53,14 +53,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    // Rows sit flush so each is a 32pt tap target without the chart growing tall.
-    minHeight: 32,
+    // Each row is a button, so it gets the full 44pt tap target
+    // (docs/frontend-handoff.md). hitSlop would overlap the next row's.
+    minHeight: 44,
   },
   dimmed: {
     opacity: 0.4,
   },
+  // A minimum, not a fixed width, so the digit isn't clipped at large text sizes.
   label: {
-    width: 10,
+    minWidth: 10,
     textAlign: 'center',
   },
 });

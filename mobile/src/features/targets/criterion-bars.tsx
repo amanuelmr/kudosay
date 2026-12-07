@@ -17,8 +17,8 @@ export function CriterionBars({ criteria }: { criteria: Criterion[] }) {
 
   return (
     <View style={styles.container}>
-      {criteria.map((criterion) => (
-        <View key={criterion.code} style={styles.row}>
+      {criteria.map((criterion, index) => (
+        <View key={criterion.code ?? criterion.name ?? index} style={styles.row}>
           <View style={styles.labelRow}>
             <ThemedText type="small" style={styles.label}>
               {criterion.name ?? criterion.code}

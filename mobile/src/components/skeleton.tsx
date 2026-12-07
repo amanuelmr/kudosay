@@ -6,7 +6,9 @@ import { useTheme } from '@/hooks/use-theme';
 
 export type SkeletonProps = {
   width?: DimensionValue;
-  height: number;
+  /** A fixed height, or leave it out and give an aspectRatio to follow the width. */
+  height?: number;
+  aspectRatio?: number;
   radius?: number;
 };
 
@@ -15,7 +17,7 @@ export type SkeletonProps = {
  * gently (opacity only, on the native driver, so it costs little on
  * low-end phones) and stays still when Reduce Motion is on.
  */
-export function Skeleton({ width = '100%', height, radius = Radius.sm }: SkeletonProps) {
+export function Skeleton({ width = '100%', height, aspectRatio, radius = Radius.sm }: SkeletonProps) {
   const theme = useTheme();
   const [opacity] = useState(() => new Animated.Value(1));
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -40,7 +42,7 @@ export function Skeleton({ width = '100%', height, radius = Radius.sm }: Skeleto
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ width, height, borderRadius: radius, backgroundColor: theme.backgroundSelected, opacity }}
+      style={{ width, height, aspectRatio, borderRadius: radius, backgroundColor: theme.backgroundSelected, opacity }}
     />
   );
 }

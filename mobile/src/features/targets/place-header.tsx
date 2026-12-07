@@ -140,7 +140,8 @@ export function PlaceHeaderSkeleton() {
   const { t } = useTranslation();
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}>
-      <Skeleton height={200} radius={Radius.xl} />
+      {/* The cover's own shape, so the page doesn't jump when the photo arrives. */}
+      <Skeleton aspectRatio={16 / 9} radius={Radius.xl} />
       <View style={styles.titleBlock}>
         <Skeleton width="70%" height={30} />
         <Skeleton width="40%" height={16} />
