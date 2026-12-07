@@ -24,7 +24,9 @@ export default function CategoryScreen() {
   const categories = useCategories();
   const targets = useCategoryTargets(id);
   const category = categories.data?.find((c) => c.id === id);
-  const name = categoryName(category) ?? '';
+  // A generic label while categories load or fail, so the title and the
+  // search button's label are never empty.
+  const name = categoryName(category) ?? t('search.category');
 
   return (
     <ThemedView style={styles.container}>
