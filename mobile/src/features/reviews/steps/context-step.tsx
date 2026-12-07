@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { components } from '@/api/schema';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { formatDate } from '@/lib/format';
 import { ChipGroup } from '../chip-group';
+import { DateCalendar } from '../date-calendar';
 import { dateChoiceFor, daysAgo, type DateChoice } from '../form-steps';
 import { DISCOVERY_SOURCES, EXPECTATION_MATCHES, SOCIAL_DISCOVERY_SOURCES } from '../types';
 import { experienceDateError, parsePrice } from '../validation';
@@ -30,20 +32,24 @@ export function ContextStep({
   onChangeExpectationMatch: (value: components['schemas']['ExpectationMatch'] | undefined) => void;
   onChangePricePaid: (value: string) => void;
 }) {
-  const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const discoveryOptions = DISCOVERY_SOURCES.map((value) => ({ value, label: t(`review.discovery.${value}`) }));
   const expectationOptions = EXPECTATION_MATCHES.map((value) => ({ value, label: t(`review.expectation.${value}`) }));
   const dateError = experienceDateError(experienceDate);
   const priceError = parsePrice(pricePaid).error;
   const isSocial = discoverySource ? SOCIAL_DISCOVERY_SOURCES.has(discoverySource) : false;
-  // "Pick a date" with nothing typed yet has no stored value to derive from.
+  // "Pick a date" with no day picked yet has no stored value to derive from.
   const [picking, setPicking] = useState(false);
   const dateChoice = dateChoiceFor(experienceDate) ?? (picking ? 'pick' : undefined);
+  const pickedDate = dateError ? undefined : localDate(experienceDate);
   const dateOptions: { value: DateChoice; label: string }[] = [
     { value: 'today', label: t('review.dateToday') },
     { value: 'yesterday', label: t('review.dateYesterday') },
-    { value: 'pick', label: t('review.datePick') },
+    // Once a day is picked, the chip names it.
+    {
+      value: 'pick',
+      label: dateChoice === 'pick' && pickedDate ? formatDate(pickedDate, i18n.language) : t('review.datePick'),
+    },
   ];
 
   function chooseDate(choice: DateChoice) {
@@ -59,24 +65,19 @@ export function ContextStep({
 
   return (
     <View style={styles.container}>
-      <ThemedText type="subtitle">{t('review.contextTitle')}</ThemedText>
+      <View style={styles.heading}>
+        <ThemedText type="subtitle" accessibilityRole="header">
+          {t('review.contextTitle')}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('review.contextBody')}
+        </ThemedText>
+      </View>
 
       <View style={styles.field}>
         <ThemedText type="smallBold">{t('review.whenLabel')}</ThemedText>
         <ChipGroup options={dateOptions} value={dateChoice} onChange={chooseDate} />
-        {dateChoice === 'pick' ? (
-          <TextInput
-            value={experienceDate}
-            onChangeText={onChangeExperienceDate}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor={theme.textSecondary}
-            keyboardType="numbers-and-punctuation"
-            autoFocus={picking && !experienceDate}
-            accessibilityLabel={t('review.dateFieldLabel')}
-            accessibilityHint={t('review.dateFormat')}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          />
-        ) : null}
+        {dateChoice === 'pick' ? <DateCalendar value={experienceDate} onChange={onChangeExperienceDate} /> : null}
         {dateError ? (
           <ThemedText type="small" themeColor="danger">
             {t(dateError === 'future' ? 'review.dateFuture' : 'review.dateFormat')}
@@ -103,23 +104,14 @@ export function ContextStep({
         </View>
       ) : null}
 
-      <View style={styles.field}>
-        <ThemedText type="smallBold">{t('review.priceLabel')}</ThemedText>
-        <TextInput
-          value={pricePaid}
-          onChangeText={onChangePricePaid}
-          placeholder="ETB"
-          placeholderTextColor={theme.textSecondary}
-          keyboardType="numeric"
-          accessibilityLabel={t('review.priceLabel')}
-          style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-        />
-        {priceError ? (
-          <ThemedText type="small" themeColor="danger">
-            {t('review.priceInvalid')}
-          </ThemedText>
-        ) : null}
-      </View>
+      <TextField
+        label={t('review.priceLabel')}
+        value={pricePaid}
+        onChangeText={onChangePricePaid}
+        placeholder={t('review.pricePlaceholder')}
+        keyboardType="numeric"
+        error={priceError ? t('review.priceInvalid') : undefined}
+      />
     </View>
   );
 }
@@ -128,13 +120,16 @@ const styles = StyleSheet.create({
   container: {
     gap: Spacing.four,
   },
-  field: {
-    gap: Spacing.two,
+  heading: {
+    gap: Spacing.one,
   },
-  input: {
-    minHeight: 44,
-    borderRadius: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    fontSize: 16,
+  field: {
+    gap: Spacing.twoHalf,
   },
 });
+
+/** A YYYY-MM-DD date as local midnight (new Date('…') would read it as UTC). */
+function localDate(value: string): Date | undefined {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : undefined;
+}

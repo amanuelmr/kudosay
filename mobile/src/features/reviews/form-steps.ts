@@ -56,6 +56,31 @@ export function dateChoiceFor(value: string, today: Date = new Date()): DateChoi
   return 'pick';
 }
 
+/** A calendar month: year, and month as 0–11 like Date. */
+export type CalendarMonth = { year: number; month: number };
+
+/**
+ * The cells of a month grid whose weeks start on Sunday: null for the blanks
+ * before the 1st, then each day of the month.
+ */
+export function monthCells({ year, month }: CalendarMonth): (number | null)[] {
+  const leading = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  return [...Array<null>(leading).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+}
+
+export function shiftMonth({ year, month }: CalendarMonth, by: number): CalendarMonth {
+  const date = new Date(year, month + by, 1);
+  return { year: date.getFullYear(), month: date.getMonth() };
+}
+
+/** The month an experience_date falls in, or this month when there isn't a valid one. */
+export function monthOf(value: string, today: Date = new Date()): CalendarMonth {
+  const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value.trim());
+  if (match) return { year: Number(match[1]), month: Number(match[2]) - 1 };
+  return { year: today.getFullYear(), month: today.getMonth() };
+}
+
 export type WritingPrompt = 'low' | 'mid' | 'high';
 
 /** Prompts under the text box nudge toward specifics that fit the rating. */

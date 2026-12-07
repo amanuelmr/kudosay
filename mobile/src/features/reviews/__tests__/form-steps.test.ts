@@ -1,4 +1,13 @@
-import { canProceedFromStep, dateChoiceFor, daysAgo, REVIEW_STEP_COUNT, writingPromptFor } from '../form-steps';
+import {
+  canProceedFromStep,
+  dateChoiceFor,
+  daysAgo,
+  monthCells,
+  monthOf,
+  REVIEW_STEP_COUNT,
+  shiftMonth,
+  writingPromptFor,
+} from '../form-steps';
 import { INITIAL_REVIEW_FORM, type ReviewFormState } from '../types';
 
 const today = new Date(2026, 9, 1); // Oct 1, 2026, local
@@ -57,4 +66,29 @@ it.each([
   [5, 'high'],
 ])('rating %p → prompt %p', (rating, expected) => {
   expect(writingPromptFor(rating)).toBe(expected);
+});
+
+describe('the date calendar', () => {
+  it('pads a month to start on its weekday', () => {
+    // October 2026 starts on a Thursday: four blanks, then 31 days.
+    const cells = monthCells({ year: 2026, month: 9 });
+    expect(cells.slice(0, 5)).toEqual([null, null, null, null, 1]);
+    expect(cells).toHaveLength(4 + 31);
+  });
+
+  it('knows how long February is', () => {
+    expect(monthCells({ year: 2028, month: 1 }).filter(Boolean)).toHaveLength(29);
+    expect(monthCells({ year: 2026, month: 1 }).filter(Boolean)).toHaveLength(28);
+  });
+
+  it('moves between months across a year end', () => {
+    expect(shiftMonth({ year: 2026, month: 0 }, -1)).toEqual({ year: 2025, month: 11 });
+    expect(shiftMonth({ year: 2026, month: 11 }, 1)).toEqual({ year: 2027, month: 0 });
+  });
+
+  it('opens on the chosen date’s month, or this month', () => {
+    expect(monthOf('2026-03-15', today)).toEqual({ year: 2026, month: 2 });
+    expect(monthOf('', today)).toEqual({ year: 2026, month: 9 });
+    expect(monthOf('15/03/2026', today)).toEqual({ year: 2026, month: 9 });
+  });
 });
