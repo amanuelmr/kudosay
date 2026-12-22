@@ -479,6 +479,7 @@
     "all": "ሁሉም",
     "unread": "ያልተነበቡ",
     "unreadNumber": "ያልተነበቡ · {{number}}",
+    "unreadLabel": "ያልተነበቡ፣ {{number}}",
     "caughtUp": "ሁሉንም አይተዋል",
     "caughtUpBody": "አዳዲስ ምላሾች እና ዝማኔዎች እዚህ ይታያሉ።",
     "empty": "እስካሁን ምንም የለም",

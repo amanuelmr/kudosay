@@ -1,7 +1,7 @@
 import { router, type Href } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/context';
@@ -50,12 +50,15 @@ function NotificationsList() {
   const unreadCount = useUnreadCount();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllRead();
-  const unread = unreadCount.data?.unread_count ?? 0;
+  const items = useMemo(() => notifications.data?.pages.flatMap((page) => page.data ?? []) ?? [], [notifications.data]);
+  // Without the count, any unread row on screen still means there's
+  // something to mark read.
+  const unread = unreadCount.data?.unread_count ?? items.filter((item) => !item.read_at).length;
 
-  const rows = useMemo(
-    () => withSections(notifications.data?.pages.flatMap((page) => page.data ?? []) ?? []),
-    [notifications.data]
-  );
+  // The day headings depend on what today is, which changes while the app
+  // sits open or in the background overnight.
+  const today = useToday();
+  const rows = useMemo(() => withSections(items, new Date(today)), [items, today]);
 
   // Resolving a destination can need a network round trip; a second tap in
   // the meantime would push the screen twice.
@@ -104,7 +107,7 @@ function NotificationsList() {
           ListHeaderComponent={
             <View style={styles.header}>
               <View style={styles.headerRow}>
-                <ThemedText type="title" accessibilityRole="header">
+                <ThemedText type="title" accessibilityRole="header" style={styles.title}>
                   {t('tabs.activity')}
                 </ThemedText>
                 {unread > 0 ? (
@@ -122,6 +125,7 @@ function NotificationsList() {
                 <FilterChip label={t('activity.all')} selected={!unreadOnly} onPress={() => setUnreadOnly(false)} />
                 <FilterChip
                   label={unread > 0 ? t('activity.unreadNumber', { number: unread }) : t('activity.unread')}
+                  accessibilityLabel={unread > 0 ? t('activity.unreadLabel', { number: unread }) : undefined}
                   selected={unreadOnly}
                   onPress={() => setUnreadOnly(true)}
                 />
@@ -130,7 +134,7 @@ function NotificationsList() {
           }
           ListEmptyComponent={
             notifications.isPending ? (
-              <View accessibilityLabel={t('common.loading')}>
+              <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}>
                 {[0, 1, 2, 3, 4].map((i) => (
                   <NotificationItemSkeleton key={i} />
                 ))}
@@ -175,9 +179,14 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: Spacing.two,
     minHeight: 44,
+  },
+  title: {
+    flexShrink: 1,
   },
   filterRow: {
     flexDirection: 'row',
@@ -192,3 +201,20 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
 });
+
+/** The start of the local day, in ms, kept current when the app comes back to the foreground. */
+function useToday(): number {
+  const [today, setToday] = useState(startOfToday);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setToday(startOfToday());
+    });
+    return () => subscription.remove();
+  }, []);
+  return today;
+}
+
+function startOfToday(): number {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+}
