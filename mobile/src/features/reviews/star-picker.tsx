@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Icon } from '@/components/icon';
+import { selectionFeedback } from '@/lib/haptics';
 
+/** Five tappable stars. Each one is at least 44pt square, whatever size it's drawn at. */
 export function StarPicker({
   value,
   onChange,
@@ -16,19 +17,26 @@ export function StarPicker({
   label: string;
 }) {
   const { t } = useTranslation();
+  const target = Math.max(44, size + 8);
   return (
-    <View style={styles.row}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Pressable
-          key={star}
-          onPress={() => onChange(star)}
-          accessibilityRole="radio"
-          accessibilityState={{ checked: value === star }}
-          accessibilityLabel={t('rating.starOption', { label, count: star })}
-          hitSlop={6}>
-          <ThemedText style={{ fontSize: size }}>{value != null && star <= value ? '★' : '☆'}</ThemedText>
-        </Pressable>
-      ))}
+    <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      {[1, 2, 3, 4, 5].map((star) => {
+        const on = value != null && star <= value;
+        return (
+          <Pressable
+            key={star}
+            onPress={() => {
+              if (star !== value) selectionFeedback();
+              onChange(star);
+            }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: value === star }}
+            accessibilityLabel={t('rating.starOption', { label, count: star })}
+            style={({ pressed }) => [styles.star, { width: target, height: target }, pressed && styles.pressed]}>
+            <Icon name="star" size={size} color={on ? 'rating' : 'ratingEmpty'} filled strokeWidth={on ? 2 : 1.5} />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -36,6 +44,12 @@ export function StarPicker({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: Spacing.one,
+  },
+  star: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });

@@ -1,10 +1,12 @@
+import type { components } from '@/api/schema';
 import type { ReviewFormState } from './types';
 import { experienceDateError, parsePrice } from './validation';
 
 // Rating → criteria → text & photos → details (context + disclosure).
 // Context and disclosure share the last step: disclosure stays on screen
 // (it is trust-critical), but neither needs a page of its own.
-export const REVIEW_STEP_COUNT = 4;
+export const REVIEW_STEP_NAMES = ['rating', 'criteria', 'text', 'details'] as const;
+export const REVIEW_STEP_COUNT = REVIEW_STEP_NAMES.length;
 export const MIN_BODY_LENGTH = 20;
 
 export function canProceedFromStep(
@@ -32,6 +34,32 @@ export function canProceedFromStep(
   }
 }
 
+type Criterion = components['schemas']['Criterion'];
+type CriteriaQuery = { data?: Criterion[]; isError: boolean };
+
+/**
+ * What the criteria step shows. Cached criteria win over an error: a failed
+ * background refetch keeps the old data, and the pickers must stay on screen
+ * because required ones still have to be rated to go on.
+ */
+export function criteriaView(query: CriteriaQuery): 'loading' | 'pickers' | 'none' | 'error' {
+  if (query.data) return query.data.length > 0 ? 'pickers' : 'none';
+  return query.isError ? 'error' : 'loading';
+}
+
+/** The criteria step's input to canProceedFromStep, from the same view the step shows. */
+export function criteriaGate(
+  query: CriteriaQuery,
+  scores: Record<string, number>
+): { pending: boolean; missingRequired: number } {
+  const view = criteriaView(query);
+  const missing =
+    view === 'pickers'
+      ? (query.data ?? []).filter((criterion) => criterion.required && criterion.code && !scores[criterion.code])
+      : [];
+  return { pending: view === 'loading', missingRequired: missing.length };
+}
+
 /** A local calendar date as YYYY-MM-DD (the format experience_date takes). */
 export function toIsoDate(date: Date): string {
   const y = date.getFullYear();
@@ -53,6 +81,47 @@ export function dateChoiceFor(value: string, today: Date = new Date()): DateChoi
   if (trimmed === daysAgo(0, today)) return 'today';
   if (trimmed === daysAgo(1, today)) return 'yesterday';
   return 'pick';
+}
+
+/** A calendar month: year, and month as 0–11 like Date. */
+export type CalendarMonth = { year: number; month: number };
+
+/**
+ * The cells of a month grid whose weeks start on Sunday: null for the blanks
+ * before the 1st, then each day of the month.
+ */
+export function monthCells({ year, month }: CalendarMonth): (number | null)[] {
+  const leading = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  return [...Array<null>(leading).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+}
+
+export function shiftMonth({ year, month }: CalendarMonth, by: number): CalendarMonth {
+  const date = new Date(year, month + by, 1);
+  return { year: date.getFullYear(), month: date.getMonth() };
+}
+
+/** Months since year 0, for comparing two months. */
+function monthIndex({ year, month }: CalendarMonth): number {
+  return year * 12 + month;
+}
+
+/** True for this month and any later one: the calendar goes no further forward. */
+export function isAtOrAfterMonth(shown: CalendarMonth, today: Date = new Date()): boolean {
+  return monthIndex(shown) >= monthIndex({ year: today.getFullYear(), month: today.getMonth() });
+}
+
+/**
+ * The month the calendar opens on: the experience_date's, but never later
+ * than this month (an old draft can hold a typed future date), and this
+ * month when there isn't a valid date.
+ */
+export function monthOf(value: string, today: Date = new Date()): CalendarMonth {
+  const current = { year: today.getFullYear(), month: today.getMonth() };
+  const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(value.trim());
+  if (!match) return current;
+  const month = { year: Number(match[1]), month: Number(match[2]) - 1 };
+  return monthIndex(month) > monthIndex(current) ? current : month;
 }
 
 export type WritingPrompt = 'low' | 'mid' | 'high';
