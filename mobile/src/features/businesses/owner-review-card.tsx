@@ -1,31 +1,44 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { components } from '@/api/schema';
 import { ApiError } from '@/api/client';
+import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { FormError } from '@/components/form-screen';
+import { Icon } from '@/components/icon';
+import { RatingStars } from '@/components/rating-stars';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useEditResponse, usePostResponse } from '@/features/reviews/queries';
+import { formatDate } from '@/lib/format';
+import { successFeedback } from '@/lib/haptics';
 
 type ListedReview = components['schemas']['ListedReview'];
 
+const RESPONSE_MAX = 2000;
+
+/** A review of the owner's place, with their public response and the editor for it. */
 export function OwnerReviewCard({ review, targetId }: { review: ListedReview; targetId: string }) {
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const postResponse = usePostResponse(targetId);
   const editResponse = useEditResponse(targetId);
   const existing = review.business_response;
 
-  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [alreadyResponded, setAlreadyResponded] = useState(false);
   const [draft, setDraft] = useState(existing?.body ?? '');
+  const inFlight = useRef(false);
 
+  const name = review.reviewer_erased ? t('review.formerMember') : (review.reviewer_name ?? t('review.anonymous'));
   const rating = review.overall_rating ?? 0;
   const mutation = existing ? editResponse : postResponse;
+  const changed = draft.trim() !== (existing?.body ?? '').trim();
 
   function startEditing() {
     postResponse.reset();
@@ -42,16 +55,26 @@ export function OwnerReviewCard({ review, targetId }: { review: ListedReview; ta
   }
 
   function save() {
-    if (!draft.trim() || !review.id) return;
-    const onDone = () => setEditing(false);
+    if (!draft.trim() || !review.id || inFlight.current) return;
+    inFlight.current = true;
+    const onSettled = () => {
+      inFlight.current = false;
+    };
+    const onSuccess = () => {
+      successFeedback();
+      setEditing(false);
+    };
     if (existing?.id) {
-      editResponse.mutate({ responseId: existing.id, body: draft.trim() }, { onSuccess: onDone });
+      editResponse.mutate({ responseId: existing.id, body: draft.trim() }, { onSuccess, onSettled });
     } else {
       postResponse.mutate(
         { reviewId: review.id, body: draft.trim() },
         {
-          onSuccess: onDone,
+          onSuccess,
+          onSettled,
           onError: (err) => {
+            // Someone else at the business answered first; theirs loads in
+            // with the refreshed list, ready to edit.
             if (err instanceof ApiError && err.status === 409) {
               setEditing(false);
               setAlreadyResponded(true);
@@ -63,87 +86,140 @@ export function OwnerReviewCard({ review, targetId }: { review: ListedReview; ta
   }
 
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
-      <View style={styles.header}>
-        <ThemedText type="smallBold">{review.reviewer_erased ? t('review.formerMember') : (review.reviewer_name ?? t('review.anonymous'))}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary" accessibilityLabel={t('rating.outOfFive', { rating })}>
-          {'★'.repeat(rating)}
-          {'☆'.repeat(Math.max(0, 5 - rating))}
-        </ThemedText>
+    <Card style={styles.card}>
+      <View style={styles.author}>
+        <Avatar name={name} size={36} />
+        <View style={styles.flex}>
+          <ThemedText type="smallBold" numberOfLines={1}>
+            {name}
+          </ThemedText>
+          <View style={styles.ratingRow}>
+            <RatingStars rating={rating} size={13} />
+            {review.created_at ? (
+              <ThemedText type="caption" themeColor="textSecondary">
+                {formatDate(review.created_at, i18n.language)}
+              </ThemedText>
+            ) : null}
+          </View>
+        </View>
       </View>
 
-      {review.title ? <ThemedText type="smallBold">{review.title}</ThemedText> : null}
-      <ThemedText type="small">{review.body}</ThemedText>
+      {review.title ? <ThemedText type="headline">{review.title}</ThemedText> : null}
+      {review.body ? <ThemedText>{review.body}</ThemedText> : null}
 
       {alreadyResponded ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('owner.alreadyResponded')}
-        </ThemedText>
+        <View style={[styles.note, { backgroundColor: theme.backgroundElement }]} accessibilityLiveRegion="polite">
+          <Icon name="info" size={16} color="textSecondary" />
+          <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+            {t('owner.alreadyResponded')}
+          </ThemedText>
+        </View>
       ) : null}
 
       {existing && !editing ? (
-        <ThemedView type="backgroundSelected" style={styles.response}>
-          <ThemedText type="smallBold">{t('owner.yourResponse')}</ThemedText>
+        <View style={[styles.response, { borderLeftColor: theme.primary, backgroundColor: theme.backgroundElement }]}>
+          <View style={styles.responseTitle}>
+            <Icon name="reply" size={15} color="text" />
+            <ThemedText type="smallBold" style={styles.flex}>
+              {t('owner.yourResponse')}
+            </ThemedText>
+            {existing.created_at ? (
+              <ThemedText type="caption" themeColor="textSecondary">
+                {formatDate(existing.created_at, i18n.language)}
+              </ThemedText>
+            ) : null}
+          </View>
           <ThemedText type="small">{existing.body}</ThemedText>
-        </ThemedView>
+        </View>
       ) : null}
 
       {editing ? (
         <View style={styles.editor}>
-          <TextInput
+          <TextField
+            label={existing ? t('owner.editResponseLabel') : t('owner.responseLabel')}
+            hint={t('owner.responseHint', { number: draft.length, max: RESPONSE_MAX })}
             value={draft}
             onChangeText={setDraft}
             placeholder={t('owner.placeholder')}
-            placeholderTextColor={theme.textSecondary}
             multiline
-            maxLength={2000}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.background }]}
+            autoFocus
+            maxLength={RESPONSE_MAX}
+            style={styles.input}
           />
-          {mutation.error ? (
-            <ThemedText type="small" themeColor="danger">
-              {t('owner.saveFailed')}
-            </ThemedText>
-          ) : null}
+          {mutation.error && !alreadyResponded ? <FormError message={t('owner.saveFailed')} /> : null}
           <View style={styles.actions}>
-            <Button title={t('common.cancel')} variant="secondary" onPress={cancel} />
-            <Button title={t('common.save')} onPress={save} loading={mutation.isPending} disabled={!draft.trim()} />
+            <Button title={t('common.cancel')} variant="ghost" size="medium" onPress={cancel} />
+            <Button
+              title={existing ? t('common.save') : t('owner.postResponse')}
+              size="medium"
+              onPress={save}
+              loading={mutation.isPending}
+              disabled={!draft.trim() || !changed}
+            />
           </View>
         </View>
       ) : (
-        <Button title={t(existing ? 'owner.editResponse' : 'owner.respond')} variant="secondary" onPress={startEditing} />
+        <View style={styles.actions}>
+          <Button
+            title={t(existing ? 'owner.editResponse' : 'owner.respond')}
+            variant={existing ? 'ghost' : 'outline'}
+            size="medium"
+            icon={existing ? 'pencil' : 'reply'}
+            onPress={startEditing}
+          />
+        </View>
       )}
-    </ThemedView>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: Spacing.two,
-    padding: Spacing.three,
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
   },
-  header: {
+  author: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Spacing.twoHalf,
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginTop: Spacing.half,
+  },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    borderRadius: Radius.md,
+    padding: Spacing.twoHalf,
   },
   response: {
-    borderRadius: Spacing.two,
-    padding: Spacing.two,
-    gap: Spacing.half,
+    borderRadius: Radius.md,
+    borderLeftWidth: 3,
+    padding: Spacing.twoHalf,
+    gap: Spacing.one,
   },
-  editor: {
+  responseTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.two,
   },
+  editor: {
+    gap: Spacing.twoHalf,
+  },
   input: {
-    minHeight: 88,
-    borderRadius: Spacing.two,
-    padding: Spacing.three,
-    fontSize: 16,
+    minHeight: 110,
+    maxHeight: 240,
     textAlignVertical: 'top',
   },
   actions: {
     flexDirection: 'row',
+    justifyContent: 'flex-end',
     gap: Spacing.two,
+  },
+  flex: {
+    flex: 1,
   },
 });
