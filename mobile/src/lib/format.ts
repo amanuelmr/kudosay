@@ -28,6 +28,11 @@ export function weekdayNames(language?: string): string[] {
   return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 0, 4 + i)));
 }
 
+/** "3:05 PM", for something from today or yesterday that's already under a day heading. */
+export function formatTime(value: string | Date, language?: string): string {
+  return new Intl.DateTimeFormat(locale(language), { ...BASE, timeStyle: 'short' }).format(new Date(value));
+}
+
 export function formatDateTime(value: string | Date, language?: string): string {
   return new Intl.DateTimeFormat(locale(language), { ...BASE, dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(value)
