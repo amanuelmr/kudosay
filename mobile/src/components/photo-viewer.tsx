@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import XIcon from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -52,9 +53,11 @@ export function PhotoViewer({
 
         <View style={[styles.topBar, { paddingTop: insets.top + Spacing.two }]} pointerEvents="box-none">
           {photos.length > 1 ? (
-            <Text style={styles.counter} accessibilityLiveRegion="polite">
-              {t('photos.position', { index: index + 1, count: photos.length })}
-            </Text>
+            <View style={styles.pill}>
+              <Text style={styles.counter} accessibilityLiveRegion="polite">
+                {t('photos.position', { index: index + 1, count: photos.length })}
+              </Text>
+            </View>
           ) : (
             <View />
           )}
@@ -64,7 +67,8 @@ export function PhotoViewer({
             accessibilityLabel={t('photos.close')}
             hitSlop={12}
             style={styles.closeButton}>
-            <Text style={styles.closeText}>×</Text>
+            {/* Always on black, whatever the app's theme, so the colours are fixed. */}
+            <XIcon size={24} color="#fff" strokeWidth={2.2} accessible={false} />
           </Pressable>
         </View>
       </View>
@@ -87,9 +91,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.three,
   },
+  pill: {
+    paddingHorizontal: Spacing.twoHalf,
+    paddingVertical: Spacing.one,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+  },
   counter: {
     color: '#fff',
     fontSize: 14,
+    fontWeight: 600,
   },
   closeButton: {
     width: 44,
@@ -97,11 +108,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  closeText: {
-    color: '#fff',
-    fontSize: 28,
-    lineHeight: 30,
+    backgroundColor: 'rgba(0,0,0,0.55)',
   },
 });
