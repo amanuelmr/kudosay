@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { apiClient, unwrap } from '@/api/client';
@@ -48,9 +48,11 @@ export default function SessionsScreen() {
     ]);
   }
 
-  // This phone first, then the rest by when they were last used.
+  // This phone first, then the rest by when they were last used. Compared as
+  // times: the server's timestamps don't all have the same number of digits.
+  const lastUsed = (s: Session) => (s.last_used_at ? Date.parse(s.last_used_at) || 0 : 0);
   const list = [...(sessions.data ?? [])].sort(
-    (a, b) => Number(!!b.current) - Number(!!a.current) || (b.last_used_at ?? '').localeCompare(a.last_used_at ?? '')
+    (a, b) => Number(!!b.current) - Number(!!a.current) || lastUsed(b) - lastUsed(a)
   );
 
   return (
@@ -64,7 +66,7 @@ export default function SessionsScreen() {
           {revoke.error ? <FormError message={friendlyAuthError(revoke.error)} /> : null}
 
           {sessions.isPending ? (
-            <Card flush>
+            <Card flush accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}>
               {[0, 1, 2].map((i) => (
                 <View key={i} style={[styles.row, i > 0 && [styles.divided, { borderTopColor: theme.border }]]}>
                   <Skeleton width={40} height={40} radius={20} />
@@ -110,6 +112,8 @@ function SessionRow({
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const name = session.device_info || t('sessions.unknownDevice');
+  // device_info is a whole user agent; a screen reader shouldn't read all of it.
+  const shortName = name.length > 40 ? `${name.slice(0, 40)}…` : name;
   return (
     <View style={[styles.row, divided && [styles.divided, { borderTopColor: theme.border }]]}>
       <View
@@ -117,7 +121,11 @@ function SessionRow({
           styles.icon,
           { backgroundColor: session.current ? theme.primaryContainer : theme.backgroundElement },
         ]}>
-        <Icon name={BROWSER.test(name) ? 'globe' : 'smartphone'} size={20} color={session.current ? 'onPrimaryContainer' : 'textSecondary'} />
+        <Icon
+          name={BROWSER.test(name) ? 'globe' : 'smartphone'}
+          size={20}
+          color={session.current ? 'onPrimaryContainer' : 'textSecondary'}
+        />
       </View>
       <View style={styles.rowText}>
         <ThemedText type="smallBold" numberOfLines={2}>
@@ -138,17 +146,21 @@ function SessionRow({
           onPress={onRevoke}
           disabled={revoking}
           accessibilityRole="button"
-          accessibilityLabel={t('sessions.revokeNamed', { name })}
+          accessibilityLabel={t('sessions.revokeNamed', { name: shortName })}
           accessibilityState={{ disabled: revoking, busy: revoking }}
           hitSlop={4}
           style={({ pressed }) => [
             styles.revoke,
             { borderColor: theme.border },
-            (pressed || revoking) && styles.pressed,
+            pressed && styles.pressed,
           ]}>
-          <ThemedText type="smallBold" themeColor="danger">
-            {t('sessions.revoke')}
-          </ThemedText>
+          {revoking ? (
+            <ActivityIndicator size="small" color={theme.danger} style={styles.spinner} />
+          ) : (
+            <ThemedText type="smallBold" themeColor="danger">
+              {t('sessions.revoke')}
+            </ThemedText>
+          )}
         </Pressable>
       ) : null}
     </View>
@@ -192,6 +204,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.twoHalf,
     borderRadius: 999,
     borderWidth: 1,
+  },
+  spinner: {
+    minWidth: 56,
   },
   pressed: {
     opacity: 0.6,

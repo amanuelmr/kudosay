@@ -71,6 +71,7 @@
     "verifyRequestBody": "አድራሻዎን ለማረጋገጥ ባለ 6 አሃዝ ኮድ ወደ ኢሜይልዎ እንልካለን።",
     "verifyConfirmBody": "ወደ ኢሜይልዎ የላክንልዎትን ባለ 6 አሃዝ ኮድ ያስገቡ።",
     "sendNewCode": "አዲስ ኮድ ላክ",
+    "newCodeSent": "አዲስ ኮድ ተልኳል። ኢሜይልዎን ይመልከቱ።",
     "verifiedTitle": "ኢሜይል ተረጋግጧል",
     "verifiedBody": "አድራሻዎን ስላረጋገጡ እናመሰግናለን።",
     "verifyLink": "ኢሜይልዎን ያረጋግጡ",

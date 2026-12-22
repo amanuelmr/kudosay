@@ -27,6 +27,8 @@ export default function VerifyScreen() {
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // Says a new code went out; otherwise all that changes is the field clearing.
+  const [resent, setResent] = useState(false);
   const inFlight = useRef(false);
   const screenOptions = { headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } };
 
@@ -37,6 +39,7 @@ export default function VerifyScreen() {
     setSending(true);
     try {
       unwrap(await apiClient.POST('/api/v1/auth/verify/request', { body: { channel: 'email' } }));
+      setResent(codeRequested);
       setCodeRequested(true);
       setCode('');
     } catch (err) {
@@ -123,11 +126,13 @@ export default function VerifyScreen() {
               <TextField
                 label={t('auth.sixDigitCode')}
                 value={code}
-                onChangeText={(value) => setCode(value.replace(/\D/g, ''))}
+                // Filtered here rather than with maxLength, which would cut a
+                // pasted "123 456" before the space is removed.
+                onChangeText={(value) => setCode(value.replace(/\D/g, '').slice(0, 6))}
                 keyboardType="number-pad"
                 autoComplete="one-time-code"
                 textContentType="oneTimeCode"
-                maxLength={6}
+                hint={resent ? t('auth.newCodeSent') : undefined}
                 autoFocus
                 returnKeyType="done"
                 onSubmitEditing={confirmCode}

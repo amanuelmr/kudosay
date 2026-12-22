@@ -71,6 +71,7 @@
     "verifyRequestBody": "We'll email you a 6-digit code to confirm your address.",
     "verifyConfirmBody": "Enter the 6-digit code we emailed you.",
     "sendNewCode": "Send a new code",
+    "newCodeSent": "New code sent. Check your email.",
     "verifiedTitle": "Email verified",
     "verifiedBody": "Thanks for confirming your address.",
     "verifyLink": "Verify your email",
