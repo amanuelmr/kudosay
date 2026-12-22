@@ -80,6 +80,9 @@ export default function EvidenceScreen() {
       }
       if ('canceled' in picked) return;
       submitEvidence.mutate({ kind, localUri: picked.uri });
+    } catch {
+      // Compressing or keeping the picked copy failed: nothing was sent.
+      setPickError(t('errors.generic'));
     } finally {
       setPicking(false);
     }
@@ -101,7 +104,8 @@ export default function EvidenceScreen() {
             title={t('evidence.addButton')}
             icon="image"
             onPress={addEvidence}
-            disabled={atLimit || evidence.isPending}
+            // Without the list, the limit isn't known.
+            disabled={atLimit || !evidence.isSuccess}
             loading={picking || submitEvidence.isPending}
             style={styles.add}
           />
@@ -169,7 +173,9 @@ export default function EvidenceScreen() {
                     item={item}
                     divided={i > 0}
                     onOpen={
-                      item.access_url ? () => setViewing(viewable.findIndex((p) => p.id === item.id)) : undefined
+                      item.id && item.access_url
+                        ? () => setViewing(viewable.findIndex((p) => p.id === item.id))
+                        : undefined
                     }
                   />
                 ))}
@@ -201,6 +207,7 @@ function EvidenceRow({ item, divided, onOpen }: { item: Evidence; divided: boole
       <Pressable
         onPress={onOpen}
         disabled={!onOpen}
+        accessible={!!onOpen}
         accessibilityRole={onOpen ? 'imagebutton' : undefined}
         accessibilityLabel={onOpen ? t('evidence.open', { kind: kindLabel }) : undefined}
         style={({ pressed }) => [

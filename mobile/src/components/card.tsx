@@ -22,7 +22,7 @@ export function Card({ onPress, flush, style, children, accessibilityLabel, ...r
   ];
   if (!onPress) {
     return (
-      <View style={base} {...rest}>
+      <View style={base} accessibilityLabel={accessibilityLabel} {...rest}>
         {children}
       </View>
     );
