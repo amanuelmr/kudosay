@@ -318,11 +318,18 @@
     "reviewCount_one": "{{count}} review",
     "reviewCount_other": "{{count}} reviews",
     "joined": "Joined {{date}}",
-    "emailVerified": "✓ Email verified",
+    "emailVerified": "Email verified",
     "yourReviews": "Your reviews",
-    "noReviews": "You haven't written any reviews yet.",
+    "settings": "Settings",
+    "noReviews": "No reviews yet",
+    "noReviewsBody": "Reviews you write show up here, where you can edit them or add proof.",
+    "findAPlace": "Find a place",
     "privacyPrompt": "Please read Kudosay's privacy notice, which describes what it does with your data, and accept it.",
-    "privacyAccept": "I accept"
+    "privacyAccept": "I accept",
+    "signedOutTitle": "Your reviews, in one place",
+    "groupAccount": "Account",
+    "groupPreferences": "Preferences",
+    "signOutEverywhereBody": "Signs out every phone and browser signed in to this account."
   },
   "sessions": {
     "thisDevice": "This device",
@@ -357,7 +364,9 @@
       "rejected": "Rejected",
       "hidden": "Hidden",
       "removed": "Removed"
-    }
+    },
+    "openPlace": "Open {{name}}",
+    "evidence": "Evidence"
   },
   "rating": {
     "outOfFive": "Rated {{rating}} out of 5",

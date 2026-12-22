@@ -318,11 +318,18 @@
     "reviewCount_one": "{{count}} ግምገማ",
     "reviewCount_other": "{{count}} ግምገማዎች",
     "joined": "የተቀላቀሉት {{date}}",
-    "emailVerified": "✓ ኢሜይል ተረጋግጧል",
+    "emailVerified": "ኢሜይል ተረጋግጧል",
     "yourReviews": "የእርስዎ ግምገማዎች",
-    "noReviews": "እስካሁን ምንም ግምገማ አልጻፉም።",
+    "settings": "ቅንብሮች",
+    "noReviews": "እስካሁን ግምገማ የለም",
+    "noReviewsBody": "የሚጽፏቸው ግምገማዎች እዚህ ይታያሉ፤ እዚህ ማስተካከል ወይም ማስረጃ ማከል ይችላሉ።",
+    "findAPlace": "ቦታ ፈልግ",
     "privacyPrompt": "Kudosay በመረጃዎ ምን እንደሚያደርግ የሚገልጸውን የግላዊነት ማሳወቂያ ያንብቡ እና ይቀበሉ።",
-    "privacyAccept": "እቀበላለሁ"
+    "privacyAccept": "እቀበላለሁ",
+    "signedOutTitle": "ግምገማዎችዎ በአንድ ቦታ",
+    "groupAccount": "መለያ",
+    "groupPreferences": "ምርጫዎች",
+    "signOutEverywhereBody": "በዚህ መለያ የገቡ ሁሉንም ስልኮች እና አሳሾች ያስወጣል።"
   },
   "sessions": {
     "thisDevice": "ይህ መሳሪያ",
@@ -357,7 +364,9 @@
       "rejected": "ውድቅ ተደርጓል",
       "hidden": "ተደብቋል",
       "removed": "ተወግዷል"
-    }
+    },
+    "openPlace": "{{name}} ክፈት",
+    "evidence": "ማስረጃ"
   },
   "rating": {
     "outOfFive": "ከ5 {{rating}} ተሰጥቷል",
