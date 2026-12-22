@@ -1,17 +1,19 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/button';
+import { FormScreen } from '@/components/form-screen';
+import { RadioList } from '@/components/radio-list';
+import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { FilterChip } from '@/features/search/filter-chip';
 import { MAX_REPORT_DETAILS, REPORT_REASONS, useReportReview, type ReportReason } from '@/features/reviews/report-queries';
+import { ReviewStatus, ReviewStatusText } from '@/features/reviews/review-status';
+import { successFeedback } from '@/lib/haptics';
 
 export default function ReportReviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,13 +22,20 @@ export default function ReportReviewScreen() {
   const report = useReportReview(id);
   const [reason, setReason] = useState<ReportReason>();
   const [details, setDetails] = useState('');
+  const screenOptions = { headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } };
 
   if (report.isSuccess) {
     return (
-      <ThemedView style={styles.centered}>
-        <ThemedText type="subtitle">{t('report.sent')}</ThemedText>
-        <Button title={t('common.back')} onPress={() => router.back()} />
-      </ThemedView>
+      <>
+        <Stack.Screen options={{ ...screenOptions, headerBackVisible: false }} />
+        <ReviewStatus
+          icon="check"
+          tone="done"
+          title={t('report.sentTitle')}
+          actions={<Button title={t('common.done')} onPress={() => router.back()} />}>
+          <ReviewStatusText>{t('report.sent')}</ReviewStatusText>
+        </ReviewStatus>
+      </>
     );
   }
 
@@ -39,83 +48,67 @@ export default function ReportReviewScreen() {
     : undefined;
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('report.body')}
-          </ThemedText>
-
-          <ThemedText type="smallBold">{t('report.reasonLabel')}</ThemedText>
-          <View style={styles.reasons}>
-            {REPORT_REASONS.map((value) => (
-              <FilterChip
-                key={value}
-                label={t(`report.reasons.${value}`)}
-                selected={reason === value}
-                onPress={() => setReason(value)}
-              />
-            ))}
+    <>
+      <Stack.Screen options={screenOptions} />
+      <FormScreen
+        error={error}
+        footer={
+          <Button
+            title={t('report.submit')}
+            icon="flag"
+            disabled={!reason}
+            loading={report.isPending}
+            onPress={() =>
+              reason && report.mutate({ reason, details }, { onSuccess: () => successFeedback() })
+            }
+            style={styles.submit}
+          />
+        }>
+        <View style={styles.container}>
+          <View style={styles.heading}>
+            <ThemedText type="subtitle" accessibilityRole="header">
+              {t('report.heading')}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('report.body')}
+            </ThemedText>
           </View>
 
-          <ThemedText type="smallBold">{t('report.detailsLabel')}</ThemedText>
-          <TextInput
+          <RadioList
+            label={t('report.reasonLabel')}
+            options={REPORT_REASONS.map((value) => ({ value, label: t(`report.reasons.${value}`) }))}
+            value={reason}
+            onChange={setReason}
+          />
+
+          <TextField
+            label={t('report.detailsLabel')}
             value={details}
             onChangeText={setDetails}
             placeholder={t('report.detailsPlaceholder')}
-            placeholderTextColor={theme.textSecondary}
             multiline
             maxLength={MAX_REPORT_DETAILS}
-            accessibilityLabel={t('report.detailsLabel')}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            textAlignVertical="top"
+            style={styles.details}
           />
-
-          {error ? (
-            <ThemedText type="small" themeColor="danger">
-              {error}
-            </ThemedText>
-          ) : null}
-
-          <Button
-            title={t('report.submit')}
-            disabled={!reason}
-            loading={report.isPending}
-            onPress={() => reason && report.mutate({ reason, details })}
-          />
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
+        </View>
+      </FormScreen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    gap: Spacing.four,
+  },
+  heading: {
+    gap: Spacing.one,
+  },
+  details: {
+    minHeight: 120,
+    maxHeight: 220,
+  },
+  submit: {
     flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.three,
-    padding: Spacing.four,
-  },
-  content: {
-    padding: Spacing.four,
-    gap: Spacing.three,
-  },
-  reasons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  input: {
-    minHeight: 100,
-    borderRadius: Spacing.two,
-    padding: Spacing.three,
-    fontSize: 16,
-    textAlignVertical: 'top',
   },
 });
