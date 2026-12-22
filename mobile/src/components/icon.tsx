@@ -16,6 +16,7 @@ import DatabaseIcon from 'lucide-react-native/icons/database';
 import DownloadIcon from 'lucide-react-native/icons/download';
 import EllipsisIcon from 'lucide-react-native/icons/ellipsis';
 import EyeIcon from 'lucide-react-native/icons/eye';
+import EyeOffIcon from 'lucide-react-native/icons/eye-off';
 import FileTextIcon from 'lucide-react-native/icons/file-text';
 import FlagIcon from 'lucide-react-native/icons/flag';
 import GlobeIcon from 'lucide-react-native/icons/globe';
@@ -124,6 +125,7 @@ const ICONS = {
   'reply': ReplyIcon,
   'qr-code': QrCodeIcon,
   'eye': EyeIcon,
+  'eye-off': EyeOffIcon,
   'leaf': LeafIcon,
 } satisfies Record<string, LucideIcon>;
 
