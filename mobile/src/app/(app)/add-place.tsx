@@ -60,8 +60,15 @@ export default function AddPlaceScreen() {
   const trimmed = name.trim();
   const nameOk = trimmed.length >= NAME_MIN && trimmed.length <= NAME_MAX;
   const canSubmit = nameOk && !!categoryId;
+  const missing = canSubmit
+    ? undefined
+    : !nameOk && !categoryId
+      ? t('places.needNameAndCategory')
+      : !nameOk
+        ? t('places.needName')
+        : t('places.needCategory');
 
-  async function useMyLocation() {
+  async function locateHere() {
     if (locating) return;
     setLocating(true);
     setLocationProblem(undefined);
@@ -122,13 +129,9 @@ export default function AddPlaceScreen() {
         error={error}
         footer={
           <View style={[styles.flex, styles.footer]}>
-            {!canSubmit ? (
+            {missing ? (
               <ThemedText type="caption" themeColor="textSecondary" style={styles.center}>
-                {!nameOk && !categoryId
-                  ? t('places.needNameAndCategory')
-                  : !nameOk
-                    ? t('places.needName')
-                    : t('places.needCategory')}
+                {missing}
               </ThemedText>
             ) : null}
             <Button
@@ -136,6 +139,8 @@ export default function AddPlaceScreen() {
               icon="plus"
               onPress={onSubmit}
               disabled={!canSubmit}
+              // Says why it can't be pressed yet, the line above it.
+              accessibilityHint={missing}
               loading={submit.isPending}
             />
           </View>
@@ -159,13 +164,18 @@ export default function AddPlaceScreen() {
             />
 
             <Field label={t('search.category')}>
-              {categories.isPending ? (
-                <View style={styles.chips} accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}>
+              {/* Paused: offline, so it would wait forever; offer the retry. */}
+              {categories.isPending && categories.fetchStatus !== 'paused' ? (
+                <View
+                  style={styles.chips}
+                  accessible
+                  accessibilityRole="progressbar"
+                  accessibilityLabel={t('common.loading')}>
                   {[96, 72, 110, 84, 64].map((width, i) => (
                     <Skeleton key={i} width={width} height={36} radius={Radius.full} />
                   ))}
                 </View>
-              ) : categories.isError ? (
+              ) : categories.isError || categories.isPending ? (
                 <QueryError onRetry={() => categories.refetch()} retrying={categories.isRefetching} />
               ) : (
                 <View style={styles.chips}>
@@ -240,11 +250,15 @@ export default function AddPlaceScreen() {
 
             <Card flush>
               <Pressable
-                onPress={useMyLocation}
+                onPress={locateHere}
                 disabled={locating}
                 accessibilityRole="button"
                 accessibilityState={{ busy: locating }}
-                accessibilityLabel={coords ? t('places.locationUpdate') : t('places.useLocation')}
+                accessibilityLabel={
+                  coords
+                    ? `${t('places.locationSet')}. ${t('places.locationUpdate')}`
+                    : `${t('places.useLocation')}. ${t('places.locationBody')}`
+                }
                 style={({ pressed }) => [styles.locationRow, pressed && styles.pressed]}>
                 <View
                   style={[
@@ -267,9 +281,13 @@ export default function AddPlaceScreen() {
                 </View>
                 {locating ? <ActivityIndicator size="small" color={theme.textSecondary} /> : null}
               </Pressable>
-              {coords ? (
+              {/* Hidden while locating, so a fix that lands after it can't undo it. */}
+              {coords && !locating ? (
                 <Pressable
-                  onPress={() => setCoords(undefined)}
+                  onPress={() => {
+                    setCoords(undefined);
+                    setLocationProblem(undefined);
+                  }}
                   accessibilityRole="button"
                   style={({ pressed }) => [
                     styles.removeRow,
@@ -285,6 +303,7 @@ export default function AddPlaceScreen() {
             {locationProblem ? (
               <View style={styles.problem}>
                 <ThemedText type="small" themeColor="textSecondary">
+                  {coords ? `${t('places.locationKept')} ` : ''}
                   {locationProblem === 'denied'
                     ? t('places.locationDenied')
                     : locationProblem === 'blocked'
