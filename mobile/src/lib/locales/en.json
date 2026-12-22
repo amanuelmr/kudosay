@@ -366,6 +366,7 @@
       "removed": "Removed"
     },
     "openPlace": "Open {{name}}",
+    "viewPlace": "View place",
     "evidence": "Evidence"
   },
   "rating": {

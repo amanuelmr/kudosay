@@ -15,18 +15,24 @@ export type ListRowProps = {
   trailing?: React.ReactNode;
   /** A hairline above, for every row in a group but the first. */
   divided?: boolean;
+  /**
+   * For a row that toggles a trailing switch: screen readers then hear one
+   * switch with its state, rather than a button wrapping an unreachable one.
+   */
+  toggled?: boolean;
 };
 
 /**
  * A settings-style row: line icon, label, optional detail, then a chevron or
  * a trailing control. Rows sit in a flush Card, which gives the group its edge.
  */
-export function ListRow({ icon, label, detail, onPress, destructive, trailing, divided }: ListRowProps) {
+export function ListRow({ icon, label, detail, onPress, destructive, trailing, divided, toggled }: ListRowProps) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={toggled === undefined ? 'button' : 'switch'}
+      accessibilityState={toggled === undefined ? undefined : { checked: toggled }}
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
       style={({ pressed }) => [
         styles.row,

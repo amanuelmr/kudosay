@@ -62,8 +62,9 @@ export function useNearbyTargets(coords: { latitude: number; longitude: number }
   });
 }
 
-export function useTarget(idOrSlug: string) {
+export function useTarget(idOrSlug: string, options: { enabled?: boolean; retry?: number } = {}) {
   return useQuery({
+    ...options,
     queryKey: ['targets', 'detail', idOrSlug],
     queryFn: async () =>
       unwrap(await apiClient.GET('/api/v1/targets/{idOrSlug}', { params: { path: { idOrSlug } } })).data,

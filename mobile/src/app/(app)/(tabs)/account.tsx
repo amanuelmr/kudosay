@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/context';
@@ -208,6 +208,11 @@ function PrivacyPrompt({ version }: { version: string }) {
           onPress={() => accept.mutate(version)}
           loading={accept.isPending}
         />
+        {accept.isError ? (
+          <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
+            {t('errors.generic')}
+          </ThemedText>
+        ) : null}
         <Button
           title={t('data.readNotice')}
           variant="secondary"
@@ -250,7 +255,13 @@ function Settings({
           icon="log-out"
           label={t('common.signOutEverywhere')}
           detail={t('account.signOutEverywhereBody')}
-          onPress={() => logoutAll()}
+          onPress={() =>
+            // It signs out every other phone and browser too, so not on a slip of the finger.
+            Alert.alert(t('common.signOutEverywhere'), t('account.signOutEverywhereBody'), [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('common.signOutEverywhere'), style: 'destructive', onPress: () => void logoutAll() },
+            ])
+          }
           destructive
           divided
         />
@@ -282,8 +293,11 @@ function Preferences({ onChangeLanguage }: { onChangeLanguage: (language: AppLan
         detail={t('settings.dataSaverBody')}
         onPress={() => updateSettings({ dataSaver: !dataSaver })}
         divided
+        toggled={dataSaver}
         trailing={
           <Switch
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
             value={dataSaver}
             onValueChange={(value) => updateSettings({ dataSaver: value })}
             accessibilityLabel={t('settings.dataSaver')}

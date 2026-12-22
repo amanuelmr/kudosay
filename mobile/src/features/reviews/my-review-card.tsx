@@ -33,13 +33,14 @@ const STATUS_TONES: Record<ModerationStatus, BadgeTone> = {
 export function MyReviewCard({ review }: { review: ListedReview }) {
   const { t, i18n } = useTranslation();
   const deleteReview = useDeleteReview();
-  // The list doesn't carry the place's name; the place is usually cached
-  // from having been visited to write the review.
-  const target = useTarget(review.target_id ?? '');
+  // The list doesn't carry the place's name, so each card looks its place up
+  // (by id; a place visited by slug is cached under that instead). One retry
+  // only: a removed place shouldn't leave the title blank for long.
+  const target = useTarget(review.target_id ?? '', { enabled: !!review.target_id, retry: 1 });
   const status = review.moderation_status ?? 'pending';
   // The server refuses new evidence on these (internal/media/media.go).
   const acceptsEvidence = status !== 'rejected' && status !== 'removed';
-  const placeName = target.data?.name ?? t('common.unnamed');
+  const placeName = target.data?.name ?? t('myReviews.viewPlace');
 
   function confirmDelete() {
     Alert.alert(t('myReviews.deleteTitle'), t('myReviews.deleteBody'), [
@@ -51,12 +52,13 @@ export function MyReviewCard({ review }: { review: ListedReview }) {
   return (
     <Card style={styles.card}>
       <Pressable
-        onPress={() => router.push(`/target/${review.target_id}`)}
+        onPress={() => review.target_id && router.push(`/target/${review.target_id}`)}
+        disabled={!review.target_id}
         accessibilityRole="link"
-        accessibilityLabel={t('myReviews.openPlace', { name: placeName })}
+        accessibilityLabel={target.data?.name ? t('myReviews.openPlace', { name: placeName }) : placeName}
         style={({ pressed }) => [styles.place, pressed && styles.pressed]}>
         <ThemedText type="headline" numberOfLines={1} style={styles.placeName}>
-          {target.data?.name ?? (target.isPending ? ' ' : placeName)}
+          {target.data?.name ?? (target.isLoading ? ' ' : placeName)}
         </ThemedText>
         <Icon name="chevron-right" size={18} color="textTertiary" />
       </Pressable>
