@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, Stack } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,9 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/context';
 import { friendlyAuthError } from '@/auth/friendly-error';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { FormError } from '@/components/form-screen';
+import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { shareDataExport } from '@/features/privacy/export';
 import { openPrivacyNotice } from '@/features/privacy/notice';
 import { formatDate } from '@/lib/format';
@@ -19,6 +23,7 @@ import { formatDate } from '@/lib/format';
 // be reachable in the app, not only by email.
 export default function YourDataScreen() {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
   const { deleteAccount } = useAuth();
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -50,7 +55,7 @@ export default function YourDataScreen() {
       const scheduledFor = await deleteAccount();
       Alert.alert(
         t('data.deletedTitle'),
-        t('data.deletedBody', { date: scheduledFor ? formatDate(scheduledFor) : '' })
+        t('data.deletedBody', { date: scheduledFor ? formatDate(scheduledFor, i18n.language) : '' })
       );
       router.replace('/');
     } catch (err) {
@@ -61,40 +66,78 @@ export default function YourDataScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <Stack.Screen options={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }} />
+      <SafeAreaView style={styles.container} edges={['bottom']}>
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.section}>
-            <ThemedText type="smallBold">{t('data.noticeTitle')}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('data.noticeBody')}
-            </ThemedText>
+          {error ? <FormError message={error} /> : null}
+
+          <Section icon="shield" title={t('data.noticeTitle')} body={t('data.noticeBody')}>
             <Button
               title={t('data.readNotice')}
               variant="secondary"
+              size="medium"
               onPress={() => void openPrivacyNotice(i18n.language)}
             />
-          </View>
+          </Section>
 
-          <View style={styles.section}>
-            <ThemedText type="smallBold">{t('data.exportHeading')}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('data.exportBody')}
-            </ThemedText>
-            <Button title={t('data.export')} variant="secondary" onPress={handleExport} loading={exporting} />
-          </View>
+          <Section icon="download" title={t('data.exportHeading')} body={t('data.exportBody')}>
+            <Button
+              title={t('data.export')}
+              variant="secondary"
+              size="medium"
+              icon="download"
+              onPress={handleExport}
+              loading={exporting}
+            />
+          </Section>
 
-          <View style={styles.section}>
-            <ThemedText type="smallBold">{t('data.deleteHeading')}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('data.deleteBody')}
-            </ThemedText>
-            <Button title={t('data.delete')} variant="destructive" icon="trash" onPress={confirmDelete} loading={deleting} />
-          </View>
-
-          {error ? <ThemedText themeColor="danger">{error}</ThemedText> : null}
+          <Section icon="trash" title={t('data.deleteHeading')} body={t('data.deleteBody')} danger>
+            <Button
+              title={t('data.delete')}
+              variant="destructive"
+              size="medium"
+              icon="trash"
+              onPress={confirmDelete}
+              loading={deleting}
+            />
+          </Section>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
+  );
+}
+
+/** One of your rights: what it is, and the button that exercises it. */
+function Section({
+  icon,
+  title,
+  body,
+  danger,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  body: string;
+  danger?: boolean;
+  children: ReactNode;
+}) {
+  const theme = useTheme();
+  return (
+    <Card style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <View
+          style={[styles.icon, { backgroundColor: danger ? theme.dangerContainer : theme.primaryContainer }]}>
+          <Icon name={icon} size={20} color={danger ? 'danger' : 'onPrimaryContainer'} />
+        </View>
+        <ThemedText type="headline" accessibilityRole="header" style={styles.title}>
+          {title}
+        </ThemedText>
+      </View>
+      <ThemedText type="small" themeColor="textSecondary">
+        {body}
+      </ThemedText>
+      {children}
+    </Card>
   );
 }
 
@@ -102,14 +145,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  safeArea: {
-    flex: 1,
-  },
   content: {
     padding: Spacing.four,
-    gap: Spacing.five,
+    paddingBottom: Spacing.six,
+    gap: Spacing.three,
   },
   section: {
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+  },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    flex: 1,
   },
 });
