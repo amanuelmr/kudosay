@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,9 +32,28 @@ export default function BusinessTargetReviewsScreen() {
   const target = useTarget(targetId!);
   const reviews = useTargetReviews(targetId, { sort: 'newest' });
   const [filter, setFilter] = useState<Filter>('all');
+  // Reviews responded to on this visit stay in the Need a response list, so
+  // a card doesn't vanish (with any note on it) the moment it's answered.
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const listRef = useRef<FlatList>(null);
   const all = useMemo(() => reviews.data?.pages.flatMap((page) => page.data ?? []) ?? [], [reviews.data]);
   const unanswered = all.filter((review) => !review.business_response).length;
-  const items = filter === 'unanswered' ? all.filter((review) => !review.business_response) : all;
+  const items =
+    filter === 'unanswered'
+      ? all.filter((review) => !review.business_response || (review.id && touched.has(review.id)))
+      : all;
+
+  // Brings the card being answered into view once the keyboard is up and
+  // the list has shrunk for it; the editor's buttons may be under it.
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(scrollTimer.current), []);
+  function revealEditor(index: number) {
+    clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(
+      () => listRef.current?.scrollToIndex({ index, viewPosition: 1, animated: true }),
+      450
+    );
+  }
   const count = target.data?.review_count ?? 0;
   const average = target.data?.average_rating;
 
@@ -58,7 +77,14 @@ export default function BusinessTargetReviewsScreen() {
           keyboardVerticalOffset={frameTop - bottom}>
           <SafeAreaView style={styles.container} edges={['bottom']}>
             <FlatList
+              ref={listRef}
               data={items}
+              // Android detaches rows scrolled out of view, which would take the
+              // focused editor (and the keyboard) with it as the list shrinks.
+              removeClippedSubviews={false}
+              onScrollToIndexFailed={({ index, averageItemLength }) =>
+                listRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: true })
+              }
               keyExtractor={(item, index) => item.id ?? String(index)}
               contentContainerStyle={styles.list}
               keyboardShouldPersistTaps="handled"
@@ -69,7 +95,16 @@ export default function BusinessTargetReviewsScreen() {
               ListHeaderComponent={
                 <View style={styles.header}>
                   <Card style={styles.summary}>
-                    {target.isPending ? (
+                    {target.isError ? (
+                      <Button
+                        title={t('owner.viewPublic')}
+                        variant="ghost"
+                        size="medium"
+                        icon="eye"
+                        onPress={() => router.push(`/target/${targetId}`)}
+                        style={styles.start}
+                      />
+                    ) : target.isPending ? (
                       <>
                         <Skeleton width="50%" height={18} />
                         <Skeleton width={140} height={14} />
@@ -103,7 +138,8 @@ export default function BusinessTargetReviewsScreen() {
                             onPress={() => router.push(`/target/${target.data?.slug || targetId}`)}
                           />
                         </View>
-                        {unanswered > 0 ? (
+                        {/* Only a total once every page is in. */}
+                        {unanswered > 0 && !reviews.hasNextPage ? (
                           <ThemedText type="small" themeColor="textSecondary">
                             {t('owner.unansweredCount', { count: unanswered })}
                           </ThemedText>
@@ -124,7 +160,16 @@ export default function BusinessTargetReviewsScreen() {
                   ) : null}
                 </View>
               }
-              renderItem={({ item }) => <OwnerReviewCard review={item} targetId={targetId!} />}
+              renderItem={({ item, index }) => (
+                <OwnerReviewCard
+                  review={item}
+                  targetId={targetId!}
+                  onEditStart={() => {
+                    revealEditor(index);
+                    if (item.id) setTouched((prev) => new Set(prev).add(item.id!));
+                  }}
+                />
+              )}
               ListEmptyComponent={
                 reviews.isPending ? (
                   <View
@@ -147,9 +192,7 @@ export default function BusinessTargetReviewsScreen() {
                   <QueryError onRetry={() => reviews.refetch()} retrying={reviews.isRefetching} />
                 ) : filter === 'unanswered' && all.length > 0 && !reviews.hasNextPage ? (
                   <EmptyState icon="check" title={t('owner.allAnswered')} body={t('owner.allAnsweredBody')} />
-                ) : filter === 'unanswered' && reviews.hasNextPage ? (
-                  <ActivityIndicator style={styles.more} />
-                ) : (
+                ) : filter === 'unanswered' && reviews.hasNextPage ? null : (
                   <EmptyState icon="message" title={t('rating.noReviewsYet')} body={t('owner.noReviewsBody')} />
                 )
               }
@@ -194,6 +237,9 @@ const styles = StyleSheet.create({
   },
   skeleton: {
     gap: Spacing.two,
+  },
+  start: {
+    alignSelf: 'flex-start',
   },
   more: {
     padding: Spacing.four,

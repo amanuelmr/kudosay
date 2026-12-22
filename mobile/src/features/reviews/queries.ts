@@ -195,9 +195,10 @@ export function usePostResponse(targetId: string | undefined) {
   return useMutation({
     mutationFn: async ({ reviewId, body }: { reviewId: string; body: string }) =>
       unwrap(await apiClient.POST('/api/v1/reviews/{id}/response', { params: { path: { id: reviewId } }, body: { body } })),
-    onSuccess: () => {
-      if (targetId) queryClient.invalidateQueries({ queryKey: ['targets', 'reviews', targetId] });
-    },
+    // Returned, so the mutation stays pending until the list has the new
+    // response; otherwise the card shows Respond again for a moment.
+    onSuccess: () =>
+      targetId ? queryClient.invalidateQueries({ queryKey: ['targets', 'reviews', targetId] }) : undefined,
     onError: (err) => {
       // 409: another member of the business responded first. Refetch so the
       // card shows that response (editable) instead of retrying a POST that
@@ -214,9 +215,8 @@ export function useEditResponse(targetId: string | undefined) {
   return useMutation({
     mutationFn: async ({ responseId, body }: { responseId: string; body: string }) =>
       unwrap(await apiClient.PUT('/api/v1/responses/{id}', { params: { path: { id: responseId } }, body: { body } })),
-    onSuccess: () => {
-      if (targetId) queryClient.invalidateQueries({ queryKey: ['targets', 'reviews', targetId] });
-    },
+    onSuccess: () =>
+      targetId ? queryClient.invalidateQueries({ queryKey: ['targets', 'reviews', targetId] }) : undefined,
   });
 }
 

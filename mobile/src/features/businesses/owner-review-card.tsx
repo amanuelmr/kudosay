@@ -23,7 +23,16 @@ type ListedReview = components['schemas']['ListedReview'];
 const RESPONSE_MAX = 2000;
 
 /** A review of the owner's place, with their public response and the editor for it. */
-export function OwnerReviewCard({ review, targetId }: { review: ListedReview; targetId: string }) {
+export function OwnerReviewCard({
+  review,
+  targetId,
+  onEditStart,
+}: {
+  review: ListedReview;
+  targetId: string;
+  /** Called as the editor opens, so the list can keep the card in view. */
+  onEditStart?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const postResponse = usePostResponse(targetId);
@@ -46,6 +55,7 @@ export function OwnerReviewCard({ review, targetId }: { review: ListedReview; ta
     setAlreadyResponded(false);
     setDraft(existing?.body ?? '');
     setEditing(true);
+    onEditStart?.();
   }
 
   function cancel() {
