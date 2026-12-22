@@ -70,7 +70,9 @@
     "passwordChanged": "Your password was changed. Sign in with the new one.",
     "verifyRequestBody": "We'll email you a 6-digit code to confirm your address.",
     "verifyConfirmBody": "Enter the 6-digit code we emailed you.",
+    "sendNewCode": "Send a new code",
     "verifiedTitle": "Email verified",
+    "verifiedBody": "Thanks for confirming your address.",
     "verifyLink": "Verify your email",
     "devicesLink": "Your devices",
     "continueBrowsing": "Continue browsing",
@@ -345,10 +347,12 @@
   },
   "sessions": {
     "thisDevice": "This device",
+    "intro": "Phones and browsers signed in to your account. Sign out any you don't recognise.",
     "lastUsed": "Last used {{when}}",
     "lastUsedUnknown": "Last use unknown",
     "unknownDevice": "Unknown device",
-    "revoke": "Revoke",
+    "revoke": "Sign out",
+    "revokeNamed": "Sign out {{name}}",
     "revokeTitle": "Sign out this device?",
     "revokeBody": "It will need to sign in again to use your account."
   },
