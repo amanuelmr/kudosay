@@ -1,7 +1,15 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -31,7 +39,11 @@ export function AuthScreen({
   /** Shown above the title on the screens that aren't the front door. */
   icon?: IconName;
   showLogo?: boolean;
-  /** The top-left button closes (✕) with this label instead of going back (‹). */
+  /**
+   * What the top-left ✕ is called when it leaves sign-in altogether. It's a
+   * ✕ whenever this is the first screen of the sign-in stack, since going
+   * back from there closes it; otherwise a ‹ back.
+   */
   closeLabel?: string;
   /** A tinted note above the form: why sign-in is needed, or that a password was changed. */
   note?: { icon: IconName; text: string };
@@ -42,59 +54,72 @@ export function AuthScreen({
   const { t } = useTranslation();
   const theme = useTheme();
   // The app draws edge to edge, so the window doesn't shrink for the
-  // keyboard; the screen has no header, so it starts at the top.
+  // keyboard. KeyboardAvoidingView measures itself from where the screen
+  // starts, which isn't the top of the window when it's shown as a sheet
+  // (iOS), while the keyboard's position is from the top of the window.
+  const frameRef = useRef<View>(null);
+  const [frameTop, setFrameTop] = useState(0);
   const { bottom } = useSafeAreaInsets();
   const canGoBack = router.canGoBack();
+  const closes = !router.canDismiss();
 
   return (
     <ThemedView style={styles.container}>
-      <KeyboardAvoidingView style={styles.container} behavior="padding" keyboardVerticalOffset={-bottom}>
-        <SafeAreaView style={styles.container}>
-          <View style={styles.topBar}>
-            {canGoBack ? (
-              <Pressable
-                onPress={() => router.back()}
-                accessibilityRole="button"
-                accessibilityLabel={closeLabel ?? t('common.back')}
-                hitSlop={4}
-                style={({ pressed }) => [styles.topButton, pressed && styles.pressed]}>
-                <Icon name={closeLabel ? 'x' : 'chevron-left'} size={24} />
-              </Pressable>
-            ) : null}
-          </View>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <View style={styles.heading}>
-              {showLogo ? (
-                <View style={styles.logo}>
-                  <Logo height={32} />
-                </View>
-              ) : icon ? (
-                <View style={[styles.icon, { backgroundColor: theme.primaryContainer }]}>
-                  <Icon name={icon} size={26} color="onPrimaryContainer" strokeWidth={1.9} />
+      <View
+        ref={frameRef}
+        style={styles.container}
+        onLayout={() => frameRef.current?.measureInWindow((_x, y) => setFrameTop(y))}>
+        <KeyboardAvoidingView
+          style={styles.container}
+          behavior="padding"
+          keyboardVerticalOffset={frameTop - bottom}>
+          <SafeAreaView style={styles.container}>
+            <View style={styles.topBar}>
+              {canGoBack ? (
+                <Pressable
+                  onPress={() => router.back()}
+                  accessibilityRole="button"
+                  accessibilityLabel={closes ? (closeLabel ?? t('common.close')) : t('common.back')}
+                  hitSlop={4}
+                  style={({ pressed }) => [styles.topButton, pressed && styles.pressed]}>
+                  <Icon name={closes ? 'x' : 'chevron-left'} size={24} />
+                </Pressable>
+              ) : null}
+            </View>
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+              <View style={styles.heading}>
+                {showLogo ? (
+                  <View style={styles.logo}>
+                    <Logo height={32} />
+                  </View>
+                ) : icon ? (
+                  <View style={[styles.icon, { backgroundColor: theme.primaryContainer }]}>
+                    <Icon name={icon} size={26} color="onPrimaryContainer" strokeWidth={1.9} />
+                  </View>
+                ) : null}
+                <ThemedText type="title" accessibilityRole="header">
+                  {title}
+                </ThemedText>
+                {body ? <ThemedText themeColor="textSecondary">{body}</ThemedText> : null}
+              </View>
+  
+              {note ? (
+                <View
+                  style={[styles.note, { backgroundColor: theme.backgroundElement }]}
+                  accessibilityLiveRegion="polite">
+                  <Icon name={note.icon} size={18} />
+                  <ThemedText type="small" style={styles.noteText}>
+                    {note.text}
+                  </ThemedText>
                 </View>
               ) : null}
-              <ThemedText type="title" accessibilityRole="header">
-                {title}
-              </ThemedText>
-              {body ? <ThemedText themeColor="textSecondary">{body}</ThemedText> : null}
-            </View>
-
-            {note ? (
-              <View
-                style={[styles.note, { backgroundColor: theme.backgroundElement }]}
-                accessibilityLiveRegion="polite">
-                <Icon name={note.icon} size={18} />
-                <ThemedText type="small" style={styles.noteText}>
-                  {note.text}
-                </ThemedText>
-              </View>
-            ) : null}
-
-            <View style={styles.form}>{children}</View>
-            {footer ? <View style={styles.footer}>{footer}</View> : null}
-          </ScrollView>
-        </SafeAreaView>
-      </KeyboardAvoidingView>
+  
+              <View style={styles.form}>{children}</View>
+              {footer ? <View style={styles.footer}>{footer}</View> : null}
+            </ScrollView>
+          </SafeAreaView>
+        </KeyboardAvoidingView>
+      </View>
     </ThemedView>
   );
 }

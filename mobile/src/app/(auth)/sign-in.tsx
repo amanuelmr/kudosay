@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/auth/context';
@@ -18,9 +19,13 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  // State lags a quick double tap of the keyboard's Go and the button.
+  const inFlight = useRef(false);
+  const passwordRef = useRef<TextInput>(null);
 
   async function handleSubmit() {
-    if (!identifier || !password || submitting) return;
+    if (!identifier || !password || inFlight.current) return;
+    inFlight.current = true;
     setError(undefined);
     setSubmitting(true);
     try {
@@ -28,6 +33,7 @@ export default function LoginScreen() {
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
@@ -51,7 +57,8 @@ export default function LoginScreen() {
         <AuthLink
           prompt={t('auth.noAccountPrompt')}
           action={t('auth.createOne')}
-          onPress={() => router.replace('/register')}
+          // Keeps the reason, so coming back here still says why.
+          onPress={() => router.replace({ pathname: '/register', params: reason ? { reason } : {} })}
         />
       }>
       <TextField
@@ -63,8 +70,11 @@ export default function LoginScreen() {
         keyboardType="email-address"
         textContentType="username"
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
       <PasswordField
+        ref={passwordRef}
         label={t('auth.password')}
         value={password}
         onChangeText={setPassword}

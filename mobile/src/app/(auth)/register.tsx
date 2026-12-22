@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInput } from 'react-native';
 
 import { useAuth } from '@/auth/context';
 import { friendlyAuthError } from '@/auth/friendly-error';
@@ -24,6 +24,7 @@ const MIN_PASSWORD = 8;
 // deferred, so registration collects email rather than a channel picker.
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { reason } = useLocalSearchParams<{ reason?: string }>();
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const versionGate = useVersionGate();
@@ -33,10 +34,14 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  const inFlight = useRef(false);
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
   const ready = !!displayName.trim() && !!email.trim() && password.length >= MIN_PASSWORD && acceptedPrivacy;
 
   async function handleSubmit() {
-    if (!ready || submitting) return;
+    if (!ready || inFlight.current) return;
+    inFlight.current = true;
     setError(undefined);
     setSubmitting(true);
     try {
@@ -56,6 +61,7 @@ export default function RegisterScreen() {
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
@@ -68,7 +74,7 @@ export default function RegisterScreen() {
         <AuthLink
           prompt={t('auth.haveAccountPrompt')}
           action={t('common.signIn')}
-          onPress={() => router.replace('/sign-in')}
+          onPress={() => router.replace({ pathname: '/sign-in', params: reason ? { reason } : {} })}
         />
       }>
       <TextField
@@ -79,8 +85,11 @@ export default function RegisterScreen() {
         autoComplete="name"
         textContentType="name"
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => emailRef.current?.focus()}
       />
       <TextField
+        ref={emailRef}
         label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
@@ -89,8 +98,11 @@ export default function RegisterScreen() {
         keyboardType="email-address"
         textContentType="emailAddress"
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
       <PasswordField
+        ref={passwordRef}
         label={t('auth.password')}
         hint={t('auth.passwordHint', { min: MIN_PASSWORD })}
         value={password}
@@ -98,7 +110,6 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         textContentType="newPassword"
         maxLength={128}
-        error={error}
       />
 
       <View style={styles.consent}>
@@ -131,6 +142,13 @@ export default function RegisterScreen() {
         />
       </View>
 
+      {/* Not under a field: it's about the whole form (an email already in
+          use, the privacy notice not loading). */}
+      {error ? (
+        <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
+          {error}
+        </ThemedText>
+      ) : null}
       <Button title={t('common.createAccount')} onPress={handleSubmit} loading={submitting} disabled={!ready} />
     </AuthScreen>
   );

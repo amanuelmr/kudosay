@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
@@ -14,12 +14,14 @@ export type TextFieldProps = TextInputProps & {
   hint?: string;
   /** A small control inside the field's right edge (a show-password button, say). */
   accessory?: ReactNode;
+  /** The input itself, to move focus to it from the field before. */
+  ref?: Ref<TextInput>;
 };
 
 // A visible label (not placeholder-only) plus an announced error, per
 // docs/frontend-handoff.md §6: placeholder-only labels and silent errors
 // both fail WCAG 2.1 AA form guidance.
-export function TextField({ label, error, hint, accessory, style, ...inputProps }: TextFieldProps) {
+export function TextField({ label, error, hint, accessory, style, ref, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
   const { i18n } = useTranslation();
   const [focused, setFocused] = useState(false);
@@ -29,6 +31,7 @@ export function TextField({ label, error, hint, accessory, style, ...inputProps 
       <ThemedText type="smallBold">{label}</ThemedText>
       <View>
         <TextInput
+          ref={ref}
           accessibilityLabel={label}
           accessibilityHint={error ? undefined : hint}
           placeholderTextColor={theme.textSecondary}
@@ -61,7 +64,12 @@ export function TextField({ label, error, hint, accessory, style, ...inputProps 
           {error}
         </ThemedText>
       ) : hint ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        // Screen readers get it as the field's hint, so not a second time here.
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          importantForAccessibility="no"
+          accessibilityElementsHidden>
           {hint}
         </ThemedText>
       ) : null}

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { apiClient, unwrap } from '@/api/client';
@@ -14,8 +14,11 @@ export default function ForgotPasswordScreen() {
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
 
+  const inFlight = useRef(false);
+
   async function handleSubmit() {
-    if (!identifier.trim() || submitting) return;
+    if (!identifier.trim() || inFlight.current) return;
+    inFlight.current = true;
     setError(undefined);
     setSubmitting(true);
     try {
@@ -26,6 +29,7 @@ export default function ForgotPasswordScreen() {
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
@@ -22,8 +22,11 @@ export default function ResetPasswordScreen() {
   const [submitting, setSubmitting] = useState(false);
   const ready = !!identifier.trim() && code.trim().length === 6 && newPassword.length >= MIN_PASSWORD;
 
+  const inFlight = useRef(false);
+
   async function handleSubmit() {
-    if (!ready || submitting) return;
+    if (!ready || inFlight.current) return;
+    inFlight.current = true;
     setError(undefined);
     setSubmitting(true);
     try {
@@ -33,10 +36,13 @@ export default function ResetPasswordScreen() {
       unwrap(result);
       // Resetting revokes every session (internal/auth), so the user signs
       // in fresh rather than being auto-logged-in here; sign-in says why.
-      router.replace({ pathname: '/sign-in', params: { reset: '1' } });
+      // Back to the sign-in that started this, not a second one on top of
+      // the forgot-password screen.
+      router.dismissTo({ pathname: '/sign-in', params: { reset: '1' } });
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
