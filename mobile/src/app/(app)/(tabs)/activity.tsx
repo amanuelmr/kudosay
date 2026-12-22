@@ -12,7 +12,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { FilterChip } from '@/features/search/filter-chip';
-import { NotificationItem } from '@/features/activity/notification-item';
+import { NotificationItem, NotificationItemSkeleton } from '@/features/activity/notification-item';
+import { withSections } from '@/features/activity/presentation';
 import { resolveNotificationRoute } from '@/features/activity/resolve-navigation';
 import { useMarkAllRead, useMarkNotificationRead, useNotifications, useUnreadCount } from '@/features/activity/queries';
 import type { components } from '@/api/schema';
@@ -49,8 +50,12 @@ function NotificationsList() {
   const unreadCount = useUnreadCount();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllRead();
+  const unread = unreadCount.data?.unread_count ?? 0;
 
-  const items = useMemo(() => notifications.data?.pages.flatMap((page) => page.data ?? []) ?? [], [notifications.data]);
+  const rows = useMemo(
+    () => withSections(notifications.data?.pages.flatMap((page) => page.data ?? []) ?? []),
+    [notifications.data]
+  );
 
   // Resolving a destination can need a network round trip; a second tap in
   // the meantime would push the screen twice.
@@ -71,8 +76,8 @@ function NotificationsList() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <FlatList
-          data={items}
-          keyExtractor={(item) => item.id}
+          data={rows}
+          keyExtractor={(row) => (row.kind === 'section' ? `section-${row.section}` : row.item.id)}
           contentContainerStyle={styles.list}
           refreshControl={
             <RefreshControl
@@ -87,39 +92,62 @@ function NotificationsList() {
           onEndReached={() => {
             if (notifications.hasNextPage && !notifications.isFetchingNextPage) notifications.fetchNextPage();
           }}
-          renderItem={({ item }) => <NotificationItem notification={item} onPress={() => handlePress(item)} />}
-          ItemSeparatorComponent={() => <View style={{ height: Spacing.two }} />}
+          renderItem={({ item: row }) =>
+            row.kind === 'section' ? (
+              <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header" style={styles.section}>
+                {t(`activity.section.${row.section}`)}
+              </ThemedText>
+            ) : (
+              <NotificationItem notification={row.item} section={row.section} onPress={() => handlePress(row.item)} />
+            )
+          }
           ListHeaderComponent={
             <View style={styles.header}>
               <View style={styles.headerRow}>
-                <ThemedText type="title">{t('tabs.activity')}</ThemedText>
-                {(unreadCount.data?.unread_count ?? 0) > 0 ? (
+                <ThemedText type="title" accessibilityRole="header">
+                  {t('tabs.activity')}
+                </ThemedText>
+                {unread > 0 ? (
                   <Button
                     title={t('activity.markAllRead')}
-                    variant="secondary"
+                    icon="check"
+                    variant="ghost"
+                    size="medium"
                     onPress={() => markAllRead.mutate()}
-                    disabled={markAllRead.isPending}
+                    loading={markAllRead.isPending}
                   />
                 ) : null}
               </View>
               <View style={styles.filterRow}>
                 <FilterChip label={t('activity.all')} selected={!unreadOnly} onPress={() => setUnreadOnly(false)} />
-                <FilterChip label={t('activity.unread')} selected={unreadOnly} onPress={() => setUnreadOnly(true)} />
+                <FilterChip
+                  label={unread > 0 ? t('activity.unreadNumber', { number: unread }) : t('activity.unread')}
+                  selected={unreadOnly}
+                  onPress={() => setUnreadOnly(true)}
+                />
               </View>
             </View>
           }
           ListEmptyComponent={
             notifications.isPending ? (
-              <ActivityIndicator style={styles.centered} />
+              <View accessibilityLabel={t('common.loading')}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <NotificationItemSkeleton key={i} />
+                ))}
+              </View>
             ) : notifications.isError ? (
-              <QueryError onRetry={() => notifications.refetch()} retrying={notifications.isRefetching} />
+              <View style={styles.padded}>
+                <QueryError onRetry={() => notifications.refetch()} retrying={notifications.isRefetching} />
+              </View>
+            ) : unreadOnly ? (
+              <EmptyState icon="check" title={t('activity.caughtUp')} body={t('activity.caughtUpBody')} />
             ) : (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.centered}>
-                {t(unreadOnly ? 'activity.caughtUp' : 'activity.empty')}
-              </ThemedText>
+              <EmptyState icon="bell" title={t('activity.empty')} body={t('activity.emptyBody')} />
             )
           }
-          ListFooterComponent={notifications.isFetchingNextPage ? <ActivityIndicator style={styles.centered} /> : null}
+          ListFooterComponent={
+            notifications.isFetchingNextPage ? <ActivityIndicator style={styles.padded} /> : null
+          }
         />
       </SafeAreaView>
     </ThemedView>
@@ -137,23 +165,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   list: {
-    padding: Spacing.four,
-    gap: Spacing.three,
+    paddingBottom: Spacing.five,
   },
   header: {
     gap: Spacing.three,
-    marginBottom: Spacing.two,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 44,
   },
   filterRow: {
     flexDirection: 'row',
     gap: Spacing.two,
   },
-  centered: {
+  section: {
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.one,
+  },
+  padded: {
     padding: Spacing.four,
   },
 });

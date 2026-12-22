@@ -478,10 +478,18 @@
     "markAllRead": "Mark all read",
     "all": "All",
     "unread": "Unread",
-    "caughtUp": "You're all caught up.",
-    "empty": "Nothing here yet.",
+    "unreadNumber": "Unread · {{number}}",
+    "caughtUp": "You're all caught up",
+    "caughtUpBody": "New replies and updates will show up here.",
+    "empty": "Nothing here yet",
+    "emptyBody": "When someone replies to your review, or a place you added goes live, you'll see it here.",
     "signedOutTitle": "Your activity lives here",
-    "signedOutBody": "Sign in to see responses to your reviews, helpful votes, and updates on places you added."
+    "signedOutBody": "Sign in to see responses to your reviews, helpful votes, and updates on places you added.",
+    "section": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    }
   },
   "share": {
     "thisPlace": "This place",
