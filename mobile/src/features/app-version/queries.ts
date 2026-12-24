@@ -4,9 +4,9 @@ import { Platform } from 'react-native';
 
 import { apiClient, unwrap } from '@/api/client';
 
-// The splash screen waits on this check (app/_layout.tsx), so a stalled —
-// not refused — connection must fail fast rather than hold startup through
-// fetch's own multi-minute timeout and TanStack's default three retries.
+// A stalled (not refused) connection gives up quickly rather than running
+// through fetch's multi-minute timeout and TanStack's three retries, so the
+// update screen, if needed, still shows soon after launch.
 export const VERSION_CHECK_TIMEOUT_MS = 5000;
 
 export async function fetchVersionGate(signal?: AbortSignal) {
