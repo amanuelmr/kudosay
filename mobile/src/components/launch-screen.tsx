@@ -36,11 +36,18 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => sub.remove();
   }, []);
 
   // The arc: fades in after a moment, then turns until startup finishes.
   useEffect(() => {
-    if (ready || reduceMotion) return;
+    if (ready) return;
+    if (reduceMotion) {
+      // Turned on mid-launch: no arc left frozen half-shown.
+      arc.setValue(0);
+      return;
+    }
     const show = Animated.timing(arc, {
       toValue: 1,
       duration: 300,
@@ -85,7 +92,9 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
       onLayout={() => void SplashScreen.hideAsync()}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Kudosay">
+      accessibilityLabel="Kudosay"
+      accessibilityState={{ busy: !ready }}
+      accessibilityViewIsModal={!ready}>
       <Animated.View
         style={{
           transform: [{ scale: reduceMotion ? 1 : exit.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }],
@@ -96,7 +105,7 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
         style={[
           styles.ring,
           {
-            opacity: Animated.multiply(arc, exit.interpolate({ inputRange: [0, 0.4], outputRange: [1, 0] })),
+            opacity: Animated.multiply(arc, exit.interpolate({ inputRange: [0, 0.4], outputRange: [1, 0], extrapolate: 'clamp' })),
             transform: [{ rotate }],
           },
         ]}>
