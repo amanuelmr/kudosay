@@ -171,7 +171,11 @@ export async function uploadReviewPhoto(reviewId: string, localUri: string): Pro
   for (const [key, value] of Object.entries(ticket.data.upload?.fields ?? {})) {
     formData.append(key, value);
   }
-  formData.append('file', { uri: localUri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob);
+  // Expo's fetch (the global fetch since SDK 52) rejects React Native's
+  // { uri, name, type } parts with "Unsupported FormDataPart implementation",
+  // so the upload never left the phone. A File reads its own bytes, name
+  // and type.
+  formData.append('file', new File(localUri));
 
   const uploadResponse = await fetch(uploadUrl, { method: 'POST', body: formData });
   if (!uploadResponse.ok) throw new Error(`Photo upload failed with status ${uploadResponse.status}`);

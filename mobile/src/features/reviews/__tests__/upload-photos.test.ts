@@ -44,3 +44,28 @@ it('skips photo files that no longer exist instead of retrying them forever', as
   expect(result).toEqual({ retryable: [], rejected: 0 });
   expect(presign).not.toHaveBeenCalled();
 });
+
+it('sends the photo as a File, which Expo fetch can read, not a { uri } part it rejects', async () => {
+  presign
+    .mockResolvedValueOnce({
+      data: { data: { upload_id: 'up-1', upload: { url: 'http://upload.test', fields: { key: 'k' } } } },
+      response: new Response(),
+    } as never)
+    .mockResolvedValueOnce({ data: { data: {} }, response: new Response() } as never);
+  const parts: [string, unknown][] = [];
+  const append = jest.spyOn(FormData.prototype, 'append').mockImplementation((name: string, value: unknown) => {
+    parts.push([name, value]);
+  });
+  const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+
+  const result = await uploadPhotos('review-1', ['file:///photo.jpg']);
+  append.mockRestore();
+  fetchSpy.mockRestore();
+
+  expect(result).toEqual({ retryable: [], rejected: 0 });
+  const { File } = jest.requireMock('expo-file-system') as { File: new (uri: string) => object };
+  expect(parts[0]).toEqual(['key', 'k']);
+  expect(parts[1][0]).toBe('file');
+  expect(parts[1][1]).toBeInstanceOf(File);
+  expect(parts[1][1]).toMatchObject({ mockUri: 'file:///photo.jpg' });
+});
