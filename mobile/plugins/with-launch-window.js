@@ -49,8 +49,10 @@ function withLaunchWindow(config) {
       const ring = fs.readFileSync(path.join(config.modRequest.projectRoot, 'plugins/android/LaunchRing.kt'), 'utf8');
       fs.writeFileSync(path.join(javaDir, 'LaunchRing.kt'), ring.replace('__PACKAGE__', pkg));
 
-      const debugManifest = path.join(config.modRequest.platformProjectRoot, 'app/src/debug/AndroidManifest.xml');
-      if (fs.existsSync(debugManifest)) {
+      // debugOptimized is the dev launcher's other debug build type.
+      for (const variant of ['debug', 'debugOptimized']) {
+        const debugManifest = path.join(config.modRequest.platformProjectRoot, `app/src/${variant}/AndroidManifest.xml`);
+        if (!fs.existsSync(debugManifest)) continue;
         const xml = fs.readFileSync(debugManifest, 'utf8');
         if (!xml.includes(DEV_LAUNCHER_ACTIVITY)) {
           const activity = `<activity android:name="${DEV_LAUNCHER_ACTIVITY}" android:theme="@style/AppTheme" tools:replace="android:theme" />`;

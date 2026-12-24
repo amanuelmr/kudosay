@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.LayerDrawable
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -23,14 +24,15 @@ import expo.modules.splashscreen.SplashScreenManager
  * It sits behind the app, over the window's splash look (the mark, from
  * plugins/with-launch-window.js), and matches the arc in
  * src/components/launch-screen.tsx in size, place, colour and speed, so
- * when that screen draws over it the arc simply carries on. It removes
- * itself once the app swaps the window to its plain background.
+ * It removes itself once the app has faded in and swapped the window to its
+ * plain background (useAppReveal in src/components/launch-screen.tsx); until
+ * then the app is invisible over it, so this is the only arc on Android.
  *
  * Generated into the Android project by plugins/with-launch-window.js.
  */
 object LaunchRing {
-  // Keep in step with launch-screen.tsx: MARK_SIZE 88, RING_GAP 14,
-  // RING_STROKE 3, a fifth of the circle, one turn in 1100 ms.
+  // The same arc as launch-screen.tsx draws on iOS: MARK_SIZE 88,
+  // RING_GAP 14, RING_STROKE 3, a fifth of the circle, one turn in 1100 ms.
   private const val RING_SIZE_DP = 88 + 2 * (14 + 3)
   private const val STROKE_DP = 3f
   private const val SWEEP = 360f * 0.2f
@@ -46,11 +48,16 @@ object LaunchRing {
     // the first frame and show the arc turning instead.
     SplashScreenManager.hide()
 
+    // "Remove animations" (Android's reduce motion): no arc, rather than
+    // a frozen one.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) return
+
     val decor = activity.window.decorView as ViewGroup
     val density = activity.resources.displayMetrics.density
     val size = (RING_SIZE_DP * density).toInt()
     val ring = RingView(activity, STROKE_DP * density)
     ring.alpha = 0f
+    ring.contentDescription = activity.applicationInfo.loadLabel(activity.packageManager)
     // Index 0: behind the app's views, which cover it as soon as they draw.
     decor.addView(ring, 0, FrameLayout.LayoutParams(size, size, android.view.Gravity.CENTER))
     ring.animate().alpha(1f).setStartDelay(SHOW_DELAY_MS).setDuration(300).start()

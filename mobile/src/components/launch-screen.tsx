@@ -18,14 +18,52 @@ const RING_STROKE = 3;
 const RING_SIZE = MARK_SIZE + 2 * (RING_GAP + RING_STROKE);
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-// A quick start never shows the arc; only a wait this long does. On Android
-// the same arc is already turning natively behind this screen by the time
-// it draws (plugins/android/LaunchRing.kt), so it carries straight on.
-const ARC_ALREADY_SHOWING = Platform.OS === 'android';
+// A quick start never shows the arc; only a wait this long does.
 const ARC_DELAY_MS = 450;
+const EXIT_MS = 320;
 
 /**
- * Takes over from the native splash with the same mark in the same place,
+ * On Android the whole launch look is native: the window behind the app is
+ * painted like the splash and a native arc turns on it from the first frame
+ * (plugins/with-launch-window.js, plugins/android/LaunchRing.kt). The app
+ * stays invisible over it until ready (useAppReveal), so there's one arc,
+ * not a native one and a copy here to keep in step.
+ */
+export const NATIVE_LAUNCH = Platform.OS === 'android';
+
+/**
+ * The app's opacity on Android: 0 while it starts, so the native launch
+ * look shows through, then a fade in over it. Once in, the window goes to
+ * the plain theme colour, which also removes the native arc.
+ */
+export function useAppReveal(ready: boolean) {
+  const theme = useTheme();
+  const [reveal] = useState(() => new Animated.Value(NATIVE_LAUNCH ? 0 : 1));
+  const [shown, setShown] = useState(!NATIVE_LAUNCH);
+
+  useEffect(() => {
+    if (!NATIVE_LAUNCH || !ready) return;
+    const fadeIn = Animated.timing(reveal, {
+      toValue: 1,
+      duration: EXIT_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    fadeIn.start(({ finished }) => finished && setShown(true));
+    return () => fadeIn.stop();
+  }, [ready, reveal]);
+
+  // Also after a dark/light switch: the window is a plain colour, not themed.
+  useEffect(() => {
+    if (NATIVE_LAUNCH && shown) void SystemUI.setBackgroundColorAsync(theme.background);
+  }, [shown, theme.background]);
+
+  return reveal;
+}
+
+/**
+ * iOS and web (Android's is native, see NATIVE_LAUNCH). Takes over from the
+ * native splash with the same mark in the same place,
  * then, if startup takes a moment (sign-in state, language, fonts), circles it
  * with a slow green arc. Once everything is ready, the mark grows slightly
  * and the screen fades into the app.
@@ -35,7 +73,7 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
   const [gone, setGone] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [spin] = useState(() => new Animated.Value(0));
-  const [arc] = useState(() => new Animated.Value(ARC_ALREADY_SHOWING ? 1 : 0));
+  const [arc] = useState(() => new Animated.Value(0));
   const [exit] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -73,21 +111,13 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
     if (!ready) return;
     const out = Animated.timing(exit, {
       toValue: 1,
-      duration: reduceMotion ? 150 : 320,
+      duration: reduceMotion ? 150 : EXIT_MS,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });
     out.start(({ finished }) => finished && setGone(true));
     return () => out.stop();
   }, [ready, reduceMotion, exit]);
-
-  // The window behind the app is painted like the splash (see
-  // plugins/with-launch-window.js) to cover the moment before this draws.
-  // Once the app is up it's the plain background, so the mark can't show
-  // through later (a keyboard resize, a screen transition).
-  useEffect(() => {
-    if (gone) void SystemUI.setBackgroundColorAsync(theme.background);
-  }, [gone, theme.background]);
 
   if (gone) return null;
 
