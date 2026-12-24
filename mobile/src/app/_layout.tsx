@@ -3,7 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/auth/context';
-import { SplashScreenController } from '@/components/splash-screen-controller';
+import { LaunchScreen } from '@/components/launch-screen';
 import { useVersionGate } from '@/features/app-version/queries';
 import { UpdateRequiredScreen } from '@/features/app-version/update-required-screen';
 import { LanguageChoice } from '@/features/language/language-choice';
@@ -78,7 +78,6 @@ function AppGate() {
 
   return (
     <>
-      <SplashScreenController ready={ready} />
       {ready && versionGate.data?.update_required ? (
         <UpdateRequiredScreen storeUrl={versionGate.data.store_url} />
       ) : (
@@ -87,6 +86,7 @@ function AppGate() {
           {ready ? <LanguageChoice /> : null}
         </>
       )}
+      <LaunchScreen ready={ready} />
     </>
   );
 }
