@@ -612,5 +612,11 @@
   "write": {
     "placeholder": "Which place did you go to?",
     "intro": "Search for the place you went to, then rate it in a few quick steps."
+  },
+  "categoryShort": {
+    "electronics_repair": "Phones & repair",
+    "beauty_salon": "Salons & barbers",
+    "online_seller": "Online shops",
+    "restaurant_cafe": "Food & cafés"
   }
 }

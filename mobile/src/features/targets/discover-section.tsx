@@ -21,9 +21,11 @@ export type DiscoverSectionProps<T> = {
   renderItem: (item: T) => ReactElement;
   /** Gap between items; carousels of cards use a wider one than chips. */
   gap?: number;
+  /** A sideways-scrolling row (the default), or two columns that wrap. */
+  layout?: 'row' | 'grid';
 };
 
-/** Shared loading/error/empty handling for Discover's horizontal lists. */
+/** Shared loading/error/empty handling for Discover's lists. */
 export function DiscoverSection<T>({
   title,
   query,
@@ -33,6 +35,7 @@ export function DiscoverSection<T>({
   keyExtractor,
   renderItem,
   gap = 14,
+  layout = 'row',
 }: DiscoverSectionProps<T>) {
   if (!emptyLabel && query.isSuccess && query.data.length === 0) return null;
 
@@ -54,6 +57,20 @@ export function DiscoverSection<T>({
           </ThemedText>
           {emptyAction}
         </View>
+      ) : layout === 'grid' ? (
+        <View style={[styles.inset, { gap }]}>
+          {pairs(query.data).map((pair, row) => (
+            <View key={keyExtractor(pair[0], row * 2)} style={[styles.gridRow, { gap }]}>
+              {pair.map((item, i) => (
+                <View key={keyExtractor(item, row * 2 + i)} style={styles.gridCell}>
+                  {renderItem(item)}
+                </View>
+              ))}
+              {/* An odd one out keeps its column's width. */}
+              {pair.length === 1 ? <View style={styles.gridCell} /> : null}
+            </View>
+          ))}
+        </View>
       ) : (
         <FlatList
           horizontal
@@ -66,6 +83,12 @@ export function DiscoverSection<T>({
       )}
     </View>
   );
+}
+
+function pairs<T>(items: T[]): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
+  return rows;
 }
 
 const styles = StyleSheet.create({
@@ -81,5 +104,12 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: Spacing.four,
+  },
+  gridRow: {
+    flexDirection: 'row',
+  },
+  gridCell: {
+    flex: 1,
+    flexDirection: 'row',
   },
 });

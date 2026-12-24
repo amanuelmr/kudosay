@@ -14,7 +14,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CategoryTile } from '@/features/targets/category-tile';
-import { categoryName } from '@/features/targets/category-name';
+import { categoryShortName } from '@/features/targets/category-name';
 import { DiscoverSection } from '@/features/targets/discover-section';
 import { NearMeSection } from '@/features/targets/near-me-section';
 import { TargetCard, TargetCardSkeletons } from '@/features/targets/target-card';
@@ -58,18 +58,25 @@ export default function HomeScreen() {
           <DiscoverSection
             query={categories}
             emptyLabel={t('discover.noCategories')}
+            layout="grid"
             gap={Spacing.two}
             placeholder={
               <View style={styles.tileSkeletons}>
-                {[0, 1, 2, 3].map((i) => (
-                  <Skeleton key={i} width={64} height={64} radius={18} />
+                {[0, 1].map((row) => (
+                  <View key={row} style={styles.tileSkeletonRow}>
+                    {[0, 1].map((cell) => (
+                      <View key={cell} style={styles.tileSkeleton}>
+                        <Skeleton height={92} radius={Radius.lg} />
+                      </View>
+                    ))}
+                  </View>
                 ))}
               </View>
             }
             keyExtractor={(category, index) => category.id ?? category.code ?? category.name ?? String(index)}
             renderItem={(category) => (
               <CategoryTile
-                name={categoryName(category) ?? t('common.unnamed')}
+                name={categoryShortName(category) ?? t('common.unnamed')}
                 code={category.code}
                 onPress={() => category.id && router.push(`/category/${category.id}`)}
               />
@@ -169,8 +176,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tileSkeletons: {
+    gap: Spacing.two,
+  },
+  tileSkeletonRow: {
     flexDirection: 'row',
-    gap: Spacing.three,
+    gap: Spacing.two,
+  },
+  tileSkeleton: {
+    flex: 1,
   },
   listSkeletons: {
     gap: Spacing.twoHalf,
