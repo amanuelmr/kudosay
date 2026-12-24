@@ -1,29 +1,60 @@
 {{define "head"}}{{if .JSONLD}}<script type="application/ld+json">{{.JSONLD}}</script>{{end}}{{end}}
 {{define "content"}}
-<h1>{{.Target.Name}}</h1>
-{{if or .Category .Target.AddressText}}<p class="meta">{{if .Category}}{{.Category}}{{end}}{{if and .Category .Target.AddressText}} · {{end}}{{.Target.AddressText}}</p>{{end}}
-
-<section class="aggregate" aria-label="{{.T "target.reviews" "count" .ReviewCount}}">
-{{if .ShowAggregate}}
-  <p class="average"><span aria-hidden="true">{{.Average}} ★</span><span class="sr">{{.T "target.ratedSummary" "rating" .Average "count" .ReviewCount}}</span> <span class="meta" aria-hidden="true">{{.T "target.reviews" "count" .ReviewCount}}</span></p>
-  {{if .VerifiedAverage}}<p class="meta">{{.T "target.verified" "rating" .VerifiedAverage}}</p>{{end}}
-  <ol class="histogram">
-  {{range .Histogram}}
-    <li><a href="{{.URL}}"{{if .Active}} aria-current="true"{{end}} aria-label="{{$.T "target.histogramRow" "stars" (stars .Stars) "count" .Count}}"><span class="label">{{.Stars}}★</span><span class="bar"><span class="w{{.Width}}"></span></span><span class="count">{{.Count}}</span></a></li>
+<div class="glow glow-corner" aria-hidden="true"></div>
+<div class="wrap">
+<section class="phero">
+  <div>
+    <nav class="crumbs" aria-label="{{.T "nav.breadcrumb"}}"><a href="{{.Link "/" nil}}#categories">{{.T "nav.categories"}}</a>{{if .Category}}{{template "icon-chevron"}}<a href="{{.CategoryURL}}">{{.Category}}</a>{{end}}</nav>
+    <h1 class="ph1">{{.Target.Name}}</h1>
+    {{if .Target.AddressText}}<p class="paddr">{{template "icon-pin"}}{{.Target.AddressText}}</p>{{end}}
+  </div>
+  {{if .ShowAggregate}}
+  <div class="score">
+    <span class="bignum" aria-hidden="true">{{.Average}}</span>
+    <span class="score-side">
+      <span class="sr">{{.T "target.ratedSummary" "rating" .Average "count" .ReviewCount}}</span>
+      {{template "stars" .Stars}}
+      <span class="score-count" aria-hidden="true">{{.T "target.reviews" "count" .ReviewCount}}</span>
+      {{if .VerifiedAverage}}<span class="score-verified">{{template "icon-tick"}}{{.T "target.verified" "rating" .VerifiedAverage}}</span>{{end}}
+    </span>
+  </div>
+  {{else}}
+  <p class="score-few">{{.T "target.notEnough"}} {{.T "target.reviews" "count" .ReviewCount}}</p>
   {{end}}
-  </ol>
-{{else}}
-  <p class="meta">{{.T "target.notEnough"}} {{.T "target.reviews" "count" .ReviewCount}}</p>
-{{end}}
 </section>
 
-{{if .Rating}}<p class="filter">{{.T "target.showingRating" "stars" (stars .Rating)}} · <a href="{{.AllRatingsURL}}">{{.T "target.filterAll"}}</a></p>{{end}}
+<div class="cols">
+  <aside class="aside">
+    {{if .ShowAggregate}}
+    <section class="panel">
+      <h2>{{.T "target.everyStar"}}</h2>
+      <ol class="hist">
+      {{range .Histogram}}
+        <li><a href="{{.URL}}"{{if .Active}} aria-current="true"{{end}}><span class="sr">{{$.T "target.histogramRow" "stars" (stars .Stars) "count" .Count}}</span><span class="hist-n" aria-hidden="true">{{.Stars}}<span> ★</span></span><span class="bar" aria-hidden="true"><span class="w{{.Width}}"></span></span><span class="hist-c" aria-hidden="true">{{.Count}}</span></a></li>
+      {{end}}
+      </ol>
+      <p class="hint">{{.T "target.chooseRow"}}</p>
+      <p class="panel-note">{{.T "target.plainAverage"}} <a href="{{.Link "/trust" nil}}">{{.T "footer.trust"}}</a></p>
+    </section>
+    {{end}}
+    {{if .Download}}
+    <section class="panel panel-cta">
+      <h2>{{.T "target.beenHere"}}</h2>
+      <p>{{.T "target.beenHereBody"}}</p>
+      {{template "download" .}}
+    </section>
+    {{end}}
+  </aside>
 
-<section class="reviews">
-{{range .Reviews}}{{template "review" .}}{{else}}
-  <p class="meta">{{if $.Rating}}{{$.T "target.noReviewsAtRating"}}{{else}}{{$.T "target.noReviews"}}{{end}}</p>
-{{end}}
-</section>
-{{if .NextURL}}<p><a class="button" href="{{.NextURL}}">{{.T "target.older"}}</a></p>{{end}}
-{{if .AppLink}}<p><a class="button primary" href="{{.AppLink}}">{{.T "target.writeInApp"}}</a></p>{{end}}
+  <section class="reviews" aria-labelledby="reviews">
+    <div class="rv-top"><h2 id="reviews">{{.T "target.reviewsTitle"}}</h2><span>{{.T "target.newestFirst"}}</span></div>
+    {{if .Rating}}<p class="filter">{{.T "target.showingRating" "stars" (stars .Rating)}} · <a href="{{.AllRatingsURL}}">{{.T "target.filterAll"}}</a></p>{{end}}
+    {{range .Reviews}}{{template "review" .}}{{else}}
+    <p class="empty">{{if $.Rating}}{{$.T "target.noReviewsAtRating"}}{{else}}{{$.T "target.noReviews"}}{{end}}</p>
+    {{end}}
+    {{if .NextURL}}<p class="more"><a class="btn-ghost" href="{{.NextURL}}">{{.T "target.older"}}{{template "icon-arrow"}}</a></p>{{end}}
+  </section>
+</div>
+</div>
+{{template "band" .}}
 {{end}}

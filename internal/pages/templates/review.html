@@ -1,6 +1,11 @@
 {{define "content"}}
-<p class="meta"><a href="{{.AllURL}}">{{.Target.Name}}</a>{{if .Target.AddressText}} · {{.Target.AddressText}}{{end}}</p>
-<h1 class="sr">{{.T "review.reviewOf" "name" .Target.Name}}</h1>
-{{template "review" .Review}}
-<p><a class="button" href="{{.AllURL}}">{{.T "review.seeAll" "name" .Target.Name}}</a></p>
+<div class="glow glow-corner" aria-hidden="true"></div>
+<div class="wrap single">
+  <nav class="crumbs" aria-label="{{.T "nav.breadcrumb"}}">{{if .Category}}<a href="{{.CategoryURL}}">{{.Category}}</a>{{template "icon-chevron"}}{{end}}<a href="{{.AllURL}}">{{.Target.Name}}</a></nav>
+  <h1 class="ph1 ph1-sm">{{.T "review.reviewOf" "name" .Target.Name}}</h1>
+  {{if .Target.AddressText}}<p class="paddr">{{template "icon-pin"}}{{.Target.AddressText}}</p>{{end}}
+  <div class="single-review">{{template "review" .Review}}</div>
+  <p class="more"><a class="btn-ghost" href="{{.AllURL}}">{{.T "review.seeAll" "name" .Target.Name}}{{template "icon-arrow"}}</a></p>
+</div>
+{{template "band" .}}
 {{end}}

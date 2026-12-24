@@ -129,7 +129,9 @@ func BuildAPI(cfg config.Config, pool *pgxpool.Pool, store storage.Store, provid
 		pages.Config{
 			BaseURL:              cfg.BaseURL,
 			StoragePublicBaseURL: cfg.StoragePublicBaseURL,
-			AndroidStoreURL:      cfg.AndroidStoreURL,
+			AndroidDownloadURL:   cfg.AndroidDownloadURL,
+			AndroidDownloadSize:  cfg.AndroidDownloadSize,
+			IOSInviteURL:         cfg.IOSInviteURL,
 			AndroidPackage:       cfg.AndroidPackage,
 			AndroidCertSHA256s:   cfg.AndroidCertSHA256s,
 			PrivacyContact:       cfg.PrivacyContactEmail,

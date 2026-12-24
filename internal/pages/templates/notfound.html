@@ -1,5 +1,8 @@
 {{define "content"}}
-<h1>{{.T "notFound.title"}}</h1>
-<p>{{.T "notFound.body"}}</p>
-<p><a class="button" href="{{.Link "/trust" nil}}">{{.T "notFound.home"}}</a></p>
+<div class="glow glow-top" aria-hidden="true"></div>
+<section class="wrap rhero nf">
+  <h1 class="ph1">{{.T "notFound.title"}}</h1>
+  <p class="lead">{{.T "notFound.body"}}</p>
+  <p class="nf-links"><a class="btn" href="{{.Link "/" nil}}">{{.T "notFound.toHome"}}</a><a class="btn-ghost" href="{{.Link "/trust" nil}}">{{.T "notFound.home"}}</a></p>
+</section>
 {{end}}

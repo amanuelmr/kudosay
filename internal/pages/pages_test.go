@@ -1,7 +1,9 @@
 package pages
 
 import (
+	"compress/gzip"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -102,10 +104,12 @@ func TestPageHeadersReplaceTheAPIDefaults(t *testing.T) {
 	rec := get(mux, "/trust")
 	csp := rec.Header().Get("Content-Security-Policy")
 	assert.Contains(t, csp, "style-src 'self'")
+	assert.Contains(t, csp, "font-src 'self'", "the fonts are self-hosted")
 	assert.Contains(t, csp, "img-src 'self' https://cdn.example", "review photos load from storage")
 	assert.NotContains(t, csp, "script-src", "pages ship no JavaScript")
 	assert.Equal(t, "public, max-age=300", rec.Header().Get("Cache-Control"))
 	assert.Equal(t, "text/html; charset=utf-8", rec.Header().Get("Content-Type"))
+	assert.Equal(t, "Accept-Language, Accept-Encoding", rec.Header().Get("Vary"), "no cookie: nothing on the page depends on one now")
 
 	etag := rec.Header().Get("ETag")
 	require.NotEmpty(t, etag)
@@ -115,7 +119,7 @@ func TestPageHeadersReplaceTheAPIDefaults(t *testing.T) {
 func TestNoInlineStylesOrScripts(t *testing.T) {
 	// The CSP blocks both; this catches a template reintroducing them. The
 	// one script tag allowed is JSON-LD, a data block browsers never run.
-	for _, name := range []string{"layout", "partials", "home", "category", "target", "review", "trust", "notfound"} {
+	for _, name := range []string{"layout", "partials", "home", "category", "target", "review", "trust", "privacy", "notfound"} {
 		raw, err := templateFS.ReadFile("templates/" + name + ".html")
 		require.NoError(t, err)
 		assert.NotContains(t, string(raw), "style=", name)
@@ -147,20 +151,52 @@ func TestShareImage(t *testing.T) {
 	assert.Less(t, rec.Body.Len(), 100<<10)
 }
 
-func TestInstallBannerAndDismissal(t *testing.T) {
-	_, mux := newTestHandler(t, Config{BaseURL: "https://kudosay.example", AndroidStoreURL: "https://play.example/kudosay"})
+func TestDownloadPrompts(t *testing.T) {
+	_, none := newTestHandler(t, Config{})
+	body := get(none, "/trust").Body.String()
+	assert.NotContains(t, body, "Download for Android", "no download configured, no prompts")
+	assert.NotContains(t, body, `class="btn btn-sm"`)
 
-	assert.Contains(t, get(mux, "/trust").Body.String(), `href="https://play.example/kudosay"`)
+	_, mux := newTestHandler(t, Config{
+		AndroidDownloadURL: "https://downloads.example/kudosay.apk", AndroidDownloadSize: "35 MB",
+		IOSInviteURL: "https://kudosay.example/invite",
+	})
+	body = get(mux, "/trust").Body.String()
+	assert.Contains(t, body, `<a class="btn btn-sm" href="/#download">`,
+		"the header goes to the download section, which offers iPhone an invite, not straight to an APK")
+	assert.Contains(t, body, `href="https://downloads.example/kudosay.apk"`)
+	assert.Contains(t, body, "Free · APK · 35 MB")
+	assert.Contains(t, body, `href="https://kudosay.example/invite"`)
+	assert.Contains(t, body, "Ask for an invite")
 
-	dismiss := get(mux, "/banner/dismiss?next=%2Ftrust%3Flang%3Dam")
-	assert.Equal(t, http.StatusSeeOther, dismiss.Code)
-	assert.Equal(t, "/trust?lang=am", dismiss.Header().Get("Location"))
-	cookie := dismiss.Header().Get("Set-Cookie")
-	assert.Contains(t, cookie, bannerCookie+"=off")
-	assert.Contains(t, cookie, "Secure")
+	_, noInvite := newTestHandler(t, Config{AndroidDownloadURL: "https://downloads.example/kudosay.apk"})
+	body = get(noInvite, "/trust?lang=am").Body.String()
+	assert.Contains(t, body, "ነፃ · APK<", "no size, no size on the button")
+	assert.Contains(t, body, "በግብዣ ብቻ", "iPhone is by invite, with nowhere to ask")
+	assert.NotContains(t, body, "ግብዣ ይጠይቁ")
+}
 
-	after := get(mux, "/trust", "Cookie", bannerCookie+"=off")
-	assert.NotContains(t, after.Body.String(), "play.example")
+func TestStoreLinksArentCalledAPKs(t *testing.T) {
+	// The download falls back to APP_ANDROID_STORE_URL, which may be a store
+	// page: only a link to an .apk file is labelled as one.
+	_, store := newTestHandler(t, Config{AndroidDownloadURL: "https://play.example/store/apps/details?id=work.amanuel.kudosay", AndroidDownloadSize: "35 MB"})
+	body := get(store, "/trust").Body.String()
+	assert.Contains(t, body, `<span class="dl-meta">Free · 35 MB</span>`)
+	assert.NotContains(t, body, "APK")
+
+	_, bare := newTestHandler(t, Config{AndroidDownloadURL: "https://play.example/kudosay"})
+	assert.Contains(t, get(bare, "/trust").Body.String(), `<span class="dl-meta">Free</span>`)
+
+	_, apk := newTestHandler(t, Config{AndroidDownloadURL: "https://downloads.example/Kudosay.APK?v=2"})
+	assert.Contains(t, get(apk, "/trust").Body.String(), `<span class="dl-meta">Free · APK</span>`)
+}
+
+func TestOldBannerDismissLinksStillWork(t *testing.T) {
+	_, mux := newTestHandler(t, Config{BaseURL: "https://kudosay.example"})
+	rec := get(mux, "/banner/dismiss?next=%2Ftrust%3Flang%3Dam")
+	assert.Equal(t, http.StatusSeeOther, rec.Code)
+	assert.Equal(t, "/trust?lang=am", rec.Header().Get("Location"))
+	assert.Empty(t, rec.Header().Get("Set-Cookie"), "the banner is gone, so nothing to remember")
 }
 
 func TestDismissRedirectStaysOnSite(t *testing.T) {
@@ -212,7 +248,33 @@ func TestStaticStylesheetIsSmallAndCacheable(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.True(t, strings.HasPrefix(rec.Header().Get("Content-Type"), "text/css"))
 	assert.Equal(t, "public, max-age=86400", rec.Header().Get("Cache-Control"))
-	assert.Less(t, rec.Body.Len(), 8<<10)
+	// One stylesheet for every page, cached for a day: small next to the
+	// fonts, well inside docs/frontend-handoff.md §5's per-page budget.
+	assert.Less(t, rec.Body.Len(), 32<<10)
+}
+
+func TestSelfHostedFontsAndScreens(t *testing.T) {
+	_, mux := newTestHandler(t, Config{})
+	for _, font := range []string{"figtree-400", "figtree-600", "figtree-700", "figtree-800", "benaiah-700"} {
+		rec := get(mux, "/static/fonts/"+font+".woff2")
+		require.Equal(t, http.StatusOK, rec.Code, font)
+		assert.Equal(t, "font/woff2", rec.Header().Get("Content-Type"), font)
+		assert.Less(t, rec.Body.Len(), 64<<10, font)
+	}
+	css := get(mux, "/static/site.css").Body.String()
+	assert.Contains(t, css, "font-display: swap")
+	assert.Contains(t, css, "unicode-range: U+1200", "Ethiopic fonts load only for Ethiopic text")
+
+	// The home page shows the app's screens in the page's language.
+	for _, lang := range languages {
+		for _, screen := range []string{"home", "place", "activity", "write"} {
+			rec := get(mux, "/static/screens/"+screen+"-"+lang+".webp")
+			require.Equal(t, http.StatusOK, rec.Code, screen+"-"+lang)
+			assert.Less(t, rec.Body.Len(), 48<<10, screen+"-"+lang)
+		}
+	}
+	assert.Equal(t, http.StatusOK, get(mux, "/static/apple-touch-icon.png").Code)
+	assert.Equal(t, http.StatusOK, get(mux, "/static/wordmark.png").Code)
 }
 
 func TestRobotsAndFavicon(t *testing.T) {
@@ -243,4 +305,69 @@ func TestHeadingsDontSkipLevels(t *testing.T) {
 	raw, err := templateFS.ReadFile("templates/partials.html")
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), "<h3")
+}
+
+func TestAvatarInitials(t *testing.T) {
+	for _, tc := range []struct{ name, want string }{
+		{"Hanna Tesfaye", "HT"},
+		{"dawit m.", "DM"},
+		{"Selam", "S"},
+		{"ሐና ተስፋዬ", "ሐ"},
+		{"  ", ""},
+		{"@x Abel", "A"},
+	} {
+		got, tone := avatar(tc.name)
+		assert.Equal(t, tc.want, got, tc.name)
+		assert.True(t, tone >= 1 && tone <= 4, tc.name)
+	}
+	_, a := avatar("Hanna T.")
+	_, b := avatar("Hanna T.")
+	assert.Equal(t, a, b, "the same name keeps its colour")
+}
+
+func TestPagesAndTextAssetsAreGzipped(t *testing.T) {
+	_, mux := newTestHandler(t, Config{})
+
+	page := get(mux, "/trust", "Accept-Encoding", "gzip, deflate, br")
+	require.Equal(t, http.StatusOK, page.Code)
+	assert.Equal(t, "gzip", page.Header().Get("Content-Encoding"))
+	assert.Contains(t, page.Header().Get("Vary"), "Accept-Encoding")
+	zr, err := gzip.NewReader(page.Body)
+	require.NoError(t, err)
+	html, err := io.ReadAll(zr)
+	require.NoError(t, err)
+	assert.Contains(t, string(html), "The rating you see is never adjusted")
+
+	etag := page.Header().Get("ETag")
+	assert.NotEqual(t, etag, get(mux, "/trust").Header().Get("ETag"), "each encoding has its own validator")
+	assert.Equal(t, http.StatusNotModified, get(mux, "/trust", "Accept-Encoding", "gzip", "If-None-Match", etag).Code)
+
+	css := get(mux, "/static/site.css", "Accept-Encoding", "gzip")
+	assert.Equal(t, "gzip", css.Header().Get("Content-Encoding"))
+	assert.True(t, strings.HasPrefix(css.Header().Get("Content-Type"), "text/css"))
+	assert.Less(t, css.Body.Len(), 10<<10)
+
+	plain := get(mux, "/static/site.css", "Accept-Encoding", "gzip;q=0")
+	assert.Empty(t, plain.Header().Get("Content-Encoding"), "q=0 refuses gzip")
+	assert.Empty(t, get(mux, "/static/fonts/figtree-400.woff2", "Accept-Encoding", "gzip").Header().Get("Content-Encoding"),
+		"fonts are compressed already")
+}
+
+func TestStylesheetURLChangesWithItsContent(t *testing.T) {
+	h, mux := newTestHandler(t, Config{})
+	require.Len(t, h.cssVersion, 12)
+	assert.Contains(t, get(mux, "/trust").Body.String(), `href="/static/site.css?v=`+h.cssVersion+`"`)
+}
+
+func TestLandmarksAndAnchors(t *testing.T) {
+	// Breadcrumbs are their own landmark, not a second "Categories" nav.
+	for _, name := range []string{"target", "review"} {
+		raw, err := templateFS.ReadFile("templates/" + name + ".html")
+		require.NoError(t, err)
+		assert.Contains(t, string(raw), `<nav class="crumbs" aria-label="{{.T "nav.breadcrumb"}}">`, name)
+	}
+	// The header's Download button lands on the home page's download section.
+	raw, err := templateFS.ReadFile("templates/home.html")
+	require.NoError(t, err)
+	assert.Contains(t, string(raw), `id="download"`)
 }
