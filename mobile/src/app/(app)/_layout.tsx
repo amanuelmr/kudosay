@@ -29,7 +29,10 @@ export default function AppLayout() {
           <PushRegistration />
         </>
       ) : null}
-      <Stack>
+      {/* iOS titles the back button with the previous screen's title, and the
+          tabs have none of their own, so it read (and VoiceOver spoke)
+          "(tabs)". A fixed title, shown as the chevron alone, matches Android. */}
+      <Stack screenOptions={{ headerBackTitle: t('common.back'), headerBackButtonDisplayMode: 'minimal' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="target/[idOrSlug]/index" options={{ title: '' }} />
         <Stack.Screen name="category/[id]" options={{ title: '' }} />

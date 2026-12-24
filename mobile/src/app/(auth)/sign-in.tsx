@@ -66,6 +66,7 @@ export default function LoginScreen() {
         value={identifier}
         onChangeText={setIdentifier}
         autoCapitalize="none"
+        autoCorrect={false}
         autoComplete="username"
         keyboardType="email-address"
         textContentType="username"

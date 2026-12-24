@@ -160,6 +160,9 @@ export default function AddPlaceScreen() {
               onChangeText={setName}
               maxLength={NAME_MAX}
               autoCapitalize="words"
+              // Most names are local proper nouns that iOS "corrects" away
+              // (Tomoca → Tonics).
+              autoCorrect={false}
               returnKeyType="done"
             />
 
@@ -246,6 +249,7 @@ export default function AddPlaceScreen() {
               value={landmark}
               onChangeText={setLandmark}
               maxLength={200}
+              autoCorrect={false}
             />
 
             <Card flush>

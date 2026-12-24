@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { File } from 'expo-file-system';
 
 import { apiClient, unwrap } from '@/api/client';
 import type { components } from '@/api/schema';
@@ -34,7 +35,8 @@ async function submitEvidence(reviewId: string, kind: NonNullable<EvidenceKind>,
   for (const [key, value] of Object.entries(ticket.data.upload?.fields ?? {})) {
     formData.append(key, value);
   }
-  formData.append('file', { uri: localUri, name: 'evidence.jpg', type: 'image/jpeg' } as unknown as Blob);
+  // A File, not { uri, name, type }: see uploadReviewPhoto.
+  formData.append('file', new File(localUri));
 
   const uploadResponse = await fetch(uploadUrl, { method: 'POST', body: formData });
   if (!uploadResponse.ok) throw new Error(`Evidence upload failed with status ${uploadResponse.status}`);

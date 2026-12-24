@@ -84,6 +84,8 @@ export default function RegisterScreen() {
         onChangeText={setDisplayName}
         autoComplete="name"
         textContentType="name"
+        autoCapitalize="words"
+        autoCorrect={false}
         returnKeyType="next"
         submitBehavior="submit"
         onSubmitEditing={() => emailRef.current?.focus()}
@@ -94,6 +96,7 @@ export default function RegisterScreen() {
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
+        autoCorrect={false}
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
