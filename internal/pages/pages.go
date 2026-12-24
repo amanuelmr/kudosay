@@ -81,6 +81,8 @@ type Handler struct {
 	dicts     map[string]dictionary
 	templates map[string]*template.Template
 	csp       string
+	// previews caches drawn per-place link previews (preview_handler.go).
+	previews *previewCache
 	// static is the embedded /static tree; gzipped holds the text files in
 	// it (CSS, SVG) compressed once at startup.
 	static  fs.FS
@@ -95,7 +97,7 @@ func NewHandler(deps Dependencies, cfg Config) (*Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	h := &Handler{deps: deps, cfg: cfg, dicts: dicts, templates: map[string]*template.Template{}}
+	h := &Handler{deps: deps, cfg: cfg, dicts: dicts, templates: map[string]*template.Template{}, previews: newPreviewCache()}
 	for _, name := range []string{"home", "category", "target", "review", "trust", "privacy", "notfound"} {
 		t, err := template.New("layout.html").Funcs(funcs).
 			ParseFS(templateFS, "templates/layout.html", "templates/partials.html", "templates/"+name+".html")
@@ -139,6 +141,7 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /c/{code}", h.category)
 	mux.HandleFunc("GET /t/{slug}", h.target)
 	mux.HandleFunc("GET /r/{id}", h.review)
+	mux.HandleFunc("GET /og/t/{file}", h.placePreview)
 	mux.HandleFunc("GET /trust", h.trust)
 	mux.HandleFunc("GET /privacy", h.privacy)
 	mux.HandleFunc("GET /banner/dismiss", h.dismissBanner)
@@ -174,7 +177,9 @@ type base struct {
 	// bare path (language picked from the browser) as x-default.
 	AltEN, AltAM, AltDefault string
 	OGImage                  string
-	LangSwitchURL            string
+	// OGImageAlt describes OGImage; empty means the site-wide image.
+	OGImageAlt    string
+	LangSwitchURL string
 	// AppLink is the app's own deep link. html/template rejects non-http
 	// schemes, so it's built here from an escaped slug and marked trusted.
 	AppLink template.URL
@@ -364,6 +369,7 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
 	}
 	p.Description = strings.Join(nonEmpty(p.Category, t.AddressText, p.T("tagline")), " · ")
 	p.JSONLD = h.targetStructuredData(t, stats, p.ShowAggregate)
+	h.setPlacePreview(&p.base, t, p.Category, stats)
 
 	if n, err := strconv.Atoi(r.URL.Query().Get("rating")); err == nil && n >= 1 && n <= 5 {
 		p.Rating = n
@@ -463,6 +469,9 @@ func (h *Handler) review(w http.ResponseWriter, r *http.Request) {
 	p.BandTitle = p.T("target.beenTo", "name", t.Name)
 	p.BandBody = p.T("target.beenToBody")
 	p.OGType = "article"
+	if stats, err := h.deps.Ratings.Stats(ctx, t.ID); err == nil {
+		h.setPlacePreview(&p.base, t, p.Category, stats)
+	}
 	p.Title = stars(rv.OverallRating) + " " + p.T("review.reviewOf", "name", t.Name)
 	p.Description = excerpt(firstNonEmpty(rv.Title, rv.Body), 200)
 	h.render(w, r, "review", http.StatusOK, p)
@@ -616,13 +625,21 @@ func (h *Handler) notFound(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) fail(w http.ResponseWriter, r *http.Request, err error) {
-	var we *web.Error
-	if errors.As(err, &we) && we.Status == http.StatusNotFound {
+	if isNotFound(err) {
 		h.notFound(w, r)
 		return
 	}
-	slog.ErrorContext(r.Context(), "rendering page", "path", r.URL.Path, "error", err)
+	logPageError(r, err)
 	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+}
+
+func isNotFound(err error) bool {
+	var we *web.Error
+	return errors.As(err, &we) && we.Status == http.StatusNotFound
+}
+
+func logPageError(r *http.Request, err error) {
+	slog.ErrorContext(r.Context(), "rendering page", "path", r.URL.Path, "error", err)
 }
 
 // render overrides the API's JSON-oriented headers (no-store, CSP
@@ -789,4 +806,17 @@ func nonEmpty(values ...string) []string {
 		}
 	}
 	return out
+}
+
+// setPlacePreview points a page's og:image at the place's own preview.
+func (h *Handler) setPlacePreview(b *base, t targets.Target, category string, stats ratings.TargetStats) {
+	d := h.previewFor(t, category, stats, b.Lang)
+	if d.Unsupported {
+		return // keep the site-wide image
+	}
+	b.OGImage = h.previewURL(t.Slug, d)
+	b.OGImageAlt = strings.Join(nonEmpty(t.Name, d.CountLabel), " · ")
+	if d.ShowAggregate {
+		b.OGImageAlt = b.T("target.ratedSummary", "rating", strconv.FormatFloat(d.Average, 'f', 1, 64), "count", d.Count) + " · " + t.Name
+	}
 }
