@@ -1,9 +1,9 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/auth/context';
-import { SplashScreenController } from '@/components/splash-screen-controller';
+import { LaunchScreen } from '@/components/launch-screen';
 import { useVersionGate } from '@/features/app-version/queries';
 import { UpdateRequiredScreen } from '@/features/app-version/update-required-screen';
 import { LanguageChoice } from '@/features/language/language-choice';
@@ -78,15 +78,22 @@ function AppGate() {
 
   return (
     <>
-      <SplashScreenController ready={ready} />
-      {ready && versionGate.data?.update_required ? (
-        <UpdateRequiredScreen storeUrl={versionGate.data.store_url} />
-      ) : (
-        <>
-          <RootNavigator />
-          {ready ? <LanguageChoice /> : null}
-        </>
-      )}
+      {/* Mounted under the launch screen while startup finishes; screen
+          readers mustn't reach it until then. */}
+      <View
+        style={styles.app}
+        importantForAccessibility={ready ? 'auto' : 'no-hide-descendants'}
+        accessibilityElementsHidden={!ready}>
+        {ready && versionGate.data?.update_required ? (
+          <UpdateRequiredScreen storeUrl={versionGate.data.store_url} />
+        ) : (
+          <>
+            <RootNavigator />
+            {ready ? <LanguageChoice /> : null}
+          </>
+        )}
+      </View>
+      <LaunchScreen ready={ready} />
     </>
   );
 }
@@ -106,3 +113,7 @@ function RootNavigator() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  app: { flex: 1 },
+});
