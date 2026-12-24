@@ -13,6 +13,6 @@ export function categoryName(category: components['schemas']['Category'] | undef
  * have one in the app's copy; others fall back to the full name.
  */
 export function categoryShortName(category: components['schemas']['Category'] | undefined): string | undefined {
-  const key = `categoryShort.${category?.code}`;
-  return category?.code && i18n.exists(key) ? i18n.t(key) : categoryName(category);
+  const key = category?.code && `categoryShort.${category.code}`;
+  return key && i18n.exists(key) ? i18n.t(key) : categoryName(category);
 }

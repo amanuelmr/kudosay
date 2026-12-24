@@ -8,6 +8,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 export type CategoryTileProps = {
   name: string;
+  /** Read out instead of the shown name, e.g. the full name behind a short one. */
+  accessibilityLabel?: string;
   code?: string;
   onPress: () => void;
 };
@@ -16,13 +18,13 @@ export type CategoryTileProps = {
  * A category as a card in Home's two-column grid: the name leads, top left,
  * in two lines at most; the icon sits quietly in the corner.
  */
-export function CategoryTile({ name, code, onPress }: CategoryTileProps) {
+export function CategoryTile({ name, accessibilityLabel, code, onPress }: CategoryTileProps) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={name}
+      accessibilityLabel={accessibilityLabel ?? name}
       style={({ pressed }) => [styles.card, { backgroundColor: theme.backgroundElement }, pressed && styles.pressed]}>
       <ThemedText type="smallBold" numberOfLines={2} style={styles.label}>
         {name}

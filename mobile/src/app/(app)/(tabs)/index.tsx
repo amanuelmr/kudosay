@@ -14,7 +14,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CategoryTile } from '@/features/targets/category-tile';
-import { categoryShortName } from '@/features/targets/category-name';
+import { categoryName, categoryShortName } from '@/features/targets/category-name';
 import { DiscoverSection } from '@/features/targets/discover-section';
 import { NearMeSection } from '@/features/targets/near-me-section';
 import { TargetCard, TargetCardSkeletons } from '@/features/targets/target-card';
@@ -77,6 +77,7 @@ export default function HomeScreen() {
             renderItem={(category) => (
               <CategoryTile
                 name={categoryShortName(category) ?? t('common.unnamed')}
+                accessibilityLabel={categoryName(category)}
                 code={category.code}
                 onPress={() => category.id && router.push(`/category/${category.id}`)}
               />
