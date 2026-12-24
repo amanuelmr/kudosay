@@ -49,6 +49,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/with-launch-window",
       [
         "expo-splash-screen",
         {

@@ -1,10 +1,10 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import { Animated, StyleSheet, useColorScheme } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/auth/context';
-import { LaunchScreen } from '@/components/launch-screen';
+import { LaunchScreen, NATIVE_LAUNCH, useAppReveal } from '@/components/launch-screen';
 import { useVersionGate } from '@/features/app-version/queries';
 import { UpdateRequiredScreen } from '@/features/app-version/update-required-screen';
 import { LanguageChoice } from '@/features/language/language-choice';
@@ -72,6 +72,7 @@ function AppGate() {
   // runs alongside and swaps in the update screen if and when it says so.
   const fontsReady = i18nReady && latinFontsLoaded && (!needsEthiopicFonts || ethiopicFontsLoaded);
   const ready = status !== 'loading' && fontsReady;
+  const reveal = useAppReveal(ready);
 
   // The app mounts under the launch screen only once its fonts are in:
   // text laid out before then is measured in the narrower system font and
@@ -82,10 +83,12 @@ function AppGate() {
 
   return (
     <>
-      {/* Mounted under the launch screen while startup finishes; screen
-          readers mustn't reach it until then. */}
-      <View
-        style={styles.app}
+      {/* Mounted under the launch screen while startup finishes (on
+          Android, invisible over the native one); screen readers and
+          touches mustn't reach it until then. */}
+      <Animated.View
+        style={[styles.app, { opacity: reveal }]}
+        pointerEvents={ready ? 'auto' : 'none'}
         importantForAccessibility={ready ? 'auto' : 'no-hide-descendants'}
         accessibilityElementsHidden={!ready}>
         {ready && versionGate.data?.update_required ? (
@@ -96,8 +99,8 @@ function AppGate() {
             {ready ? <LanguageChoice /> : null}
           </>
         )}
-      </View>
-      <LaunchScreen ready={ready} />
+      </Animated.View>
+      {NATIVE_LAUNCH ? null : <LaunchScreen ready={ready} />}
     </>
   );
 }
