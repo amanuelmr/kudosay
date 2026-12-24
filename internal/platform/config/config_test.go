@@ -320,3 +320,18 @@ func TestLoadDefaults(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Empty(t, c.CORSAllowedOrigins, "no cross-origin callers by default in production")
 }
+
+func TestAndroidDownloadFallsBackToTheStoreURL(t *testing.T) {
+	t.Setenv("APP_ENV", EnvDevelopment)
+	t.Setenv("DATABASE_URL", "postgres://localhost/kudosay")
+	t.Setenv("APP_ANDROID_STORE_URL", "https://kudosay.example/kudosay.apk")
+	t.Setenv("APP_ANDROID_DOWNLOAD_URL", "")
+	c, err := Load()
+	assert.NoError(t, err)
+	assert.Equal(t, "https://kudosay.example/kudosay.apk", c.AndroidDownloadURL)
+
+	t.Setenv("APP_ANDROID_DOWNLOAD_URL", "https://downloads.example/kudosay-arm64.apk")
+	c, err = Load()
+	assert.NoError(t, err)
+	assert.Equal(t, "https://downloads.example/kudosay-arm64.apk", c.AndroidDownloadURL)
+}

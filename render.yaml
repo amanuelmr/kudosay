@@ -90,6 +90,16 @@ services:
       - key: APP_ANDROID_STORE_URL
         sync: false
 
+      # The web pages' "Download for Android" link (the APK; falls back to
+      # APP_ANDROID_STORE_URL), its size for the button ("35 MB"), and where
+      # iPhone users ask for an invite. No Android URL, no download prompts.
+      - key: APP_ANDROID_DOWNLOAD_URL
+        sync: false
+      - key: APP_ANDROID_DOWNLOAD_SIZE
+        sync: false
+      - key: APP_IOS_INVITE_URL
+        sync: false
+
       # Android App Links: the app signing certificate's SHA-256 fingerprint
       # (from EAS, see mobile/RELEASE.md), so /t/ and /r/ links open the app.
       # /.well-known/assetlinks.json returns 404 until it's set.

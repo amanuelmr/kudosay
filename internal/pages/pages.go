@@ -8,6 +8,7 @@ package pages
 
 import (
 	"bytes"
+	"compress/gzip"
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
@@ -17,11 +18,15 @@ import (
 	"html/template"
 	"io/fs"
 	"log/slog"
+	"math"
+	"mime"
 	"net/http"
 	"net/url"
+	"path"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/google/uuid"
 
@@ -39,10 +44,7 @@ var templateFS embed.FS
 //go:embed static
 var staticFS embed.FS
 
-const (
-	reviewsPerPage = 20
-	bannerCookie   = "kudosay_banner"
-)
+const reviewsPerPage = 20
 
 // Dependencies are the read methods the pages reuse from the API modules,
 // so both surfaces apply the same publication and aggregation rules.
@@ -59,10 +61,15 @@ type Config struct {
 	// StoragePublicBaseURL is where review photos are served from; its
 	// origin is allowed by the page CSP.
 	StoragePublicBaseURL string
-	// AndroidStoreURL enables the install banner when set.
-	AndroidStoreURL    string
-	AndroidPackage     string
-	AndroidCertSHA256s []string
+	// AndroidDownloadURL is where "Download for Android" points (the APK);
+	// without it the pages show no download. AndroidDownloadSize is shown on
+	// the button ("35 MB"). IOSInviteURL is where iPhone users ask for an
+	// invite; without it the pages just say iPhone is by invite.
+	AndroidDownloadURL  string
+	AndroidDownloadSize string
+	IOSInviteURL        string
+	AndroidPackage      string
+	AndroidCertSHA256s  []string
 	// PrivacyContact is the address for data requests shown on /privacy;
 	// without it the page points to the app's own controls.
 	PrivacyContact string
@@ -74,6 +81,13 @@ type Handler struct {
 	dicts     map[string]dictionary
 	templates map[string]*template.Template
 	csp       string
+	// static is the embedded /static tree; gzipped holds the text files in
+	// it (CSS, SVG) compressed once at startup.
+	static  fs.FS
+	gzipped map[string][]byte
+	// cssVersion is a hash of the stylesheet, put in its URL so a new
+	// deploy's styles aren't hidden behind a day of browser cache.
+	cssVersion string
 }
 
 func NewHandler(deps Dependencies, cfg Config) (*Handler, error) {
@@ -83,7 +97,7 @@ func NewHandler(deps Dependencies, cfg Config) (*Handler, error) {
 	}
 	h := &Handler{deps: deps, cfg: cfg, dicts: dicts, templates: map[string]*template.Template{}}
 	for _, name := range []string{"home", "category", "target", "review", "trust", "privacy", "notfound"} {
-		t, err := template.New("layout.html").Funcs(template.FuncMap{"stars": stars}).
+		t, err := template.New("layout.html").Funcs(funcs).
 			ParseFS(templateFS, "templates/layout.html", "templates/partials.html", "templates/"+name+".html")
 		if err != nil {
 			return nil, fmt.Errorf("parsing %s template: %w", name, err)
@@ -94,8 +108,29 @@ func NewHandler(deps Dependencies, cfg Config) (*Handler, error) {
 	if u, err := url.Parse(cfg.StoragePublicBaseURL); err == nil && u.Scheme != "" && u.Host != "" {
 		img += " " + u.Scheme + "://" + u.Host
 	}
-	h.csp = "default-src 'none'; style-src 'self'; img-src " + img +
+	h.csp = "default-src 'none'; style-src 'self'; font-src 'self'; img-src " + img +
 		"; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+	h.static, _ = fs.Sub(staticFS, "static")
+	h.gzipped = map[string][]byte{}
+	err = fs.WalkDir(h.static, ".", func(name string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !compressible(name) {
+			return err
+		}
+		raw, err := fs.ReadFile(h.static, name)
+		if err != nil {
+			return err
+		}
+		h.gzipped[name] = gzipBytes(raw)
+		if name == "site.css" {
+			sum := sha256.Sum256(raw)
+			h.cssVersion = hex.EncodeToString(sum[:6])
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("reading static files: %w", err)
+	}
 	return h, nil
 }
 
@@ -111,16 +146,25 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /robots.txt", h.robots)
 	mux.HandleFunc("GET /sitemap.xml", h.sitemap)
 	mux.HandleFunc("GET /favicon.ico", h.favicon)
-	static, _ := fs.Sub(staticFS, "static")
-	files := http.StripPrefix("/static/", http.FileServerFS(static))
+	files := http.StripPrefix("/static/", http.FileServerFS(h.static))
 	mux.Handle("GET /static/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=86400")
+		name := strings.TrimPrefix(r.URL.Path, "/static/")
+		if body, ok := h.gzipped[name]; ok {
+			w.Header().Set("Vary", "Accept-Encoding")
+			if acceptsGzip(r) {
+				w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(name)))
+				w.Header().Set("Content-Encoding", "gzip")
+				_, _ = w.Write(body)
+				return
+			}
+		}
 		files.ServeHTTP(w, r)
 	}))
 }
 
 // base is the data every template gets: language, strings, and the shared
-// head/banner/footer fields.
+// head/header/footer fields.
 type base struct {
 	Lang        string
 	Title       string
@@ -133,10 +177,15 @@ type base struct {
 	LangSwitchURL            string
 	// AppLink is the app's own deep link. html/template rejects non-http
 	// schemes, so it's built here from an escaped slug and marked trusted.
-	AppLink      template.URL
-	StoreURL     string
-	DismissURL   string
-	OGType       string
+	AppLink template.URL
+	// Download is how to get the app; nil hides every download prompt.
+	Download *download
+	// BandTitle and BandBody are the closing call to write a review.
+	BandTitle, BandBody string
+	OGType              string
+	Year                int
+	// CSSVersion busts the stylesheet's cache when it changes.
+	CSSVersion   string
 	dicts        map[string]dictionary
 	explicitLang bool
 }
@@ -181,17 +230,24 @@ func (h *Handler) newBase(r *http.Request, path string) base {
 		OGType:        "website",
 		dicts:         h.dicts,
 		explicitLang:  explicit,
+		Year:          time.Now().Year(),
+		CSSVersion:    h.cssVersion,
 	}
 	if explicit {
 		b.Canonical = abs + "?lang=" + lang
 	}
-	if h.cfg.AndroidStoreURL != "" {
-		if c, err := r.Cookie(bannerCookie); err != nil || c.Value != "off" {
-			b.StoreURL = h.cfg.AndroidStoreURL
-			b.DismissURL = "/banner/dismiss?" + url.Values{"next": {r.URL.RequestURI()}}.Encode()
-		}
+	if h.cfg.AndroidDownloadURL != "" {
+		b.Download = &download{URL: h.cfg.AndroidDownloadURL, Size: h.cfg.AndroidDownloadSize, InviteURL: h.cfg.IOSInviteURL}
 	}
 	return b
+}
+
+// download is the app's install routes: the Android APK (with its size for
+// the button) and, optionally, where iPhone users ask for an invite.
+type download struct {
+	URL       string
+	Size      string
+	InviteURL string
 }
 
 // ---- target profile ----
@@ -213,8 +269,12 @@ type responseView struct {
 
 type reviewView struct {
 	// B gives the shared "review" partial the page's language and strings.
-	B                 base
-	Reviewer          string
+	B        base
+	Reviewer string
+	// Initials and Tone draw the reviewer's avatar; Erased shows a plain one.
+	Initials          string
+	Tone              int
+	Erased            bool
 	Title             string
 	Body              string
 	Rating            int
@@ -234,6 +294,8 @@ type targetPage struct {
 	base
 	Target          targets.Target
 	Category        string
+	CategoryURL     string
+	Stars           int
 	ShowAggregate   bool
 	Average         string
 	ReviewCount     int
@@ -266,12 +328,12 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
 	p := targetPage{base: h.newBase(r, path), Target: t}
 	p.Title = t.Name
 	p.AppLink = appLink(t.Slug)
+	p.BandTitle = p.T("target.beenTo", "name", t.Name)
+	p.BandBody = p.T("target.beenToBody")
 
 	if cat, err := h.deps.Categories.GetByIDOrCode(ctx, t.CategoryID.String()); err == nil {
-		p.Category = cat.Name
-		if name := cat.NameTranslations[p.Lang]; name != "" {
-			p.Category = name
-		}
+		p.Category = categoryName(cat, p.Lang)
+		p.CategoryURL = p.Link("/c/"+url.PathEscape(cat.Code), nil)
 	}
 
 	stats, err := h.deps.Ratings.Stats(ctx, t.ID)
@@ -284,6 +346,7 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
 	p.ShowAggregate = stats.Confidence != "none" && stats.Average != nil
 	if p.ShowAggregate {
 		p.Average = strconv.FormatFloat(*stats.Average, 'f', 1, 64)
+		p.Stars = roundStars(*stats.Average)
 		if stats.VerifiedCount > 0 && stats.VerifiedAverage != nil {
 			p.VerifiedAverage = strconv.FormatFloat(*stats.VerifiedAverage, 'f', 1, 64)
 		}
@@ -351,10 +414,11 @@ func (h *Handler) redirectMerged(w http.ResponseWriter, r *http.Request, id uuid
 
 type reviewPage struct {
 	base
-	Target   targets.Target
-	Review   reviewView
-	AllURL   string
-	Category string
+	Target      targets.Target
+	Review      reviewView
+	AllURL      string
+	Category    string
+	CategoryURL string
 }
 
 func (h *Handler) review(w http.ResponseWriter, r *http.Request) {
@@ -381,7 +445,13 @@ func (h *Handler) review(w http.ResponseWriter, r *http.Request) {
 	p := reviewPage{base: h.newBase(r, "/r/"+id.String()), Target: t}
 	p.Review = h.reviewView(p.base, rv)
 	p.AllURL = p.Link("/t/"+t.Slug, nil)
+	if cat, err := h.deps.Categories.GetByIDOrCode(ctx, t.CategoryID.String()); err == nil {
+		p.Category = categoryName(cat, p.Lang)
+		p.CategoryURL = p.Link("/c/"+url.PathEscape(cat.Code), nil)
+	}
 	p.AppLink = appLink(t.Slug)
+	p.BandTitle = p.T("target.beenTo", "name", t.Name)
+	p.BandBody = p.T("target.beenToBody")
 	p.OGType = "article"
 	p.Title = stars(rv.OverallRating) + " " + p.T("review.reviewOf", "name", t.Name)
 	p.Description = excerpt(firstNonEmpty(rv.Title, rv.Body), 200)
@@ -404,6 +474,9 @@ func (h *Handler) reviewView(b base, rv reviews.ListedReview) reviewView {
 	}
 	if rv.ReviewerErased {
 		v.Reviewer = b.T("review.formerMember")
+		v.Erased = true
+	} else {
+		v.Initials, v.Tone = avatar(rv.ReviewerName)
 	}
 	switch rv.VerificationLevel {
 	case "receipt_submitted", "location_verified", "partner_verified":
@@ -438,6 +511,8 @@ func (h *Handler) trust(w http.ResponseWriter, r *http.Request) {
 	p := trustPage{base: h.newBase(r, "/trust")}
 	p.Title = p.T("trust.title")
 	p.Description = p.T("trust.intro")
+	p.BandTitle = p.T("cta.lately") + " " + p.T("cta.sayHow")
+	p.BandBody = p.T("cta.body")
 	raw, _ := json.Marshal(h.dicts[p.Lang].lookup("trust.sections"))
 	if err := json.Unmarshal(raw, &p.Sections); err != nil {
 		h.fail(w, r, err)
@@ -469,14 +544,12 @@ func (h *Handler) privacy(w http.ResponseWriter, r *http.Request) {
 	h.render(w, r, "privacy", http.StatusOK, p)
 }
 
-// ---- banner, app links ----
+// ---- app links ----
 
+// dismissBanner is what the old install banner's "Not now" linked to. The
+// banner is gone (the header's Download button replaced it), but cached
+// pages and shared links may still point here, so it just goes back.
 func (h *Handler) dismissBanner(w http.ResponseWriter, r *http.Request) {
-	http.SetCookie(w, &http.Cookie{
-		Name: bannerCookie, Value: "off", Path: "/", MaxAge: 30 * 24 * 3600,
-		HttpOnly: true, SameSite: http.SameSiteLaxMode,
-		Secure: strings.HasPrefix(h.cfg.BaseURL, "https://"),
-	})
 	http.Redirect(w, r, safeNext(r.URL.Query().Get("next")), http.StatusSeeOther)
 }
 
@@ -552,13 +625,25 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, name string, st
 		return
 	}
 	sum := sha256.Sum256(buf.Bytes())
-	etag := `"` + hex.EncodeToString(sum[:8]) + `"`
+	etag := hex.EncodeToString(sum[:8])
+	body := buf.Bytes()
+	gzipped := acceptsGzip(r)
+	if gzipped {
+		// A compressed body is a different representation, so it gets its
+		// own validator.
+		body = gzipBytes(body)
+		etag += "-gz"
+	}
+	etag = `"` + etag + `"`
 
 	hd := w.Header()
 	hd.Set("Content-Type", "text/html; charset=utf-8")
 	hd.Set("Content-Security-Policy", h.csp)
 	hd.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-	hd.Set("Vary", "Accept-Language, Cookie")
+	hd.Set("Vary", "Accept-Language, Accept-Encoding")
+	if gzipped {
+		hd.Set("Content-Encoding", "gzip")
+	}
 	if status == http.StatusOK {
 		hd.Set("Cache-Control", "public, max-age=300")
 		hd.Set("ETag", etag)
@@ -570,13 +655,83 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, name string, st
 		hd.Set("Cache-Control", "no-store")
 	}
 	w.WriteHeader(status)
-	_, _ = w.Write(buf.Bytes())
+	_, _ = w.Write(body)
+}
+
+// Pages and their text assets go out gzipped: on the slow connections
+// these pages are sized for, the stylesheet alone shrinks from about 30 KB
+// to 6. Fonts and images are compressed already.
+func compressible(name string) bool {
+	switch path.Ext(name) {
+	case ".css", ".svg":
+		return true
+	}
+	return false
+}
+
+// acceptsGzip reads Accept-Encoding for gzip, honouring an explicit q=0.
+func acceptsGzip(r *http.Request) bool {
+	for _, part := range strings.Split(r.Header.Get("Accept-Encoding"), ",") {
+		coding, params, _ := strings.Cut(strings.TrimSpace(part), ";")
+		if !strings.EqualFold(strings.TrimSpace(coding), "gzip") {
+			continue
+		}
+		q, ok := strings.CutPrefix(strings.ReplaceAll(params, " ", ""), "q=")
+		if !ok {
+			return true
+		}
+		v, err := strconv.ParseFloat(q, 64)
+		return err == nil && v > 0
+	}
+	return false
+}
+
+func gzipBytes(raw []byte) []byte {
+	var out bytes.Buffer
+	zw, _ := gzip.NewWriterLevel(&out, gzip.BestCompression)
+	_, _ = zw.Write(raw)
+	_ = zw.Close()
+	return out.Bytes()
 }
 
 // ---- helpers ----
 
 func appLink(slug string) template.URL {
 	return template.URL("kudosay://target/" + url.PathEscape(slug)) //nolint:gosec // fixed scheme, escaped server-generated slug
+}
+
+var funcs = template.FuncMap{
+	"stars":    stars,
+	"starsOn":  func(n int) string { return strings.Repeat("★", clampStars(n)) },
+	"starsOff": func(n int) string { return strings.Repeat("★", 5-clampStars(n)) },
+	"inc":      func(i int) int { return i + 1 },
+}
+
+func clampStars(n int) int { return min(max(n, 0), 5) }
+
+// roundStars is how many of five stars an average fills, to the nearest.
+func roundStars(avg float64) int { return clampStars(int(math.Round(avg))) }
+
+// avatar picks a reviewer's initials (two Latin letters, or one Ethiopic
+// syllable, which already reads as a whole sound) and one of four tones, so
+// the same name always gets the same circle.
+func avatar(name string) (string, int) {
+	var initials []rune
+	for _, word := range strings.Fields(name) {
+		r := []rune(word)[0]
+		if !unicode.IsLetter(r) {
+			continue
+		}
+		initials = append(initials, unicode.ToUpper(r))
+		if unicode.Is(unicode.Ethiopic, r) || len(initials) == 2 {
+			break
+		}
+	}
+	sum := 0
+	for _, r := range name {
+		sum += int(r)
+	}
+	return string(initials), sum%4 + 1
 }
 
 func stars(n int) string {

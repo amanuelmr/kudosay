@@ -1,18 +1,31 @@
 {{define "content"}}
-<h1>{{.Name}}</h1>
-{{if .Intro}}<p class="lead">{{.Intro}}</p>{{end}}
+<div class="glow glow-corner" aria-hidden="true"></div>
+<section class="wrap chero">
+  <a class="back" href="{{.Link "/" nil}}#categories">{{template "icon-back"}}{{.T "category.backHome"}}</a>
+  <div class="chead">
+    <div>
+      <h1 class="ph1">{{.Name}}</h1>
+      {{if .Intro}}<p class="lead">{{.Intro}}</p>{{end}}
+    </div>
+    <span class="cat-tile" aria-hidden="true">{{template "category-icon" .Code}}</span>
+  </div>
+  {{if .Others}}<nav class="chips" aria-label="{{.T "nav.categories"}}">{{range .Others}}<a href="{{.URL}}">{{.Name}}</a>{{end}}</nav>{{end}}
+</section>
 
 {{if .TopRated}}
-<section aria-labelledby="top-rated">
-  <h2 id="top-rated">{{.T "category.topRated"}}</h2>
-  {{template "places" .TopRated}}
+<section class="wrap block" aria-labelledby="top-rated">
+  <div class="block-head">
+    <h2 id="top-rated">{{.T "category.topRated"}}</h2>
+    <p>{{.T "category.rankedNote"}} <a href="{{.Link "/trust" nil}}#s1">{{.T "category.howRanking"}}</a></p>
+  </div>
+  {{template "cards" .TopRated}}
 </section>
 {{end}}
 
-<section aria-labelledby="all-places">
+<section class="wrap block" aria-labelledby="all-places">
   <h2 id="all-places">{{.T "category.all"}}</h2>
-  {{if .Places}}{{template "places" .Places}}{{else}}<p class="meta">{{.T "category.empty"}}</p>{{end}}
+  {{if .Places}}{{template "places" .Places}}{{else}}<p class="empty">{{.T "category.empty"}}</p>{{end}}
+  {{if .NextURL}}<p class="more more-center"><a class="btn-ghost" href="{{.NextURL}}">{{.T "category.more"}}</a></p>{{end}}
 </section>
-{{if .NextURL}}<p><a class="button" href="{{.NextURL}}">{{.T "category.more"}}</a></p>{{end}}
-<p><a href="{{.Link "/" nil}}">{{.T "category.backHome"}}</a></p>
+{{template "band" .}}
 {{end}}

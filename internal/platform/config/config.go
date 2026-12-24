@@ -95,6 +95,15 @@ type Config struct {
 	IOSLatestVersion     string
 	IOSStoreURL          string
 
+	// Where the web pages send people to install the app: the Android APK
+	// (APP_ANDROID_DOWNLOAD_URL, falling back to the store URL), its size as
+	// shown on the button (APP_ANDROID_DOWNLOAD_SIZE, e.g. "35 MB"), and an
+	// invite link for iPhone (APP_IOS_INVITE_URL). With no Android URL the
+	// pages show no download at all.
+	AndroidDownloadURL  string
+	AndroidDownloadSize string
+	IOSInviteURL        string
+
 	// Android App Links: served at /.well-known/assetlinks.json so https
 	// links to the web pages open in the installed app. The SHA-256 values
 	// are the app signing certificate fingerprints (comma-separated).
@@ -183,6 +192,10 @@ func Load() (Config, error) {
 		IOSMinVersion:        os.Getenv("APP_IOS_MIN_VERSION"),
 		IOSLatestVersion:     os.Getenv("APP_IOS_LATEST_VERSION"),
 		IOSStoreURL:          os.Getenv("APP_IOS_STORE_URL"),
+
+		AndroidDownloadURL:  getEnv("APP_ANDROID_DOWNLOAD_URL", os.Getenv("APP_ANDROID_STORE_URL")),
+		AndroidDownloadSize: os.Getenv("APP_ANDROID_DOWNLOAD_SIZE"),
+		IOSInviteURL:        os.Getenv("APP_IOS_INVITE_URL"),
 
 		AndroidPackage:     getEnv("ANDROID_PACKAGE", "work.amanuel.kudosay"),
 		AndroidCertSHA256s: splitAndTrim(os.Getenv("ANDROID_CERT_SHA256")),

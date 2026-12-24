@@ -1,10 +1,34 @@
 {{define "content"}}
-<h1>{{.T "trust.title"}}</h1>
-<p class="lead">{{.T "trust.intro"}}</p>
-{{range .Sections}}
-<section>
-  <h2>{{.Title}}</h2>
-  {{range .Paragraphs}}<p>{{.}}</p>{{end}}
+<div class="glow glow-top" aria-hidden="true"></div>
+<section class="wrap rhero">
+  <h1 class="ph1">{{.T "trust.title"}}</h1>
+  <p class="lead">{{.T "trust.intro"}}</p>
 </section>
-{{end}}
+<div class="wrap read">
+  <nav class="toc" aria-labelledby="toc">
+    <p id="toc">{{.T "trust.onThisPage"}}</p>
+    <ol>{{range $i, $s := .Sections}}<li><a href="#s{{inc $i}}">{{$s.Title}}</a></li>{{end}}</ol>
+  </nav>
+  <article class="prose">
+  {{range $i, $s := .Sections}}
+    <section id="s{{inc $i}}">
+      <h2>{{$s.Title}}</h2>
+      {{range $s.Paragraphs}}<p>{{.}}</p>{{end}}
+    </section>
+    {{if eq $i 0}}
+    <figure class="pq">{{template "mark"}}<blockquote>{{$.T "trust.pullQuote"}}</blockquote></figure>
+    {{else if eq $i 3}}
+    <figure class="sample">
+      <div class="sample-card" aria-hidden="true">
+        <div class="sample-top"><span class="sample-who"><span class="sample-av">{{$.T "trust.sample.initials"}}</span>{{$.T "trust.sample.name"}}</span>{{template "stars" 3}}</div>
+        <p><span class="sample-label">{{template "icon-tag"}}{{$.T "trust.sample.label"}}</span></p>
+        <p>{{$.T "trust.sample.body"}}</p>
+      </div>
+      <figcaption>{{$.T "trust.sample.caption"}}</figcaption>
+    </figure>
+    {{end}}
+  {{end}}
+  </article>
+</div>
+{{template "band" .}}
 {{end}}

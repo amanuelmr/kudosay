@@ -115,8 +115,12 @@ until its variables are set.
   a missing file.
 - **Version gate**: `APP_ANDROID_MIN_VERSION`, `APP_ANDROID_LATEST_VERSION`,
   `APP_ANDROID_STORE_URL`. Versions are plain semver (`1.2.0`, not `v1.2.0`).
-  `APP_ANDROID_STORE_URL` also turns on the "Get the app" banner on the web
-  pages.
+- **App downloads on the web pages**: `APP_ANDROID_DOWNLOAD_URL` is where
+  "Download for Android" points — the APK, since the app isn't in a store
+  (it falls back to `APP_ANDROID_STORE_URL`). `APP_ANDROID_DOWNLOAD_SIZE`
+  is shown on the button (`35 MB`). `APP_IOS_INVITE_URL` is where iPhone
+  users ask for an invite; without it the pages say iPhone is by invite,
+  with no link. With no Android URL the pages show no download prompts.
 - **App Links**: `ANDROID_CERT_SHA256` — the signing certificate fingerprint
   from EAS (`mobile/RELEASE.md`). Until it's set,
   `/.well-known/assetlinks.json` is a 404 and shared links open in the

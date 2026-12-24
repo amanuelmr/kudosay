@@ -2,15 +2,13 @@
   "siteName": "Kudosay",
   "tagline": "Honest reviews of places in Ethiopia",
   "langSwitch": "አማርኛ",
-  "banner": {
-    "text": "Write reviews, vote, and get updates in the Kudosay app.",
-    "install": "Get the app",
-    "dismiss": "Not now"
-  },
   "footer": {
     "trust": "How Kudosay works",
     "openApp": "Open in the app",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "categories": "Categories",
+    "businesses": "For businesses",
+    "madeIn": "© {{year}} Kudosay · Made in Addis Ababa"
   },
   "target": {
     "reviews_one": "{{count}} review",
@@ -22,10 +20,18 @@
     "filterAll": "All ratings",
     "showingRating": "Showing {{stars}} reviews",
     "older": "Older reviews",
-    "writeInApp": "Write a review in the app",
     "verified": "Verified reviews average {{rating}}",
     "histogramRow_one": "{{stars}}: {{count}} review",
-    "histogramRow_other": "{{stars}}: {{count}} reviews"
+    "histogramRow_other": "{{stars}}: {{count}} reviews",
+    "everyStar": "Every star, counted",
+    "chooseRow": "Choose a row to read only those reviews.",
+    "plainAverage": "This is the plain average of every published review. Nobody can pay to change it.",
+    "beenHere": "Been here?",
+    "beenHereBody": "Reviews are written in the Kudosay app. It’s free, and it takes a minute.",
+    "reviewsTitle": "Reviews",
+    "newestFirst": "Newest first",
+    "beenTo": "Been to {{name}}?",
+    "beenToBody": "Say how it went. Write your review in the Kudosay app, add a receipt to get it verified, and hear back when the owner replies."
   },
   "review": {
     "ownerResponse": "Owner response",
@@ -60,7 +66,8 @@
   "notFound": {
     "title": "Not found",
     "body": "This page doesn't exist, or it was removed.",
-    "home": "How Kudosay works"
+    "home": "How Kudosay works",
+    "toHome": "Go to the home page"
   },
   "trust": {
     "title": "How Kudosay works",
@@ -119,16 +126,61 @@
           "For restaurants and cafés, people who found a place on social media are asked whether it matched what they saw online. We show the combined answers — never accusations against a particular creator — and only as percentages once at least 5 people have answered."
         ]
       }
-    ]
+    ],
+    "onThisPage": "On this page",
+    "pullQuote": "One five-star review can’t beat a hundred good ones.",
+    "sample": {
+      "initials": "DM",
+      "name": "Dawit M.",
+      "label": "Received a discount",
+      "body": "Coffee is good, but the food menu is short and the Wi-Fi drops often.",
+      "caption": "How a label looks on a review. The review stays up; you decide what it’s worth."
+    }
   },
   "home": {
     "description": "Read and write honest reviews of restaurants, cafés, shops and services across Ethiopia.",
-    "intro": "Real reviews from people who went, with every incentive or connection to the business labeled.",
     "topRated": "Top rated",
     "trending": "Popular this month",
     "categories": "Browse by category",
     "thisMonth_one": "{{count}} new review this month",
-    "thisMonth_other": "{{count}} new reviews this month"
+    "thisMonth_other": "{{count}} new reviews this month",
+    "hero1": "Know how it went,",
+    "hero2": "before you go.",
+    "lead": "Reviews of cafés, salons, repair shops and online sellers, from people who went. Ratings no one can buy, adjust or delete.",
+    "screens": "The Kudosay app: a place page with its rating, star breakdown and reviews, between the home screen and the activity feed.",
+    "factFree": "Free",
+    "factFreeRest": ", no ads, no tracking",
+    "factLang": "English and አማርኛ",
+    "factPaid": "Every paid review",
+    "factPaidRest": " labeled",
+    "factReceipts": "Receipts",
+    "factReceiptsRest": " checked by people",
+    "ratingTitle": "Every star, not a polished average.",
+    "ratingBody": "The rating on a place is the plain average of its published reviews, never boosted or lowered. The full breakdown sits right beside it, so you see the one-star reviews too.",
+    "fairTitle": "Rankings stay fair.",
+    "fairBody": "A place with one five-star review can’t outrank one with a hundred good ones.",
+    "paidTitle": "Paid reviews say so.",
+    "paidBody": "A discount, a gift or a link to the owner shows on the review itself.",
+    "ratingScreen": "A place page in the app: the 4.8 average, the count of each star, and the newest reviews.",
+    "receiptTitle": "Show the receipt. Earn the tick.",
+    "receiptBody": "Add a receipt, an order screenshot or a location code when you write a review. A moderator checks it, and your review gets the Verified mark. The proof stays private: only you and the moderator see it.",
+    "proofTitle": "Proof, not promises.",
+    "proofBody": "A photo adds colour. A checked receipt makes it Verified.",
+    "privateTitle": "Private by default.",
+    "privateBody": "Receipts never appear on your public review.",
+    "receiptScreen": "Writing a review in the app: a receipt attached, marked private, and the question about anything received for the review.",
+    "replyTitle": "Businesses can reply to any review.",
+    "replyTitle2": "They can never delete one.",
+    "replyBody": "Reports never hide a review automatically. Only a moderator can, for a stated rule, and every decision is recorded.",
+    "notifyTitle": "Hear back when they reply.",
+    "notifyBody": "Get a notification when a business answers your review, when a moderator verifies it, or when people find it helpful.",
+    "notifyScreen": "The activity feed: a business reply, a verified review and helpful votes.",
+    "nearTitle": "Good places, close by.",
+    "nearBody": "Search phones & repair, salons, online shops, food and cafés, or tap Near me. Your location is used for that search and never stored.",
+    "nearScreen": "The app’s home screen: search, the four categories and Near me.",
+    "ctaTitle": "Been somewhere lately? Say how it went.",
+    "ctaBody": "Download Kudosay for Android straight from this site. It’s free, and writing a review takes a minute, in English or Amharic.",
+    "placesTitle": "Places people are reviewing"
   },
   "place": {
     "average": "{{rating}} ★"
@@ -139,7 +191,10 @@
     "all": "All places, newest first",
     "empty": "No places in this category yet.",
     "more": "More places",
-    "backHome": "All categories"
+    "backHome": "All categories",
+    "rankedNote": "Ranked so one five-star review can’t beat a hundred good ones.",
+    "howRanking": "How ranking works",
+    "beenToOne": "Been to one of these?"
   },
   "privacy": {
     "title": "Privacy notice",
@@ -211,5 +266,27 @@
         ]
       }
     ]
+  },
+  "nav": {
+    "howItWorks": "How it works",
+    "categories": "Categories",
+    "forBusinesses": "For businesses",
+    "skip": "Skip to content",
+    "main": "Main"
+  },
+  "download": {
+    "button": "Download",
+    "android": "Download for Android",
+    "meta": "Free · APK",
+    "metaSize": "Free · APK · {{size}}",
+    "iphone": "On iPhone?",
+    "invite": "Ask for an invite",
+    "byInvite": "By invite",
+    "install": "To install, open the downloaded file. If Android asks, allow your browser to install apps, then tap Install. When a new version is out, the app tells you and links back here."
+  },
+  "cta": {
+    "lately": "Been somewhere lately?",
+    "sayHow": "Say how it went.",
+    "body": "Reviews are written in the free Kudosay app, in English or Amharic. Download it for Android straight from this site."
   }
 }

@@ -20,7 +20,8 @@ import (
 // browsing, without the app (docs/mobile-plan.md §1).
 
 const (
-	homeListSize      = 10
+	homeListSize      = 6
+	categoryTopSize   = 3
 	categoryPageSize  = 20
 	sitemapMaxTargets = 50000 - 100 // the sitemap limit, less room for the fixed pages
 )
@@ -29,10 +30,23 @@ const (
 type placeItem struct {
 	Name string
 	URL  string
+	// Area is where the place is (its address line), if it has one.
+	Area string
+	// Rating and Stars are empty below the minimum sample; Few says so.
+	Rating string
+	Stars  int
+	Few    bool
+	// FewNote says why there's no rating, for Few places.
+	FewNote string
+	Count   string
+	// Extra is a further note, such as this month's new reviews.
+	Extra string
+	// Meta is the whole line as plain text, for a compact list.
 	Meta string
 }
 
 type categoryLink struct {
+	Code string
 	Name string
 	URL  string
 }
@@ -41,13 +55,21 @@ type categoryLink struct {
 // below the minimum sample: a list mustn't show a rating the place page
 // would withhold. extra is appended to the meta line (e.g. recent activity).
 func newPlaceItem(b base, t targets.Target, extra ...string) placeItem {
+	item := placeItem{Name: t.Name, URL: b.Link("/t/"+t.Slug, nil), Area: t.AddressText,
+		Count: b.T("target.reviews", "count", t.ReviewCount), Extra: strings.Join(extra, " · ")}
 	var parts []string
 	if t.ReviewCount >= ratings.MinSampleForTrend && t.AverageRating != nil {
-		parts = append(parts, b.T("place.average", "rating", strconv.FormatFloat(*t.AverageRating, 'f', 1, 64)))
+		item.Rating = strconv.FormatFloat(*t.AverageRating, 'f', 1, 64)
+		item.Stars = roundStars(*t.AverageRating)
+		parts = append(parts, b.T("place.average", "rating", item.Rating))
+	} else {
+		item.Few = true
+		item.FewNote = b.T("target.notEnough")
 	}
-	parts = append(parts, b.T("target.reviews", "count", t.ReviewCount))
+	parts = append(parts, item.Count)
 	parts = append(parts, extra...)
-	return placeItem{Name: t.Name, URL: b.Link("/t/"+t.Slug, nil), Meta: strings.Join(parts, " · ")}
+	item.Meta = strings.Join(parts, " · ")
+	return item
 }
 
 func categoryName(c categories.Category, lang string) string {
@@ -55,6 +77,10 @@ func categoryName(c categories.Category, lang string) string {
 		return name
 	}
 	return c.Name
+}
+
+func newCategoryLink(b base, c categories.Category) categoryLink {
+	return categoryLink{Code: c.Code, Name: categoryName(c, b.Lang), URL: b.Link("/c/"+url.PathEscape(c.Code), nil)}
 }
 
 // ---- home ----
@@ -78,7 +104,7 @@ func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, c := range cats {
-		p.Categories = append(p.Categories, categoryLink{Name: categoryName(c, p.Lang), URL: p.Link("/c/"+url.PathEscape(c.Code), nil)})
+		p.Categories = append(p.Categories, newCategoryLink(p.base, c))
 	}
 
 	top, err := h.deps.Targets.TopRated(ctx, targets.BrowseFilter{}, homeListSize)
@@ -105,6 +131,8 @@ func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
 
 type categoryPage struct {
 	base
+	Code     string
+	Others   []categoryLink
 	Name     string
 	Intro    string
 	TopRated []placeItem
@@ -126,13 +154,25 @@ func (h *Handler) category(w http.ResponseWriter, r *http.Request) {
 	}
 
 	path := "/c/" + url.PathEscape(c.Code)
-	p := categoryPage{base: h.newBase(r, path)}
+	p := categoryPage{base: h.newBase(r, path), Code: c.Code}
 	p.Name = categoryName(c, p.Lang)
+	all, err := h.deps.Categories.List(ctx, false)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	for _, other := range all {
+		if other.ID != c.ID {
+			p.Others = append(p.Others, newCategoryLink(p.base, other))
+		}
+	}
 	p.Intro = c.DescriptionTranslations[p.Lang]
 	if p.Intro == "" {
 		p.Intro = c.Description
 	}
 	p.Title = p.Name
+	p.BandTitle = p.T("category.beenToOne") + " " + p.T("cta.sayHow")
+	p.BandBody = p.T("cta.body")
 	p.Description = firstNonEmpty(p.Intro, p.T("category.description", "name", p.Name))
 
 	filter := targets.BrowseFilter{CategoryID: &c.ID}
@@ -143,7 +183,7 @@ func (h *Handler) category(w http.ResponseWriter, r *http.Request) {
 	// The ranking leads the first page only; later pages continue the
 	// full list.
 	if cursor == nil {
-		top, err := h.deps.Targets.TopRated(ctx, filter, homeListSize)
+		top, err := h.deps.Targets.TopRated(ctx, filter, categoryTopSize)
 		if err != nil {
 			h.fail(w, r, err)
 			return
