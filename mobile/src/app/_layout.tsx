@@ -66,12 +66,11 @@ function AppGate() {
   const latinFontsLoaded = useLatinFonts();
   const needsEthiopicFonts = i18nReady && i18n.language === 'am';
 
-  // A version-check failure (offline on first launch, etc.) shouldn't trap
-  // the user on the splash screen forever — only an explicit
-  // update_required=true blocks.
+  // Only what's on the device holds the launch screen. The version check is
+  // a network round trip (seconds on a slow connection, more offline), so it
+  // runs alongside and swaps in the update screen if and when it says so.
   const ready =
     status !== 'loading' &&
-    !versionGate.isPending &&
     i18nReady &&
     latinFontsLoaded &&
     (!needsEthiopicFonts || ethiopicFontsLoaded);

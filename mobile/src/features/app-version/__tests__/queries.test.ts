@@ -17,7 +17,7 @@ const { fetchVersionGate, VERSION_CHECK_TIMEOUT_MS } = require('../queries') as 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
-it('gives up on a stalled version check instead of holding the splash screen', async () => {
+it('gives up on a stalled version check instead of waiting out the fetch timeout', async () => {
   const result = fetchVersionGate();
   const settled = expect(result).rejects.toThrow();
 
