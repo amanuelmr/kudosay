@@ -162,6 +162,8 @@ func TestDownloadPrompts(t *testing.T) {
 		IOSInviteURL: "https://kudosay.example/invite",
 	})
 	body = get(mux, "/trust").Body.String()
+	assert.Contains(t, body, `<a class="btn btn-sm" href="/#download">`,
+		"the header goes to the download section, which offers iPhone an invite, not straight to an APK")
 	assert.Contains(t, body, `href="https://downloads.example/kudosay.apk"`)
 	assert.Contains(t, body, "Free · APK · 35 MB")
 	assert.Contains(t, body, `href="https://kudosay.example/invite"`)
@@ -172,6 +174,21 @@ func TestDownloadPrompts(t *testing.T) {
 	assert.Contains(t, body, "ነፃ · APK<", "no size, no size on the button")
 	assert.Contains(t, body, "በግብዣ ብቻ", "iPhone is by invite, with nowhere to ask")
 	assert.NotContains(t, body, "ግብዣ ይጠይቁ")
+}
+
+func TestStoreLinksArentCalledAPKs(t *testing.T) {
+	// The download falls back to APP_ANDROID_STORE_URL, which may be a store
+	// page: only a link to an .apk file is labelled as one.
+	_, store := newTestHandler(t, Config{AndroidDownloadURL: "https://play.example/store/apps/details?id=work.amanuel.kudosay", AndroidDownloadSize: "35 MB"})
+	body := get(store, "/trust").Body.String()
+	assert.Contains(t, body, `<span class="dl-meta">Free · 35 MB</span>`)
+	assert.NotContains(t, body, "APK")
+
+	_, bare := newTestHandler(t, Config{AndroidDownloadURL: "https://play.example/kudosay"})
+	assert.Contains(t, get(bare, "/trust").Body.String(), `<span class="dl-meta">Free</span>`)
+
+	_, apk := newTestHandler(t, Config{AndroidDownloadURL: "https://downloads.example/Kudosay.APK?v=2"})
+	assert.Contains(t, get(apk, "/trust").Body.String(), `<span class="dl-meta">Free · APK</span>`)
 }
 
 func TestOldBannerDismissLinksStillWork(t *testing.T) {
@@ -340,4 +357,17 @@ func TestStylesheetURLChangesWithItsContent(t *testing.T) {
 	h, mux := newTestHandler(t, Config{})
 	require.Len(t, h.cssVersion, 12)
 	assert.Contains(t, get(mux, "/trust").Body.String(), `href="/static/site.css?v=`+h.cssVersion+`"`)
+}
+
+func TestLandmarksAndAnchors(t *testing.T) {
+	// Breadcrumbs are their own landmark, not a second "Categories" nav.
+	for _, name := range []string{"target", "review"} {
+		raw, err := templateFS.ReadFile("templates/" + name + ".html")
+		require.NoError(t, err)
+		assert.Contains(t, string(raw), `<nav class="crumbs" aria-label="{{.T "nav.breadcrumb"}}">`, name)
+	}
+	// The header's Download button lands on the home page's download section.
+	raw, err := templateFS.ReadFile("templates/home.html")
+	require.NoError(t, err)
+	assert.Contains(t, string(raw), `id="download"`)
 }

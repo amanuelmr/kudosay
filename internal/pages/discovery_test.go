@@ -49,6 +49,8 @@ func TestPlaceItemWithholdsSmallSampleAverages(t *testing.T) {
 	assert.True(t, few.Few)
 	assert.Empty(t, few.Rating)
 	assert.Equal(t, "Not enough reviews yet for a reliable rating.", few.FewNote)
+	assert.Equal(t, "2 reviews. Not enough reviews yet for a reliable rating.", few.Summary,
+		"screen readers hear the count and the reason as two sentences")
 
 	many := newPlaceItem(b, targets.Target{Name: "Tomoca", Slug: "tomoca", ReviewCount: 3, AverageRating: &avg}, "1 new review this month")
 	assert.Equal(t, "4.5 ★ · 3 reviews · 1 new review this month", many.Meta)
@@ -56,4 +58,5 @@ func TestPlaceItemWithholdsSmallSampleAverages(t *testing.T) {
 	assert.Equal(t, 5, many.Stars, "4.5 rounds to five stars")
 	assert.Equal(t, "3 reviews", many.Count)
 	assert.Equal(t, "1 new review this month", many.Extra)
+	assert.Equal(t, "Rated 4.5 out of 5 from 3 reviews", many.Summary)
 }

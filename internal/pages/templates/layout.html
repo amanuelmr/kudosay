@@ -41,7 +41,7 @@
   </nav>
   <div class="actions">
     <a class="lang" href="{{.LangSwitchURL}}" hreflang="{{if eq .Lang "am"}}en{{else}}am{{end}}">{{template "icon-globe"}}{{.T "langSwitch"}}</a>
-    {{with .Download}}<a class="btn btn-sm" href="{{.URL}}">{{$.T "download.button"}}</a>{{end}}
+    {{if .Download}}<a class="btn btn-sm" href="{{.Link "/" nil}}#download">{{.T "download.button"}}</a>{{end}}
   </div>
 </header>
 <main id="main">

@@ -174,7 +174,7 @@ html:not(:lang(am)) .mixed { font-family: "Figtree", system-ui, -apple-system, "
 .cat .ic-arrow { color: var(--muted); }
 
 /* ---- the closing call to review ---- */
-.band-wrap { padding-top: 120px; }
+.band-wrap { padding-top: 120px; scroll-margin-top: 24px; }
 .band { position: relative; overflow: hidden; padding: 64px 72px; border-radius: 32px; background: radial-gradient(120% 140% at 100% 100%, rgba(28, 186, 121, 0.26), rgba(28, 186, 121, 0) 55%), var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; }
 .band > .mark { position: absolute; right: -90px; bottom: -190px; width: 420px; height: 420px; color: rgba(28, 186, 121, 0.16); }
 .band-text, .band .dl, .band-note { position: relative; }

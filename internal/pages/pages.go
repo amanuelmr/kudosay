@@ -237,17 +237,27 @@ func (h *Handler) newBase(r *http.Request, path string) base {
 		b.Canonical = abs + "?lang=" + lang
 	}
 	if h.cfg.AndroidDownloadURL != "" {
-		b.Download = &download{URL: h.cfg.AndroidDownloadURL, Size: h.cfg.AndroidDownloadSize, InviteURL: h.cfg.IOSInviteURL}
+		b.Download = &download{URL: h.cfg.AndroidDownloadURL, Size: h.cfg.AndroidDownloadSize,
+			InviteURL: h.cfg.IOSInviteURL, APK: isAPK(h.cfg.AndroidDownloadURL)}
 	}
 	return b
 }
 
-// download is the app's install routes: the Android APK (with its size for
-// the button) and, optionally, where iPhone users ask for an invite.
+// download is the app's install routes: the Android download (with its
+// size for the button) and, optionally, where iPhone users ask for an
+// invite. APK says whether the link is the app file itself; a store page
+// (the APP_ANDROID_STORE_URL fallback) isn't labelled as one.
 type download struct {
 	URL       string
 	Size      string
 	InviteURL string
+	APK       bool
+}
+
+// isAPK reports whether a download link points at an .apk file.
+func isAPK(link string) bool {
+	u, err := url.Parse(link)
+	return err == nil && strings.HasSuffix(strings.ToLower(u.Path), ".apk")
 }
 
 // ---- target profile ----
@@ -624,14 +634,13 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, name string, st
 		h.fail(w, r, err)
 		return
 	}
+	// The validator comes from the page itself; the gzipped copy is a
+	// different representation, so it gets its own suffix. Both are known
+	// before compressing, so a revalidation costs no gzip work.
+	gzipped := acceptsGzip(r)
 	sum := sha256.Sum256(buf.Bytes())
 	etag := hex.EncodeToString(sum[:8])
-	body := buf.Bytes()
-	gzipped := acceptsGzip(r)
 	if gzipped {
-		// A compressed body is a different representation, so it gets its
-		// own validator.
-		body = gzipBytes(body)
 		etag += "-gz"
 	}
 	etag = `"` + etag + `"`
@@ -641,9 +650,6 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, name string, st
 	hd.Set("Content-Security-Policy", h.csp)
 	hd.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 	hd.Set("Vary", "Accept-Language, Accept-Encoding")
-	if gzipped {
-		hd.Set("Content-Encoding", "gzip")
-	}
 	if status == http.StatusOK {
 		hd.Set("Cache-Control", "public, max-age=300")
 		hd.Set("ETag", etag)
@@ -653,6 +659,11 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, name string, st
 		}
 	} else {
 		hd.Set("Cache-Control", "no-store")
+	}
+	body := buf.Bytes()
+	if gzipped {
+		body = gzipBytes(body)
+		hd.Set("Content-Encoding", "gzip")
 	}
 	w.WriteHeader(status)
 	_, _ = w.Write(body)

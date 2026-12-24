@@ -54,6 +54,7 @@ func TestDiscoveryPages(t *testing.T) {
 		assert.Contains(t, body, "1 review", "the quiet café is listed…")
 		assert.NotContains(t, body, `<span class="rnum">5.0</span>`, "…but without an average from a single review")
 		assert.Contains(t, body, "Not enough reviews yet for a reliable rating.")
+		assert.Contains(t, body, `<span class="sr">. Rated 4.3 out of 5 from 3 reviews</span>`)
 		assert.Less(t, len(body), 40<<10)
 
 		_, am := a.page("/?lang=am")

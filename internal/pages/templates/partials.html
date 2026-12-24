@@ -25,7 +25,7 @@
 
 {{/* How to get the app. Rendered only when a download is configured; takes the page's base. */}}
 {{define "download"}}{{with .Download}}<div class="dl">
-  <a class="btn-dl" href="{{.URL}}">{{template "icon-download"}}<span><span class="dl-title">{{$.T "download.android"}}</span><span class="dl-meta">{{if .Size}}{{$.T "download.metaSize" "size" .Size}}{{else}}{{$.T "download.meta"}}{{end}}</span></span></a>
+  <a class="btn-dl" href="{{.URL}}">{{template "icon-download"}}<span><span class="dl-title">{{$.T "download.android"}}</span><span class="dl-meta">{{if .APK}}{{if .Size}}{{$.T "download.metaSize" "size" .Size}}{{else}}{{$.T "download.meta"}}{{end}}{{else}}{{if .Size}}{{$.T "download.metaFreeSize" "size" .Size}}{{else}}{{$.T "download.metaFree"}}{{end}}{{end}}</span></span></a>
   {{if .InviteURL}}<a class="iphone" href="{{.InviteURL}}">{{template "icon-apple"}}<span><span class="muted">{{$.T "download.iphone"}}</span> <span class="link">{{$.T "download.invite"}}</span></span></a>{{else}}<p class="iphone">{{template "icon-apple"}}<span><span class="muted">{{$.T "download.iphone"}}</span> {{$.T "download.byInvite"}}</span></p>{{end}}
 </div>{{end}}{{end}}
 
@@ -60,8 +60,9 @@
 <ul class="prows">
 {{range .}}
   <li><a class="prow" href="{{.URL}}">
-    <span class="prow-main"><span class="prow-name">{{.Name}}</span>{{if .Area}}<span class="prow-sub">{{.Area}}</span>{{end}}{{if .Extra}}<span class="prow-extra">{{.Extra}}</span>{{end}}</span>
-    {{if .Few}}<span class="rrate rrate-few">{{.Count}}<span>{{.FewNote}}</span></span>{{else}}<span class="rrate"><span class="rnum">{{.Rating}}</span>{{template "stars" .Stars}}<span class="rcount">{{.Count}}</span></span>{{end}}
+    <span class="prow-main"><span class="prow-name">{{.Name}}</span>{{if .Area}}<span class="sr">, </span><span class="prow-sub">{{.Area}}</span>{{end}}{{if .Extra}}<span class="sr">, </span><span class="prow-extra">{{.Extra}}</span>{{end}}</span>
+    <span class="sr">. {{.Summary}}</span>
+    {{if .Few}}<span class="rrate rrate-few" aria-hidden="true">{{.Count}}<span>{{.FewNote}}</span></span>{{else}}<span class="rrate" aria-hidden="true"><span class="rnum">{{.Rating}}</span>{{template "stars" .Stars}}<span class="rcount">{{.Count}}</span></span>{{end}}
     {{template "icon-arrow"}}
   </a></li>
 {{end}}
@@ -73,8 +74,8 @@
 <ul class="cards">
 {{range .}}
   <li><a class="card" href="{{.URL}}">
-    {{if .Few}}<span class="card-few">{{.Count}}<span>{{.FewNote}}</span></span>{{else}}<span class="card-score"><span class="card-num">{{.Rating}}</span><span class="card-stars">{{template "stars" .Stars}}<span>{{.Count}}</span></span></span>{{end}}
-    <span class="card-foot"><span><span class="card-name">{{.Name}}</span>{{if .Area}}<span class="card-sub">{{.Area}}</span>{{end}}</span>{{template "icon-arrow"}}</span>
+    {{if .Few}}<span class="card-few" aria-hidden="true">{{.Count}}<span>{{.FewNote}}</span></span>{{else}}<span class="card-score" aria-hidden="true"><span class="card-num">{{.Rating}}</span><span class="card-stars">{{template "stars" .Stars}}<span>{{.Count}}</span></span></span>{{end}}
+    <span class="card-foot"><span><span class="card-name">{{.Name}}</span>{{if .Area}}<span class="sr">, </span><span class="card-sub">{{.Area}}</span>{{end}}<span class="sr">. {{.Summary}}</span></span>{{template "icon-arrow"}}</span>
   </a></li>
 {{end}}
 </ul>

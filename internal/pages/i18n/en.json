@@ -31,7 +31,8 @@
     "reviewsTitle": "Reviews",
     "newestFirst": "Newest first",
     "beenTo": "Been to {{name}}?",
-    "beenToBody": "Say how it went. Write your review in the Kudosay app, add a receipt to get it verified, and hear back when the owner replies."
+    "beenToBody": "Say how it went. Write your review in the Kudosay app, add a receipt to get it verified, and hear back when the owner replies.",
+    "fewSummary": "{{reviews}}. Not enough reviews yet for a reliable rating."
   },
   "review": {
     "ownerResponse": "Owner response",
@@ -272,7 +273,8 @@
     "categories": "Categories",
     "forBusinesses": "For businesses",
     "skip": "Skip to content",
-    "main": "Main"
+    "main": "Main",
+    "breadcrumb": "Breadcrumb"
   },
   "download": {
     "button": "Download",
@@ -282,7 +284,9 @@
     "iphone": "On iPhone?",
     "invite": "Ask for an invite",
     "byInvite": "By invite",
-    "install": "To install, open the downloaded file. If Android asks, allow your browser to install apps, then tap Install. When a new version is out, the app tells you and links back here."
+    "install": "To install, open the downloaded file. If Android asks, allow your browser to install apps, then tap Install. When a new version is out, the app tells you and links back here.",
+    "metaFree": "Free",
+    "metaFreeSize": "Free · {{size}}"
   },
   "cta": {
     "lately": "Been somewhere lately?",

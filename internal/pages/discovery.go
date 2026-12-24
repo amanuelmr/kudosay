@@ -41,6 +41,9 @@ type placeItem struct {
 	Count   string
 	// Extra is a further note, such as this month's new reviews.
 	Extra string
+	// Summary says the rating in words for screen readers ("Rated 4.3 out
+	// of 5 from 3 reviews"), or why there isn't one.
+	Summary string
 	// Meta is the whole line as plain text, for a compact list.
 	Meta string
 }
@@ -61,10 +64,12 @@ func newPlaceItem(b base, t targets.Target, extra ...string) placeItem {
 	if t.ReviewCount >= ratings.MinSampleForTrend && t.AverageRating != nil {
 		item.Rating = strconv.FormatFloat(*t.AverageRating, 'f', 1, 64)
 		item.Stars = roundStars(*t.AverageRating)
+		item.Summary = b.T("target.ratedSummary", "rating", item.Rating, "count", t.ReviewCount)
 		parts = append(parts, b.T("place.average", "rating", item.Rating))
 	} else {
 		item.Few = true
 		item.FewNote = b.T("target.notEnough")
+		item.Summary = b.T("target.fewSummary", "reviews", item.Count)
 	}
 	parts = append(parts, item.Count)
 	parts = append(parts, extra...)

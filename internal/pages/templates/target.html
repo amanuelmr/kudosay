@@ -4,7 +4,7 @@
 <div class="wrap">
 <section class="phero">
   <div>
-    <nav class="crumbs" aria-label="{{.T "nav.categories"}}"><a href="{{.Link "/" nil}}#categories">{{.T "nav.categories"}}</a>{{if .Category}}{{template "icon-chevron"}}<a href="{{.CategoryURL}}">{{.Category}}</a>{{end}}</nav>
+    <nav class="crumbs" aria-label="{{.T "nav.breadcrumb"}}"><a href="{{.Link "/" nil}}#categories">{{.T "nav.categories"}}</a>{{if .Category}}{{template "icon-chevron"}}<a href="{{.CategoryURL}}">{{.Category}}</a>{{end}}</nav>
     <h1 class="ph1">{{.Target.Name}}</h1>
     {{if .Target.AddressText}}<p class="paddr">{{template "icon-pin"}}{{.Target.AddressText}}</p>{{end}}
   </div>
