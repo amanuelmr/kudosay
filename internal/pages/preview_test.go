@@ -2,9 +2,16 @@ package pages
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"image/png"
+	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -118,4 +125,115 @@ func TestPreviewRouteNeedsAPNGName(t *testing.T) {
 	_, mux := newTestHandler(t, Config{})
 	assert.Equal(t, 404, get(mux, "/og/t/abol-coffee-house").Code)
 	assert.Equal(t, 404, get(mux, "/og/t/.png").Code)
+}
+
+func TestPreviewErrorsAreNotCached(t *testing.T) {
+	h, _ := newTestHandler(t, Config{})
+	h.previews.render = func(previewData) ([]byte, error) { return nil, errors.New("drawing failed") }
+	d := previewData{Name: "Abol Coffee House", Count: 1, CountLabel: "1 review", Lang: "en"}
+	req := httptest.NewRequest(http.MethodGet, "/og/t/abol.png?lang=en&v="+d.version(), nil)
+	rec := httptest.NewRecorder()
+	h.servePreview(rec, req, d)
+	assert.Equal(t, http.StatusInternalServerError, rec.Code)
+	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"), "a failure must not be kept for a year")
+	assert.Empty(t, rec.Header().Get("ETag"))
+}
+
+func TestPreviewServesAndRevalidates(t *testing.T) {
+	h, _ := newTestHandler(t, Config{})
+	h.previews.render = func(previewData) ([]byte, error) { return []byte("\x89PNG fake"), nil }
+	d := previewData{Name: "Abol Coffee House", Count: 1, CountLabel: "1 review", Lang: "en"}
+	etag := `"og-` + d.version() + `"`
+
+	rec := httptest.NewRecorder()
+	h.servePreview(rec, httptest.NewRequest(http.MethodGet, "/og/t/abol.png?v="+d.version(), nil), d)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, "public, max-age=31536000, immutable", rec.Header().Get("Cache-Control"))
+	assert.Equal(t, etag, rec.Header().Get("ETag"))
+
+	for _, inm := range []string{etag, `"x", W/` + etag, "*"} {
+		req := httptest.NewRequest(http.MethodGet, "/og/t/abol.png", nil)
+		req.Header.Set("If-None-Match", inm)
+		rec := httptest.NewRecorder()
+		h.servePreview(rec, req, d)
+		assert.Equal(t, http.StatusNotModified, rec.Code, inm)
+	}
+}
+
+func TestPreviewOfAnUndrawableNameUsesTheSiteImage(t *testing.T) {
+	h, _ := newTestHandler(t, Config{})
+	rec := httptest.NewRecorder()
+	h.servePreview(rec, httptest.NewRequest(http.MethodGet, "/og/t/x.png", nil), previewData{Unsupported: true})
+	assert.Equal(t, http.StatusFound, rec.Code)
+	assert.Equal(t, "/static/og.png", rec.Header().Get("Location"))
+}
+
+func TestPreviewCoverage(t *testing.T) {
+	h, _ := newTestHandler(t, Config{})
+	place := func(name string) targets.Target { return targets.Target{Name: name, AddressText: "Bole"} }
+	stats := ratings.TargetStats{Confidence: "none"}
+
+	d := h.previewFor(place("Café 🍕 Pizza Łódź Şişli ✓"), "", stats, "en")
+	assert.False(t, d.Unsupported, "Latin Extended-A letters are drawn")
+	assert.Equal(t, "Café Pizza Łódź Şişli", d.Name, "symbols the fonts lack are left out, not drawn as gaps")
+
+	d = h.previewFor(place("Ресторан Москва"), "", stats, "en")
+	assert.True(t, d.Unsupported, "letters the fonts lack mean the site-wide picture")
+
+	d = h.previewFor(place("ቶሞካ ቡና"), "ምግብ ቤቶች እና ካፌዎች", stats, "am")
+	assert.False(t, d.Unsupported)
+
+	b := base{Lang: "en", dicts: h.dicts, OGImage: "site"}
+	h.setPlacePreview(&b, place("Ресторан"), "", stats)
+	assert.Equal(t, "site", b.OGImage, "the page keeps the site-wide image")
+}
+
+// TestPreviewCacheSharesOneDrawing: concurrent requests for one picture
+// draw it once, and a caller that gives up doesn't fail the others.
+func TestPreviewCacheSharesOneDrawing(t *testing.T) {
+	c := newPreviewCache()
+	var calls atomic.Int32
+	release := make(chan struct{})
+	c.render = func(previewData) ([]byte, error) {
+		calls.Add(1)
+		<-release
+		return []byte("png"), nil
+	}
+	d := previewData{Name: "Abol", Lang: "en"}
+
+	gone, cancel := context.WithCancel(context.Background())
+	results := make(chan error, 3)
+	go func() { _, err := c.get(gone, d); results <- err }()
+	time.Sleep(20 * time.Millisecond) // let the first caller start the drawing
+	var wg sync.WaitGroup
+	for range 2 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			b, err := c.get(context.Background(), d)
+			if err == nil && string(b) != "png" {
+				err = errors.New("wrong bytes")
+			}
+			results <- err
+		}()
+	}
+	time.Sleep(20 * time.Millisecond)
+	cancel() // the client that started the drawing hangs up
+	assert.ErrorIs(t, <-results, context.Canceled)
+	close(release)
+	wg.Wait()
+	assert.NoError(t, <-results)
+	assert.NoError(t, <-results)
+	assert.Equal(t, int32(1), calls.Load(), "drawn once")
+
+	b, err := c.get(context.Background(), d)
+	require.NoError(t, err)
+	assert.Equal(t, "png", string(b), "then served from the cache")
+	assert.Equal(t, int32(1), calls.Load())
+}
+
+func TestWrapBreaksAWordWiderThanALine(t *testing.T) {
+	s := previewStacks(t, 92)
+	lines := wrap(s, "W", fixed.I(10), 3)
+	assert.Equal(t, []string{"W"}, lines, "a single character wider than the line still moves on")
 }

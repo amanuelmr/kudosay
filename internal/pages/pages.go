@@ -811,6 +811,9 @@ func nonEmpty(values ...string) []string {
 // setPlacePreview points a page's og:image at the place's own preview.
 func (h *Handler) setPlacePreview(b *base, t targets.Target, category string, stats ratings.TargetStats) {
 	d := h.previewFor(t, category, stats, b.Lang)
+	if d.Unsupported {
+		return // keep the site-wide image
+	}
 	b.OGImage = h.previewURL(t.Slug, d)
 	b.OGImageAlt = strings.Join(nonEmpty(t.Name, d.CountLabel), " · ")
 	if d.ShowAggregate {

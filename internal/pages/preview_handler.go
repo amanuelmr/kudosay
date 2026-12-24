@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	"golang.org/x/sync/singleflight"
 
@@ -18,6 +19,10 @@ import (
 // bursts, such as a link going round a busy group.
 const previewCacheSize = 128
 
+// previewRenderTimeout bounds one shared drawing, including the wait for a
+// drawing slot. It runs apart from any one request (see get).
+const previewRenderTimeout = 15 * time.Second
+
 // previewCache keeps recently drawn previews by version, evicting the
 // oldest. Drawing is limited to two at a time and deduplicated per
 // version, so a burst of crawlers can't tie up the CPU.
@@ -27,10 +32,12 @@ type previewCache struct {
 	order []string
 	group singleflight.Group
 	slots chan struct{}
+	// render draws a preview; tests replace it.
+	render func(previewData) ([]byte, error)
 }
 
 func newPreviewCache() *previewCache {
-	return &previewCache{items: map[string][]byte{}, slots: make(chan struct{}, 2)}
+	return &previewCache{items: map[string][]byte{}, slots: make(chan struct{}, 2), render: renderPreview}
 }
 
 func (c *previewCache) get(ctx context.Context, d previewData) ([]byte, error) {
@@ -41,14 +48,19 @@ func (c *previewCache) get(ctx context.Context, d previewData) ([]byte, error) {
 		return b, nil
 	}
 	c.mu.Unlock()
-	v, err, _ := c.group.Do(key, func() (any, error) {
+	// The drawing is shared by every request for this version, so it runs on
+	// a context none of them owns: one client hanging up mustn't fail the
+	// others. Each caller still stops waiting when its own request ends.
+	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), previewRenderTimeout)
+	ch := c.group.DoChan(key, func() (any, error) {
+		defer cancel()
 		select {
 		case c.slots <- struct{}{}:
-		case <-ctx.Done():
-			return nil, ctx.Err()
+		case <-work.Done():
+			return nil, work.Err()
 		}
 		defer func() { <-c.slots }()
-		b, err := renderPreview(d)
+		b, err := c.render(d)
 		if err != nil {
 			return nil, err
 		}
@@ -64,10 +76,19 @@ func (c *previewCache) get(ctx context.Context, d previewData) ([]byte, error) {
 		c.mu.Unlock()
 		return b, nil
 	})
-	if err != nil {
-		return nil, err
+	select {
+	case res := <-ch:
+		// The drawing is done (by this call or one it joined); release this
+		// caller's timer. A caller that stops waiting early leaves it to
+		// the drawing's own defer, or to the timeout if it only joined.
+		cancel()
+		if res.Err != nil {
+			return nil, res.Err
+		}
+		return res.Val.([]byte), nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
 	}
-	return v.([]byte), nil
 }
 
 // previewFor gathers what a place's preview shows, in lang, from data the
@@ -91,6 +112,17 @@ func (h *Handler) previewFor(t targets.Target, category string, stats ratings.Ta
 		if !d.ShowAggregate {
 			d.FewLabel = translate(h.dicts, lang, "target.notEnough")
 		}
+	}
+	// Never draw a name with letters missing: symbols the fonts lack (emoji)
+	// are left out, and a name or area with letters they lack gets the
+	// site-wide picture instead.
+	if fs, err := loadPreviewFonts(); err == nil {
+		var nameOK, ctxOK bool
+		d.Name, nameOK = coverage(d.Name, fs.figtree800, fs.benaiah, fs.noto600)
+		d.Context, ctxOK = coverage(d.Context, fs.figtree600, fs.noto600)
+		d.Unsupported = !nameOK || !ctxOK || d.Name == ""
+	} else {
+		d.Unsupported = true
 	}
 	return d
 }
@@ -147,32 +179,57 @@ func (h *Handler) placePreview(w http.ResponseWriter, r *http.Request) {
 		h.failImage(w, r, err)
 		return
 	}
-	d := h.previewFor(t, category, stats, lang)
-	version := d.version()
+	h.servePreview(w, r, h.previewFor(t, category, stats, lang))
+}
 
+// servePreview answers with the drawn preview. Cache headers go on only
+// with a picture: an error is never cached.
+func (h *Handler) servePreview(w http.ResponseWriter, r *http.Request, d previewData) {
+	if d.Unsupported {
+		http.Redirect(w, r, "/static/og.png", http.StatusFound)
+		return
+	}
+	version := d.version()
 	etag := `"og-` + version + `"`
 	hd := w.Header()
-	// A URL carrying the current version always draws this picture, so it
-	// can be kept for good; any other (an old version, or none) is
-	// re-checked hourly.
-	if r.URL.Query().Get("v") == version {
-		hd.Set("Cache-Control", "public, max-age=31536000, immutable")
-	} else {
-		hd.Set("Cache-Control", "public, max-age=3600")
-	}
-	hd.Set("ETag", etag)
-	if r.Header.Get("If-None-Match") == etag {
+	if etagMatches(r.Header.Get("If-None-Match"), etag) {
+		hd.Set("ETag", etag)
+		hd.Set("Cache-Control", previewCacheControl(r, version))
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	b, err := h.previews.get(ctx, d)
+	b, err := h.previews.get(r.Context(), d)
 	if err != nil {
 		h.failImage(w, r, err)
 		return
 	}
+	hd.Set("ETag", etag)
+	hd.Set("Cache-Control", previewCacheControl(r, version))
 	hd.Set("Content-Type", "image/png")
 	hd.Set("X-Content-Type-Options", "nosniff")
 	_, _ = w.Write(b)
+}
+
+// previewCacheControl: a URL carrying the current version always draws
+// this picture, so it can be kept for good; any other (an old version, or
+// none) is re-checked hourly.
+func previewCacheControl(r *http.Request, version string) string {
+	if r.URL.Query().Get("v") == version {
+		return "public, max-age=31536000, immutable"
+	}
+	return "public, max-age=3600"
+}
+
+// etagMatches reads an If-None-Match header: a list of tags, any of them
+// possibly weak (W/), or "*".
+func etagMatches(header, etag string) bool {
+	for _, tag := range strings.Split(header, ",") {
+		tag = strings.TrimPrefix(strings.TrimSpace(tag), "W/")
+		if tag == etag || tag == "*" {
+			return true
+		}
+	}
+	return false
 }
 
 // failImage answers an image request without an HTML error page.
@@ -182,5 +239,6 @@ func (h *Handler) failImage(w http.ResponseWriter, r *http.Request, err error) {
 		return
 	}
 	logPageError(r, err)
+	w.Header().Set("Cache-Control", "no-store")
 	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 }

@@ -74,6 +74,9 @@ type previewData struct {
 	CountLabel string // "214 reviews"
 	FewLabel   string // shown instead of the average when there isn't one
 	Lang       string
+	// Unsupported means the fonts can't draw the name or area without
+	// losing letters; the site-wide image is used instead.
+	Unsupported bool
 }
 
 func (d previewData) version() string {
@@ -87,8 +90,11 @@ func (d previewData) version() string {
 
 type previewFonts struct {
 	figtree800, figtree600, benaiah, noto600 *sfnt.Font
-	wordmark                                 image.Image
+	// wordmark is pre-scaled to its drawn size, once.
+	wordmark *image.RGBA
 }
+
+const wordmarkH = 44
 
 var (
 	loadPreviewFontsOnce sync.Once
@@ -123,13 +129,17 @@ func loadPreviewFonts() (*previewFonts, error) {
 			return
 		}
 		b, err := ogAssets.ReadFile("ogassets/wordmark.png")
+		var src image.Image
 		if err == nil {
-			fs.wordmark, err = png.Decode(bytes.NewReader(b))
+			src, err = png.Decode(bytes.NewReader(b))
 		}
 		if err != nil {
 			errPreviewFonts = fmt.Errorf("loading wordmark: %w", err)
 			return
 		}
+		w := src.Bounds().Dx() * wordmarkH / src.Bounds().Dy()
+		fs.wordmark = image.NewRGBA(image.Rect(0, 0, w, wordmarkH))
+		draw.CatmullRom.Scale(fs.wordmark, fs.wordmark.Bounds(), src, src.Bounds(), draw.Src, nil)
 		loadedPreviewFonts = fs
 	})
 	return loadedPreviewFonts, errPreviewFonts
@@ -208,6 +218,32 @@ func (s *stack) draw(dst draw.Image, text string, x, y int, col color.Color) fix
 	return dot.X - start
 }
 
+// coverage reports whether fonts can draw every letter and digit of
+// text, and returns text without the other characters none of them has
+// (emoji, dingbats), which would otherwise be drawn as gaps.
+func coverage(text string, fonts ...*sfnt.Font) (cleaned string, ok bool) {
+	var buf sfnt.Buffer
+	has := func(r rune) bool {
+		for _, f := range fonts {
+			if gi, err := f.GlyphIndex(&buf, r); err == nil && gi != 0 {
+				return true
+			}
+		}
+		return false
+	}
+	ok = true
+	var b strings.Builder
+	for _, r := range text {
+		switch {
+		case unicode.IsSpace(r) || has(r):
+			b.WriteRune(r)
+		case unicode.IsLetter(r) || unicode.IsDigit(r):
+			ok = false
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " "), ok
+}
+
 // ---- layout ----
 
 const ellipsis = "…"
@@ -237,6 +273,9 @@ func wrap(s *stack, text string, width fixed.Int26_6, maxLines int) []string {
 			n := len(rs) - 1
 			for n > 1 && !fits(string(rs[:n])) {
 				n--
+			}
+			if n < 1 {
+				n = 1 // always make progress, even past one too-wide character
 			}
 			lines = append(lines, string(rs[:n]))
 			word = string(rs[n:])
@@ -303,16 +342,19 @@ func fill(dst *image.RGBA, r image.Rectangle, c color.Color) {
 }
 
 // star draws a five-point star centred on (cx, cy) with outer radius rad,
-// green up to frac (0–1) of its width and grey beyond.
+// green up to frac (0–1) of its width and grey beyond. The rasterizer and
+// mask cover only the star's box, not the whole picture.
 func star(dst *image.RGBA, cx, cy, rad, frac float64) {
-	ras := vector.NewRasterizer(previewW, previewH)
+	box := image.Rect(int(cx-rad)-1, int(cy-rad)-1, int(cx+rad)+2, int(cy+rad)+2)
+	ras := vector.NewRasterizer(box.Dx(), box.Dy())
+	ox, oy := cx-float64(box.Min.X), cy-float64(box.Min.Y)
 	for i := 0; i < 10; i++ {
 		r := rad
 		if i%2 == 1 {
 			r = rad * 0.48
 		}
 		a := -math.Pi/2 + float64(i)*math.Pi/5
-		x, y := float32(cx+r*math.Cos(a)), float32(cy+r*math.Sin(a))
+		x, y := float32(ox+r*math.Cos(a)), float32(oy+r*math.Sin(a))
 		if i == 0 {
 			ras.MoveTo(x, y)
 		} else {
@@ -320,14 +362,11 @@ func star(dst *image.RGBA, cx, cy, rad, frac float64) {
 		}
 	}
 	ras.ClosePath()
-	// The rasterizer's origin follows the rectangle it draws into, so draw
-	// the whole star into a mask once and clip when painting through it.
-	mask := image.NewAlpha(dst.Bounds())
+	mask := image.NewAlpha(image.Rect(0, 0, box.Dx(), box.Dy()))
 	ras.Draw(mask, mask.Bounds(), image.Opaque, image.Point{})
-	box := image.Rect(int(cx-rad)-1, int(cy-rad)-1, int(cx+rad)+2, int(cy+rad)+2)
 	split := int(math.Round(cx - rad + frac*2*rad))
 	paint := func(r image.Rectangle, c color.Color) {
-		draw.DrawMask(dst, r, image.NewUniform(c), image.Point{}, mask, r.Min, draw.Over)
+		draw.DrawMask(dst, r, image.NewUniform(c), image.Point{}, mask, r.Min.Sub(box.Min), draw.Over)
 	}
 	if split > box.Min.X {
 		paint(image.Rect(box.Min.X, box.Min.Y, split, box.Max.Y), colGreen)
@@ -337,18 +376,20 @@ func star(dst *image.RGBA, cx, cy, rad, frac float64) {
 	}
 }
 
-// bar draws a rounded bar of height h from x over width w.
+// bar draws a rounded bar of height h from x over width w, rasterized
+// over its own box only.
 func bar(dst *image.RGBA, x, y, w, h float64, c color.Color) {
 	if w < h {
 		w = h
 	}
-	ras := vector.NewRasterizer(previewW, previewH)
-	r := h / 2
+	box := image.Rect(int(math.Floor(x)), int(math.Floor(y)), int(math.Ceil(x+w)), int(math.Ceil(y+h)))
+	ras := vector.NewRasterizer(box.Dx(), box.Dy())
 	// A stadium: two half circles joined by straight edges.
 	const k = 0.5523
-	x0, x1, y0, y1 := float32(x), float32(x+w), float32(y), float32(y+h)
-	rf := float32(r)
-	cy := float32(y + r)
+	x0, y0 := float32(x-float64(box.Min.X)), float32(y-float64(box.Min.Y))
+	x1, y1 := x0+float32(w), y0+float32(h)
+	rf := float32(h / 2)
+	cy := y0 + rf
 	kk := float32(k) * rf
 	ras.MoveTo(x0+rf, y0)
 	ras.LineTo(x1-rf, y0)
@@ -358,7 +399,7 @@ func bar(dst *image.RGBA, x, y, w, h float64, c color.Color) {
 	ras.CubeTo(x0+rf-kk, y1, x0, cy+kk, x0, cy)
 	ras.CubeTo(x0, cy-kk, x0+rf-kk, y0, x0+rf, y0)
 	ras.ClosePath()
-	ras.Draw(dst, dst.Bounds(), image.NewUniform(c), image.Point{})
+	ras.Draw(dst, box, image.NewUniform(c), image.Point{})
 }
 
 // renderPreview draws the place preview and encodes it as PNG.
@@ -394,10 +435,8 @@ func renderPreview(d previewData) ([]byte, error) {
 		name.draw(img, line, leftX, int(math.Round(baseline)), colText)
 	}
 
-	wmH := 44
-	wmW := fs.wordmark.Bounds().Dx() * wmH / fs.wordmark.Bounds().Dy()
-	wm := image.Rect(leftX, previewH-70-wmH, leftX+wmW, previewH-70)
-	draw.CatmullRom.Scale(img, wm, fs.wordmark, fs.wordmark.Bounds(), draw.Over, nil)
+	wm := image.Rect(leftX, previewH-70-wordmarkH, leftX+fs.wordmark.Bounds().Dx(), previewH-70)
+	draw.Draw(img, wm, fs.wordmark, image.Point{}, draw.Over)
 
 	// Right: the rating, or the review count when there isn't one yet.
 	x := panelX + panelPad
@@ -435,14 +474,18 @@ func renderPreview(d previewData) ([]byte, error) {
 			}
 		}
 	} else {
-		head, err := newStack(44, fs.figtree800, fs.benaiah, fs.noto600)
+		headSize := 44.0
+		if d.Count == 0 {
+			headSize = 36 // "No reviews yet." stays on one line
+		}
+		head, err := newStack(headSize, fs.figtree800, fs.benaiah, fs.noto600)
 		if err != nil {
 			return nil, err
 		}
 		y := 170
 		for _, line := range wrap(head, d.CountLabel, fixed.I(panelInner), 2) {
 			head.draw(img, line, x, y, colText)
-			y += 54
+			y += int(headSize * 1.22)
 		}
 		if d.FewLabel != "" {
 			y += 14
