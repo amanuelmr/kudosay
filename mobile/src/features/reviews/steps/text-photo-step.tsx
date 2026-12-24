@@ -42,7 +42,8 @@ export function TextPhotoStep({
   async function addPhoto(source: PhotoSource) {
     setPhotoError(undefined);
     const result = await pickAndCompressPhoto(source);
-    if ('error' in result) setPhotoError(t(source === 'camera' ? 'photos.cameraDenied' : 'photos.permissionDenied'));
+    // Only the camera asks permission; the library opens the system picker.
+    if ('error' in result) setPhotoError(t('photos.cameraDenied'));
     else if ('uri' in result) onChangePhotos([...photos, { uri: result.uri }]);
   }
 

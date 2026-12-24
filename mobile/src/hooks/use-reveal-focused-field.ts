@@ -1,4 +1,5 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, type RefObject } from 'react';
 import {
   Keyboard,
   Platform,
@@ -26,22 +27,26 @@ export function useRevealFocusedField(scrollRef?: RefObject<ScrollView | null>) 
   const scroll = scrollRef ?? ownRef;
   const offset = useRef(0);
 
-  useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    const reveal = () => {
-      const field = TextInput.State.currentlyFocusedInput();
-      const view = scroll.current?.getNativeScrollRef();
-      if (!field || !view) return;
-      field.measureInWindow((_fx, fieldY, _fw, fieldHeight) => {
-        view.measureInWindow((_vx, viewY, _vw, viewHeight) => {
-          const hidden = fieldY + fieldHeight + Spacing.three - (viewY + viewHeight);
-          if (hidden > 0) scroll.current?.scrollTo({ y: offset.current + hidden, animated: true });
+  // Only while this screen is the one showing: a form left mounted under
+  // another screen would otherwise scroll itself for the other's keyboard.
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'ios') return;
+      const reveal = () => {
+        const field = TextInput.State.currentlyFocusedInput();
+        const view = scroll.current?.getNativeScrollRef();
+        if (!field || !view) return;
+        field.measureInWindow((_fx, fieldY, _fw, fieldHeight) => {
+          view.measureInWindow((_vx, viewY, _vw, viewHeight) => {
+            const hidden = fieldY + fieldHeight + Spacing.three - (viewY + viewHeight);
+            if (hidden > 0) scroll.current?.scrollTo({ y: offset.current + hidden, animated: true });
+          });
         });
-      });
-    };
-    const sub = Keyboard.addListener('keyboardDidShow', reveal);
-    return () => sub.remove();
-  }, [scroll]);
+      };
+      const sub = Keyboard.addListener('keyboardDidShow', reveal);
+      return () => sub.remove();
+    }, [scroll])
+  );
 
   return {
     ref: scroll,
