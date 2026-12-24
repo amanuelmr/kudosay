@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type Ref } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,6 +6,7 @@ import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
+import { useRevealFocusedField } from '@/hooks/use-reveal-focused-field';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
@@ -29,7 +30,7 @@ export function FormScreen({
   /** The buttons in the bottom bar. */
   footer: ReactNode;
   error?: string;
-  scrollRef?: Ref<ScrollView>;
+  scrollRef?: RefObject<ScrollView | null>;
 }) {
   const theme = useTheme();
   // How far down the screen the form starts (below the status bar and
@@ -39,6 +40,7 @@ export function FormScreen({
   const [formTop, setFormTop] = useState(0);
   // The keyboard covers the bottom safe area too, so the bar needn't clear it.
   const { bottom: bottomInset } = useSafeAreaInsets();
+  const reveal = useRevealFocusedField(scrollRef);
 
   return (
     <ThemedView style={styles.container}>
@@ -52,7 +54,13 @@ export function FormScreen({
           keyboardVerticalOffset={formTop - bottomInset}>
           <SafeAreaView style={styles.container} edges={['bottom']}>
             {header}
-            <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              {...reveal}
+              contentContainerStyle={styles.content}
+              keyboardShouldPersistTaps="handled"
+              // iOS has no back key to put the keyboard away, and a multiline field's
+              // return key adds a line: dragging the form closes it.
+              keyboardDismissMode="on-drag">
               {children}
             </ScrollView>
             <View style={[styles.bar, { backgroundColor: theme.background, borderTopColor: theme.border }]}>

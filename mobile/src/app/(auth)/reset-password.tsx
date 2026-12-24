@@ -59,6 +59,7 @@ export default function ResetPasswordScreen() {
           value={identifier}
           onChangeText={setIdentifier}
           autoCapitalize="none"
+          autoCorrect={false}
           keyboardType="email-address"
         />
       )}

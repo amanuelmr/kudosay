@@ -21,11 +21,11 @@ export type PickPhotoResult = { uri: string } | { error: 'permission' } | { canc
 export type PhotoSource = 'library' | 'camera';
 
 export async function pickAndCompressPhoto(source: PhotoSource = 'library'): Promise<PickPhotoResult> {
-  const permission =
-    source === 'camera'
-      ? await ImagePicker.requestCameraPermissionsAsync()
-      : await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!permission.granted) {
+  // The library opens the system photo picker, which needs no permission:
+  // the user hands over only the photo they pick. Asking anyway put up iOS's
+  // "full access to your Photo Library" prompt, and a refusal blocked the
+  // picker for nothing. Only the camera needs asking.
+  if (source === 'camera' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
     return { error: 'permission' };
   }
 

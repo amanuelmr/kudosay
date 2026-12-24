@@ -17,6 +17,7 @@ import { Logo } from '@/components/logo';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
+import { useRevealFocusedField } from '@/hooks/use-reveal-focused-field';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
@@ -60,6 +61,7 @@ export function AuthScreen({
   const frameRef = useRef<View>(null);
   const [frameTop, setFrameTop] = useState(0);
   const { bottom } = useSafeAreaInsets();
+  const reveal = useRevealFocusedField();
   const canGoBack = router.canGoBack();
   const closes = !router.canDismiss();
 
@@ -86,7 +88,13 @@ export function AuthScreen({
                 </Pressable>
               ) : null}
             </View>
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              {...reveal}
+              contentContainerStyle={styles.content}
+              keyboardShouldPersistTaps="handled"
+              // iOS has no back key to put the keyboard away, and a multiline field's
+              // return key adds a line: dragging the form closes it.
+              keyboardDismissMode="on-drag">
               <View style={styles.heading}>
                 {showLogo ? (
                   <View style={styles.logo}>

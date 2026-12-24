@@ -52,7 +52,7 @@ export function ReviewFormHeader({
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel={t('review.stepOf', { current: step + 1, total })}
-        accessibilityValue={{ min: 1, max: total, now: step + 1 }}>
+        accessibilityValue={{ min: 0, max: total, now: step + 1 }}>
         <View style={styles.progressLabel}>
           <ThemedText type="caption" themeColor="textSecondary">
             {t('review.stepOf', { current: step + 1, total })}
