@@ -1,6 +1,7 @@
 import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { BrandMark } from '@/components/brand-mark';
@@ -17,7 +18,10 @@ const RING_STROKE = 3;
 const RING_SIZE = MARK_SIZE + 2 * (RING_GAP + RING_STROKE);
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-// A quick start never shows the arc; only a wait this long does.
+// A quick start never shows the arc; only a wait this long does. On Android
+// the same arc is already turning natively behind this screen by the time
+// it draws (plugins/android/LaunchRing.kt), so it carries straight on.
+const ARC_ALREADY_SHOWING = Platform.OS === 'android';
 const ARC_DELAY_MS = 450;
 
 /**
@@ -31,7 +35,7 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
   const [gone, setGone] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [spin] = useState(() => new Animated.Value(0));
-  const [arc] = useState(() => new Animated.Value(0));
+  const [arc] = useState(() => new Animated.Value(ARC_ALREADY_SHOWING ? 1 : 0));
   const [exit] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -76,6 +80,14 @@ export function LaunchScreen({ ready }: { ready: boolean }) {
     out.start(({ finished }) => finished && setGone(true));
     return () => out.stop();
   }, [ready, reduceMotion, exit]);
+
+  // The window behind the app is painted like the splash (see
+  // plugins/with-launch-window.js) to cover the moment before this draws.
+  // Once the app is up it's the plain background, so the mark can't show
+  // through later (a keyboard resize, a screen transition).
+  useEffect(() => {
+    if (gone) void SystemUI.setBackgroundColorAsync(theme.background);
+  }, [gone, theme.background]);
 
   if (gone) return null;
 
