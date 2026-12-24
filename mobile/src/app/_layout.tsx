@@ -1,5 +1,6 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { AuthProvider, useAuth } from '@/auth/context';
@@ -69,11 +70,15 @@ function AppGate() {
   // Only what's on the device holds the launch screen. The version check is
   // a network round trip (seconds on a slow connection, more offline), so it
   // runs alongside and swaps in the update screen if and when it says so.
-  const ready =
-    status !== 'loading' &&
-    i18nReady &&
-    latinFontsLoaded &&
-    (!needsEthiopicFonts || ethiopicFontsLoaded);
+  const fontsReady = i18nReady && latinFontsLoaded && (!needsEthiopicFonts || ethiopicFontsLoaded);
+  const ready = status !== 'loading' && fontsReady;
+
+  // The app mounts under the launch screen only once its fonts are in:
+  // text laid out before then is measured in the narrower system font and
+  // keeps that size, so Android cut off the ends of bold labels ("Show
+  // places near"). Once mounted it stays, whatever happens to fontsReady.
+  const [mountApp, setMountApp] = useState(false);
+  if (fontsReady && !mountApp) setMountApp(true);
 
   return (
     <>
@@ -87,7 +92,7 @@ function AppGate() {
           <UpdateRequiredScreen storeUrl={versionGate.data.store_url} />
         ) : (
           <>
-            <RootNavigator />
+            {mountApp ? <RootNavigator /> : null}
             {ready ? <LanguageChoice /> : null}
           </>
         )}
