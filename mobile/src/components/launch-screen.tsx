@@ -22,7 +22,7 @@ const ARC_DELAY_MS = 450;
 
 /**
  * Takes over from the native splash with the same mark in the same place,
- * then, if startup takes a moment (auth, version check, fonts), circles it
+ * then, if startup takes a moment (sign-in state, language, fonts), circles it
  * with a slow green arc. Once everything is ready, the mark grows slightly
  * and the screen fades into the app.
  */

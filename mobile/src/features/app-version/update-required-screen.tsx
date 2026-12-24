@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -9,10 +10,18 @@ import { Spacing } from '@/constants/theme';
 
 export function UpdateRequiredScreen({ storeUrl }: { storeUrl?: string }) {
   const { t } = useTranslation();
+  // This can replace the app while it's in use (the check runs alongside
+  // startup), so screen readers are told rather than left on a vanished
+  // element.
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(t('updateRequired.title'));
+  }, [t]);
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedText type="title">{t('updateRequired.title')}</ThemedText>
+        <ThemedText type="title" accessibilityRole="header">
+          {t('updateRequired.title')}
+        </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" style={styles.body}>
           {t('updateRequired.body')}
         </ThemedText>
