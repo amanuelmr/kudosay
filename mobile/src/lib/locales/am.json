@@ -612,5 +612,11 @@
   "write": {
     "placeholder": "የትኛውን ቦታ ጎበኙ?",
     "intro": "የሄዱበትን ቦታ ይፈልጉ፣ ከዚያም በጥቂት ደረጃዎች ይገምግሙት።"
+  },
+  "categoryShort": {
+    "electronics_repair": "ስልክ እና ጥገና",
+    "beauty_salon": "ሳሎን እና ፀጉር ቤት",
+    "online_seller": "ኦንላይን ሱቆች",
+    "restaurant_cafe": "ምግብ እና ካፌ"
   }
 }

@@ -47,9 +47,10 @@ export function useLatinFonts(): boolean {
 }
 
 export function useEthiopicFonts(): boolean {
-  const [loaded] = useFonts({
+  const [loaded, error] = useFonts({
     [ETHIOPIC_FONT_REGULAR]: NotoSansEthiopic_400Regular,
     [ETHIOPIC_FONT_BOLD]: NotoSansEthiopic_700Bold,
   });
-  return loaded;
+  // As for Figtree: a failed load falls back rather than holding startup.
+  return loaded || !!error;
 }
