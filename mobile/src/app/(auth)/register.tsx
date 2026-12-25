@@ -14,7 +14,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useVersionGate } from '@/features/app-version/queries';
 import { AuthLink, AuthScreen } from '@/features/auth/auth-screen';
-import { openPrivacyNotice } from '@/features/privacy/notice';
+import { openPrivacyNotice, openTerms } from '@/features/privacy/notice';
 import { selectionFeedback } from '@/lib/haptics';
 
 // The server's rule (internal/users): 8 to 128 characters.
@@ -143,6 +143,11 @@ export default function RegisterScreen() {
           onPress={() => void openPrivacyNotice(i18n.language)}
           style={styles.privacyLink}
         />
+        <AuthLink
+          action={t('auth.readTerms')}
+          onPress={() => void openTerms(i18n.language)}
+          style={styles.privacyLink}
+        />
       </View>
 
       {/* Not under a field: it's about the whole form (an email already in
@@ -181,7 +186,7 @@ const styles = StyleSheet.create({
   consentText: {
     flex: 1,
   },
-  // Lines the link up with the label above it, past the box.
+  // Lines the links up with the label above them, past the box.
   privacyLink: {
     marginLeft: 24 + Spacing.twoHalf - Spacing.two,
   },

@@ -37,7 +37,8 @@
     "locations": "Locations",
     "reportReview": "Report review",
     "addPlace": "Add a place",
-    "yourData": "Your data and privacy"
+    "yourData": "Your data and privacy",
+    "terms": "Terms of service"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -53,6 +54,7 @@
     "haveAccountPrompt": "Already have an account?",
     "acceptPrivacy": "I have read and accept the privacy notice",
     "readPrivacy": "Read the privacy notice",
+    "readTerms": "Read the terms of service",
     "privacyUnavailable": "Couldn’t reach Kudosay to load the privacy notice. Check your connection and try again.",
     "createAccountTitle": "Create your account",
     "createAccountBody": "Share what you tried, so others can choose well.",

@@ -21,7 +21,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAcceptPrivacyNotice, useProfile, useUpdateProfile } from '@/features/profile/queries';
 import { needsPrivacyConsent } from '@/features/privacy/consent';
-import { openPrivacyNotice } from '@/features/privacy/notice';
+import { openPrivacyNotice, openTerms } from '@/features/privacy/notice';
 import { MyReviewCard } from '@/features/reviews/my-review-card';
 import { useMyReviews } from '@/features/reviews/queries';
 import { formatMonthYear } from '@/lib/format';
@@ -231,7 +231,7 @@ function Settings({
   onChangeLanguage: (language: AppLanguage) => void;
   emailVerified?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { logout, logoutAll } = useAuth();
   return (
     <View style={styles.groups}>
@@ -247,6 +247,7 @@ function Settings({
         />
         <ListRow icon="smartphone" label={t('auth.devicesLink')} onPress={() => router.push('/sessions')} divided />
         <ListRow icon="database" label={t('nav.yourData')} onPress={() => router.push('/your-data')} divided />
+        <ListRow icon="file" label={t('nav.terms')} onPress={() => void openTerms(i18n.language)} divided />
       </Group>
       <Preferences onChangeLanguage={onChangeLanguage} />
       <Group>

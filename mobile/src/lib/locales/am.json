@@ -37,7 +37,8 @@
     "locations": "ቦታዎች",
     "reportReview": "ግምገማ ሪፖርት አድርግ",
     "addPlace": "ቦታ ጨምር",
-    "yourData": "መረጃዎ እና ግላዊነት"
+    "yourData": "መረጃዎ እና ግላዊነት",
+    "terms": "የአገልግሎት ውል"
   },
   "auth": {
     "signInTitle": "ግባ",
@@ -53,6 +54,7 @@
     "haveAccountPrompt": "መለያ አለዎት?",
     "acceptPrivacy": "የግላዊነት ማሳወቂያውን አንብቤ ተቀብያለሁ",
     "readPrivacy": "የግላዊነት ማሳወቂያውን ያንብቡ",
+    "readTerms": "የአገልግሎት ውሉን ያንብቡ",
     "privacyUnavailable": "የግላዊነት ማሳወቂያውን ለመጫን Kudosay ጋር መድረስ አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
     "createAccountTitle": "መለያዎን ይፍጠሩ",
     "createAccountBody": "ሌሎች በደንብ እንዲመርጡ የሞከሩትን ያጋሩ።",
