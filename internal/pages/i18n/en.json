@@ -8,6 +8,7 @@
     "privacy": "Privacy",
     "categories": "Categories",
     "businesses": "For businesses",
+    "terms": "Terms",
     "madeIn": "© {{year}} Kudosay · Made in Addis Ababa"
   },
   "target": {
@@ -264,6 +265,107 @@
         "title": "Changes",
         "paragraphs": [
           "If we change this notice, we will update the date above, and tell you in the app if the change matters to how your data is used."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of service",
+    "intro": "The rules for using Kudosay, in plain language: what you can expect from us, what we expect from you, and what happens when something goes wrong.",
+    "updated": "Last updated {{date}}.",
+    "contact": "Questions about these terms: {{email}}.",
+    "contactInApp": "Questions about these terms, or something you want a moderator to look at: use Report in the app.",
+    "sections": [
+      {
+        "title": "What Kudosay is",
+        "paragraphs": [
+          "Kudosay is a free service, on the web and in the Kudosay app, where people share reviews of places and sellers in Ethiopia: restaurants, salons, repair shops, online sellers and more. It is a small, independent service based in Addis Ababa. “We” and “us” below means the people who run it.",
+          "By creating an account or posting on Kudosay, you agree to these terms. If you only read reviews, the sections “No guarantees” and “Limits on our responsibility” still apply to you.",
+          "Kudosay is free. Businesses cannot pay us to change ratings, rankings or reviews, and there is no paid option that would let them."
+        ]
+      },
+      {
+        "title": "Your account",
+        "paragraphs": [
+          "You must be at least 18 years old to create an account.",
+          "Use an email address that is yours, and keep your password to yourself. You are responsible for what is posted from your account. If you think someone else is using it, change your password and use “Sign out everywhere” in the app.",
+          "One person, one account. Don't create extra accounts to review a place more than once, to vote for your own reviews, or to get around a moderator's decision.",
+          "Your display name is public. Don't use someone else's name, or a name meant to mislead people about who you are."
+        ]
+      },
+      {
+        "title": "What you post stays yours",
+        "paragraphs": [
+          "You own the reviews, ratings, photos and other content you post. By posting it, you give Kudosay a free, non-exclusive, worldwide permission to store, display, format, translate and share it on Kudosay's website and app, and in links and previews of them, for as long as it is on Kudosay. We don't sell your content.",
+          "You can edit or remove your reviews at any time. If you delete your account, your reviews and ratings stay, shown as by a “Former member”, as the privacy notice explains, and this permission continues for them. If you want a review gone, remove it before deleting your account.",
+          "Only post what you have the right to post: your own words and your own photos. Receipts and other proof you send for verification stay private and are used only to check your review."
+        ]
+      },
+      {
+        "title": "Honest reviews",
+        "paragraphs": [
+          "Only review places you have actually used or visited, and describe your own experience. Be accurate: give your opinion as opinion, and state as fact only what you know to be true.",
+          "If you received payment, a discount, a free product or any other reward for a review, say so. When you write a review, Kudosay asks whether you received anything for it and whether you have a connection to the business. Answer truthfully: any answer other than “no” is shown as a label on your review. The review stays, and readers judge for themselves.",
+          "Don't review your own business, your employer, a relative's business or a competitor. Any other connection to the business must be disclosed with the same question.",
+          "Each person can review a place once every 30 days (after that, update your existing review), and post at most 5 reviews a day.",
+          "Businesses must not offer rewards only for good reviews, pressure customers to change or remove a review, or post reviews of their own business or of competitors."
+        ]
+      },
+      {
+        "title": "What is not allowed",
+        "paragraphs": [
+          "Spam and advertising; made-up experiences; hidden conflicts of interest; harassment, threats or insults aimed at a person; hate speech; sharing anyone's personal information, such as a phone number, a home address or a photo of a private person without their permission; accusations of crimes you can't support; content that has nothing to do with the place; duplicate reviews; and edited or fake receipts or other proof.",
+          "Also: don't break the law, don't pretend to be someone else, and don't try to break, overload or automatically copy the service."
+        ]
+      },
+      {
+        "title": "For business owners",
+        "paragraphs": [
+          "An owner can claim their business's page by showing that they own or run it. A moderator checks every claim, and a claim can be withdrawn if it turns out to be wrong. Claiming a page gives no control over its reviews.",
+          "Owners can post one public response to each review, and edit it later. Keep responses polite and factual, and never share the reviewer's personal information. The rules above apply to responses too.",
+          "A business can report a review it believes breaks these rules. No business, paying or not, can delete, change or hide a customer's review."
+        ]
+      },
+      {
+        "title": "Reports and removal",
+        "paragraphs": [
+          "Anyone can report a review they believe breaks these rules, using Report in the app. A report never hides a review by itself: a moderator decides, and every decision is recorded.",
+          "A moderator may hide or remove content that breaks these terms or the law, and may take the verified label off a review whose proof turns out to be false. If we hide your review and you think we got it wrong, contact us and we will look at it again.",
+          "If you believe something on Kudosay is unlawful, for example that it infringes your rights or is defamatory, report it in the app or contact us, saying which content it is and why. We will review it and act as Ethiopian law requires."
+        ]
+      },
+      {
+        "title": "No guarantees",
+        "paragraphs": [
+          "Reviews are the opinions of the people who wrote them, not of Kudosay. We work to keep them honest, but we don't check every review and can't promise that any review, rating or listing is accurate, complete or up to date. Use your own judgment.",
+          "Kudosay is provided as it is. It may sometimes be unavailable, contain mistakes, or change. We may add, change or remove features."
+        ]
+      },
+      {
+        "title": "Limits on our responsibility",
+        "paragraphs": [
+          "As far as Ethiopian law allows, Kudosay is not responsible for losses that come from using or not being able to use the service, from content other people post, or from your dealings with any business you find on Kudosay. Nothing in these terms limits a responsibility that the law does not allow us to limit.",
+          "If you break these terms or the law and someone makes a claim against Kudosay because of it, you are responsible for that."
+        ]
+      },
+      {
+        "title": "Ending your account",
+        "paragraphs": [
+          "You can stop using Kudosay at any time, and delete your account in the app under “Your data and privacy”.",
+          "We may suspend or close an account that seriously or repeatedly breaks these terms, for example by posting fake reviews or harassing people. Content that breaks the rules may be hidden whether or not the account stays open."
+        ]
+      },
+      {
+        "title": "Which law applies",
+        "paragraphs": [
+          "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia. If there is a dispute, please contact us first; most problems can be sorted out directly. If not, it goes to the competent courts of Ethiopia.",
+          "If the English and Amharic versions of these terms differ, the English version applies."
+        ]
+      },
+      {
+        "title": "Changes to these terms",
+        "paragraphs": [
+          "We may update these terms as Kudosay changes. When we do, we will change the date above, and tell you in the app if the change is significant. Using Kudosay after a change means you accept the updated terms."
         ]
       }
     ]

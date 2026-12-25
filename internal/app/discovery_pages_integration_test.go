@@ -109,6 +109,8 @@ func TestDiscoveryPages(t *testing.T) {
 			locs[u.Loc] = u.LastMod
 		}
 		assert.Contains(t, locs, "https://kudosay.example/")
+		assert.Contains(t, locs, "https://kudosay.example/privacy")
+		assert.Contains(t, locs, "https://kudosay.example/terms")
 		assert.Contains(t, locs, "https://kudosay.example/c/restaurant_cafe")
 		assert.Contains(t, locs, "https://kudosay.example/t/"+ratedSlug)
 		assert.Regexp(t, `^\d{4}-\d{2}-\d{2}$`, locs["https://kudosay.example/t/"+ratedSlug])

@@ -1,0 +1,25 @@
+{{define "content"}}
+<div class="glow glow-top" aria-hidden="true"></div>
+<section class="wrap rhero">
+  <h1 class="ph1">{{.T "terms.title"}}</h1>
+  <p class="lead">{{.T "terms.intro"}}</p>
+  <p class="updated">{{.T "terms.updated" "date" .Updated}}</p>
+</section>
+<div class="wrap read">
+  <nav class="toc" aria-labelledby="toc">
+    <p id="toc">{{.T "trust.onThisPage"}}</p>
+    <ol>{{range $i, $s := .Sections}}<li><a href="#t{{inc $i}}">{{$s.Title}}</a></li>{{end}}</ol>
+  </nav>
+  <article class="prose">
+  {{range $i, $s := .Sections}}
+    <section id="t{{inc $i}}">
+      <h2>{{$s.Title}}</h2>
+      {{range $s.Paragraphs}}<p>{{.}}</p>{{end}}
+    </section>
+  {{end}}
+    <section class="contact">
+      {{if .Contact}}<p>{{.T "terms.contact" "email" .Contact}}</p>{{else}}<p>{{.T "terms.contactInApp"}}</p>{{end}}
+    </section>
+  </article>
+</div>
+{{end}}

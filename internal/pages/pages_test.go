@@ -98,6 +98,40 @@ func TestTrustCenterRendersInBothLanguages(t *testing.T) {
 	assert.Contains(t, am.Body.String(), "የሚያዩት ደረጃ በጭራሽ አይስተካከልም")
 }
 
+func TestTermsRenderInBothLanguages(t *testing.T) {
+	_, mux := newTestHandler(t, Config{BaseURL: "https://kudosay.example", PrivacyContact: "hello@kudosay.example"})
+
+	en := get(mux, "/terms")
+	require.Equal(t, http.StatusOK, en.Code)
+	body := en.Body.String()
+	assert.Contains(t, body, `<h1 class="ph1">Terms of service</h1>`)
+	assert.Contains(t, body, "Last updated Dec 25, 2026.")
+	assert.Contains(t, body, "Honest reviews")
+	assert.Contains(t, body, "hello@kudosay.example", "questions go to the configured contact, as on /privacy")
+	assert.Contains(t, body, `<link rel="canonical" href="https://kudosay.example/terms">`)
+	assert.Contains(t, body, `<a href="#t1">`, "the table of contents links to its sections")
+	assert.Contains(t, body, `id="t1"`)
+
+	am := get(mux, "/terms?lang=am").Body.String()
+	assert.Contains(t, am, `<html lang="am">`)
+	assert.Contains(t, am, `<h1 class="ph1">የአገልግሎት ውል</h1>`)
+	assert.Contains(t, am, "መጨረሻ የተሻሻለው 2026-12-25።")
+
+	_, noContact := newTestHandler(t, Config{})
+	assert.Contains(t, get(noContact, "/terms").Body.String(), "use Report in the app", "without an address, the app is the way in")
+}
+
+func TestFooterLinksPrivacyAndTerms(t *testing.T) {
+	_, mux := newTestHandler(t, Config{})
+	for _, path := range []string{"/trust", "/privacy", "/terms"} {
+		body := get(mux, path).Body.String()
+		assert.Contains(t, body, `<a href="/privacy">Privacy</a>`, path)
+		assert.Contains(t, body, `<a href="/terms">Terms</a>`, path)
+	}
+	am := get(mux, "/trust?lang=am").Body.String()
+	assert.Contains(t, am, `<a href="/terms?lang=am">የአገልግሎት ውል</a>`)
+}
+
 func TestPageHeadersReplaceTheAPIDefaults(t *testing.T) {
 	_, mux := newTestHandler(t, Config{StoragePublicBaseURL: "https://cdn.example/public"})
 
@@ -119,7 +153,7 @@ func TestPageHeadersReplaceTheAPIDefaults(t *testing.T) {
 func TestNoInlineStylesOrScripts(t *testing.T) {
 	// The CSP blocks both; this catches a template reintroducing them. The
 	// one script tag allowed is JSON-LD, a data block browsers never run.
-	for _, name := range []string{"layout", "partials", "home", "category", "target", "review", "trust", "privacy", "notfound"} {
+	for _, name := range []string{"layout", "partials", "home", "category", "target", "review", "trust", "privacy", "terms", "notfound"} {
 		raw, err := templateFS.ReadFile("templates/" + name + ".html")
 		require.NoError(t, err)
 		assert.NotContains(t, string(raw), "style=", name)
@@ -285,6 +319,7 @@ func TestRobotsAndFavicon(t *testing.T) {
 	assert.True(t, strings.HasPrefix(robots.Header().Get("Content-Type"), "text/plain"))
 	assert.Contains(t, robots.Body.String(), "Allow: /t/")
 	assert.Contains(t, robots.Body.String(), "Allow: /c/")
+	assert.Contains(t, robots.Body.String(), "Allow: /terms")
 	assert.Contains(t, robots.Body.String(), "Disallow: /api/")
 	assert.NotContains(t, robots.Body.String(), "Sitemap:", "no absolute URL without a base URL")
 
