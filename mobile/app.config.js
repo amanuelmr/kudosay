@@ -11,14 +11,21 @@ const LOCAL_GOOGLE_SERVICES = './google-services.json';
 // Release builds (EAS preview/production) ship only the ARM ABIs real
 // phones use, for the ≤25 MB APK budget (docs/mobile-plan.md §7). Local and
 // development builds keep every ABI so x86_64 emulators still run them.
+//
+// The preview APK is also the website's download, so it stores its native
+// libraries compressed (useLegacyPackaging): about half the download, and
+// Android unpacks them once at install. Not for production: Play builds its
+// own APKs from the AAB, where uncompressed libraries are the better choice.
 const RELEASE_PROFILES = new Set(['preview', 'production']);
 const RELEASE_ARCHS = ['arm64-v8a', 'armeabi-v7a'];
 
-function withReleaseArchs(plugins = []) {
-  if (!RELEASE_PROFILES.has(process.env.EAS_BUILD_PROFILE)) return plugins;
+function withReleaseAndroidProperties(plugins = []) {
+  const profile = process.env.EAS_BUILD_PROFILE;
+  if (!RELEASE_PROFILES.has(profile)) return plugins;
+  const android = { buildArchs: RELEASE_ARCHS, ...(profile === 'preview' ? { useLegacyPackaging: true } : {}) };
   return plugins.map((plugin) =>
     Array.isArray(plugin) && plugin[0] === 'expo-build-properties'
-      ? [plugin[0], { ...plugin[1], android: { ...plugin[1]?.android, buildArchs: RELEASE_ARCHS } }]
+      ? [plugin[0], { ...plugin[1], android: { ...plugin[1]?.android, ...android } }]
       : plugin
   );
 }
@@ -47,7 +54,7 @@ module.exports = ({ config }) => {
     // run after expo-notifications has added the entitlement.
     plugins: [
       ...(process.env.IOS_PERSONAL_TEAM === '1' ? [withoutPushEntitlement] : []),
-      ...withReleaseArchs(config.plugins),
+      ...withReleaseAndroidProperties(config.plugins),
     ],
   };
 };
