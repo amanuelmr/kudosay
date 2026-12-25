@@ -20,6 +20,53 @@ Release builds turn on R8 minification and resource shrinking
 (`expo-build-properties`). `app.config.js` limits `preview`/`production` to
 `arm64-v8a` and `armeabi-v7a`, for the ≤ 25 MB APK budget
 (docs/mobile-plan.md §7); Play delivers per-ABI splits of the AAB itself.
+The `preview` APK, the website download, stores its native libraries
+compressed (`useLegacyPackaging`, set in `app.config.js`): Android unpacks
+them once at install, and the download is about half the size. Uncompressed,
+they were most of the file. `production` leaves them uncompressed, which is
+the better choice for the APKs Play builds from the AAB.
+
+| Build (version 1.0.0) | APK size |
+|---|---|
+| Every ABI, libraries uncompressed (before) | 97.4 MB |
+| ARM only, libraries uncompressed (`preview` before) | ~50 MB |
+| **ARM only, compressed (`preview` now)** | **26.5 MB** |
+| arm64-v8a only, compressed | 20.2 MB |
+| armeabi-v7a only, compressed | 19.3 MB |
+
+## The website download
+
+The app is installed from the website ("Download for Android"), not only
+from Play. That file is the `preview` APK: one file for every real phone.
+
+1. Check the size first, without EAS: `scripts/build-android-apk.sh` builds
+   the same APK locally (`--per-abi` adds one file per ABI) and prints its
+   size and SHA-256. It signs with the debug key, so never publish it. It
+   regenerates `android/` with the preview settings (ARM only), so run
+   `npx expo prebuild -p android` again before a dev build for an x86_64
+   emulator.
+2. Build the real one: `npx eas-cli@latest build -p android --profile preview`,
+   and download the APK from the build page.
+3. Publish it at a stable public HTTPS address, for example as an asset on a
+   public GitHub release or in a public storage bucket, named
+   `kudosay-<version>-android.apk`.
+4. On Render, set `APP_ANDROID_DOWNLOAD_URL` to that address and
+   `APP_ANDROID_DOWNLOAD_SIZE` to the size, rounded (e.g. `27 MB`). The web
+   pages show the download only once the URL is set.
+5. Optionally, set `APP_ANDROID_STORE_URL` to the same APK address, so the
+   app's "Update required" screen opens the new APK. Set it only after
+   `APP_ANDROID_DOWNLOAD_URL`: the store URL is also the download link's
+   fallback, so on its own it becomes the "Download for Android" target.
+   Never point it at the site's own `#download` link, which would make
+   that button link to itself.
+
+Every APK must be signed with the same key, forever: Android refuses an
+update signed with a different key, and the only way past that is
+uninstalling, which loses the user's data. EAS keeps the app's keystore;
+build every published APK with EAS, never locally, and keep the keystore
+backed up (`eas credentials -p android` → download). If the app later moves
+to Play with Play App Signing, people who installed the website APK can't
+update from Play; plan that switch before it happens.
 
 ## One-time setup
 
@@ -66,5 +113,7 @@ Release builds turn on R8 minification and resource shrinking
 - Native-speaker review of the Amharic strings: `src/lib/locales/am.json`
   and `../internal/pages/i18n/am.json`. They were drafted without one.
 - Check the APK/AAB size from the EAS build page against the 25 MB budget.
+  The one-file ARM APK is 26.5 MB at 1.0.0, just over it; one file per ABI
+  (19–20 MB each) would fit, at the cost of a second download link.
 - Run Lighthouse on `https://adera.amanuel.work/t/<a real slug>` on a
   throttled mobile profile (docs/frontend-handoff.md §5).
