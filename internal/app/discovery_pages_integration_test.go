@@ -76,6 +76,26 @@ func TestDiscoveryPages(t *testing.T) {
 		}
 	})
 
+	t.Run("categories have Amharic descriptions", func(t *testing.T) {
+		status, res := a.do("GET", "/api/v1/categories/restaurant_cafe", nil, "")
+		require.Equal(t, http.StatusOK, status)
+		desc := data(res)["description_translations"].(map[string]any)
+		assert.Equal(t, "ምግብ ቤቶች፣ ካፌዎች እና የምግብ ቦታዎች", desc["am"])
+
+		status, res = a.do("GET", "/api/v1/categories", nil, "")
+		require.Equal(t, http.StatusOK, status)
+		for _, c := range dataList(res) {
+			cat := c.(map[string]any)
+			am, _ := cat["description_translations"].(map[string]any)["am"].(string)
+			assert.NotEmpty(t, am, "every launch category has one: %s", cat["code"])
+		}
+
+		_, en := a.page("/c/restaurant_cafe")
+		assert.Contains(t, en, `<p class="lead">Restaurants, cafés, and food spots</p>`)
+		_, am := a.page("/c/restaurant_cafe?lang=am")
+		assert.Contains(t, am, `<p class="lead">ምግብ ቤቶች፣ ካፌዎች እና የምግብ ቦታዎች</p>`)
+	})
+
 	t.Run("place pages carry JSON-LD, with a rating only when one is shown", func(t *testing.T) {
 		_, body := a.page("/t/" + ratedSlug)
 		ld := jsonLD(t, body)
@@ -109,6 +129,8 @@ func TestDiscoveryPages(t *testing.T) {
 			locs[u.Loc] = u.LastMod
 		}
 		assert.Contains(t, locs, "https://kudosay.example/")
+		assert.Contains(t, locs, "https://kudosay.example/privacy")
+		assert.Contains(t, locs, "https://kudosay.example/terms")
 		assert.Contains(t, locs, "https://kudosay.example/c/restaurant_cafe")
 		assert.Contains(t, locs, "https://kudosay.example/t/"+ratedSlug)
 		assert.Regexp(t, `^\d{4}-\d{2}-\d{2}$`, locs["https://kudosay.example/t/"+ratedSlug])

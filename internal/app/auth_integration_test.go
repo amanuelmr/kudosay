@@ -176,7 +176,9 @@ func TestRegistrationValidation(t *testing.T) {
 		{"bad email", map[string]any{"display_name": "X Y", "email": "nope", "password": "password123"}, http.StatusUnprocessableEntity},
 		{"bad phone", map[string]any{"display_name": "X Y", "phone": "12", "password": "password123"}, http.StatusUnprocessableEntity},
 		{"privacy notice not accepted", map[string]any{"display_name": "X Y", "email": "x3@example.com", "password": "password123"}, http.StatusUnprocessableEntity},
-		{"outdated privacy notice", map[string]any{"display_name": "X Y", "email": "x4@example.com", "password": "password123", "privacy_notice_version": "2020-01-01"}, http.StatusUnprocessableEntity},
+		{"outdated privacy notice", map[string]any{"display_name": "X Y", "email": "x4@example.com", "password": "password123", "privacy_notice_version": "2020-01-01", "terms_version": users.TermsVersion}, http.StatusUnprocessableEntity},
+		{"terms not accepted", map[string]any{"display_name": "X Y", "email": "x5@example.com", "password": "password123", "privacy_notice_version": users.PrivacyNoticeVersion}, http.StatusUnprocessableEntity},
+		{"outdated terms", map[string]any{"display_name": "X Y", "email": "x6@example.com", "password": "password123", "privacy_notice_version": users.PrivacyNoticeVersion, "terms_version": "2020-01-01"}, http.StatusUnprocessableEntity},
 		{"unknown field rejected", map[string]any{"display_name": "X Y", "email": "x2@example.com", "password": "password123", "role": "admin"}, http.StatusBadRequest},
 	}
 	for _, tc := range cases {
@@ -184,10 +186,19 @@ func TestRegistrationValidation(t *testing.T) {
 		assert.Equal(t, tc.want, status, "%s: %v", tc.name, res)
 	}
 
-	// Ethiopian phone registration normalizes to E.164.
+	// Without the current terms, the error names the field to fix.
 	status, res := a.do("POST", "/api/v1/auth/register", map[string]any{
+		"display_name": "X Y", "email": "x7@example.com", "password": "password123",
+		"privacy_notice_version": users.PrivacyNoticeVersion, "terms_version": "2020-01-01",
+	}, "")
+	require.Equal(t, http.StatusUnprocessableEntity, status)
+	assert.Contains(t, res["error"].(map[string]any)["details"].(map[string]any), "terms_version")
+
+	// Ethiopian phone registration normalizes to E.164.
+	status, res = a.do("POST", "/api/v1/auth/register", map[string]any{
 		"display_name": "Phone User", "phone": "0911 22 33 44", "password": "password123",
 		"privacy_notice_version": users.PrivacyNoticeVersion,
+		"terms_version":          users.TermsVersion,
 	}, "")
 	require.Equal(t, http.StatusCreated, status, "%v", res)
 	access := data(res)["tokens"].(map[string]any)["access_token"].(string)
@@ -200,6 +211,7 @@ func TestRegistrationValidation(t *testing.T) {
 	status, res = a.do("POST", "/api/v1/auth/register", map[string]any{
 		"display_name": "Dup", "email": u.Email, "password": "password123",
 		"privacy_notice_version": users.PrivacyNoticeVersion,
+		"terms_version":          users.TermsVersion,
 	}, "")
 	assert.Equal(t, http.StatusConflict, status)
 	assert.NotContains(t, res["error"].(map[string]any)["message"], "email exists")

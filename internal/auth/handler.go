@@ -73,6 +73,8 @@ type registerRequest struct {
 	PreferredLanguage string `json:"preferred_language"`
 	// The privacy notice version shown to the person, which they accepted.
 	PrivacyNoticeVersion string `json:"privacy_notice_version"`
+	// The terms of service version shown to the person, which they accepted.
+	TermsVersion string `json:"terms_version"`
 }
 
 type authResponse struct {
@@ -98,6 +100,7 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		Language:    req.PreferredLanguage,
 
 		PrivacyNoticeVersion: req.PrivacyNoticeVersion,
+		TermsVersion:         req.TermsVersion,
 	}, r.UserAgent())
 	if err != nil {
 		web.RespondError(w, r, err)

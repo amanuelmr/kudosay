@@ -14,6 +14,7 @@ import (
 	"github.com/kudosay-platform/backend/internal/media"
 	"github.com/kudosay-platform/backend/internal/platform/config"
 	"github.com/kudosay-platform/backend/internal/privacy"
+	"github.com/kudosay-platform/backend/internal/users"
 )
 
 func TestPrivacyExport(t *testing.T) {
@@ -34,6 +35,9 @@ func TestPrivacyExport(t *testing.T) {
 	profile := export["profile"].(map[string]any)
 	assert.Equal(t, user.ID, profile["id"])
 	assert.Equal(t, user.Email, profile["email"])
+	assert.Equal(t, users.PrivacyNoticeVersion, profile["privacy_notice_version"])
+	assert.Equal(t, users.TermsVersion, profile["terms_version"])
+	assert.NotEmpty(t, profile["terms_accepted_at"])
 	reviews := export["reviews"].([]any)
 	require.Len(t, reviews, 1)
 	assert.Equal(t, reviewID, reviews[0].(map[string]any)["id"])

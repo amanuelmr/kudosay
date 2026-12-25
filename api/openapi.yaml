@@ -78,7 +78,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [display_name, password, privacy_notice_version]
+              required: [display_name, password, privacy_notice_version, terms_version]
               properties:
                 display_name: {type: string, minLength: 2, maxLength: 80, example: "Abebe Kebede"}
                 email: {type: string, format: email, nullable: true}
@@ -89,6 +89,10 @@ paths:
                   type: string
                   example: "2026-10-13"
                   description: The privacy notice (/privacy) the person was shown and accepted. Must be the current version, or 422.
+                terms_version:
+                  type: string
+                  example: "2026-12-25"
+                  description: The terms of service (/terms) the person was shown and accepted. Must be the current version, or 422.
       responses:
         '201':
           description: Account created and logged in.
@@ -307,6 +311,34 @@ paths:
               required: [version]
               properties:
                 version: {type: string, example: "2026-10-13"}
+      responses:
+        '200':
+          description: Updated profile.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/DataEnvelope'
+                  - properties:
+                      data: {$ref: '#/components/schemas/Profile'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /api/v1/users/me/terms-consent:
+    post:
+      tags: [users]
+      summary: Accept the current terms of service
+      description: For accounts that accepted older terms, or none. The version must be the current one.
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: {type: string, example: "2026-12-25"}
       responses:
         '200':
           description: Updated profile.
@@ -2177,6 +2209,14 @@ components:
             accepted_version: {type: string}
             accepted_at: {type: string, format: date-time}
             current_version: {type: string}
+        terms:
+          type: object
+          required: [current_version]
+          description: The same for the terms of service.
+          properties:
+            accepted_version: {type: string}
+            accepted_at: {type: string, format: date-time}
+            current_version: {type: string}
 
     Category:
       type: object
@@ -2400,7 +2440,8 @@ components:
         update_required: {type: boolean, description: "Present only when the caller supplied its own version."}
         update_available: {type: boolean, description: "Present only when the caller supplied its own version."}
         privacy_notice_version: {type: string, description: "The current privacy notice (/privacy), which registration must accept."}
-      required: [platform, privacy_notice_version]
+        terms_version: {type: string, description: "The current terms of service (/terms), which registration must accept."}
+      required: [platform, privacy_notice_version, terms_version]
     VersionGatePage:
       allOf:
         - $ref: '#/components/schemas/DataEnvelope'

@@ -37,7 +37,8 @@
     "locations": "ቦታዎች",
     "reportReview": "ግምገማ ሪፖርት አድርግ",
     "addPlace": "ቦታ ጨምር",
-    "yourData": "መረጃዎ እና ግላዊነት"
+    "yourData": "መረጃዎ እና ግላዊነት",
+    "terms": "የአገልግሎት ውል"
   },
   "auth": {
     "signInTitle": "ግባ",
@@ -51,9 +52,10 @@
     "noAccountPrompt": "ለKudosay አዲስ ነዎት?",
     "createOne": "መለያ ይፍጠሩ",
     "haveAccountPrompt": "መለያ አለዎት?",
-    "acceptPrivacy": "የግላዊነት ማሳወቂያውን አንብቤ ተቀብያለሁ",
+    "acceptTermsAndPrivacy": "ዕድሜዬ 18 ወይም ከዚያ በላይ ነው፤ የአገልግሎት ውሉን እና የግላዊነት ማሳወቂያውን እቀበላለሁ",
     "readPrivacy": "የግላዊነት ማሳወቂያውን ያንብቡ",
-    "privacyUnavailable": "የግላዊነት ማሳወቂያውን ለመጫን Kudosay ጋር መድረስ አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
+    "readTerms": "የአገልግሎት ውሉን ያንብቡ",
+    "privacyUnavailable": "የአገልግሎት ውሉን እና የግላዊነት ማሳወቂያውን ለመጫን Kudosay ጋር መድረስ አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
     "createAccountTitle": "መለያዎን ይፍጠሩ",
     "createAccountBody": "ሌሎች በደንብ እንዲመርጡ የሞከሩትን ያጋሩ።",
     "name": "ስም",
@@ -358,6 +360,8 @@
     "noReviewsBody": "የሚጽፏቸው ግምገማዎች እዚህ ይታያሉ፤ እዚህ ማስተካከል ወይም ማስረጃ ማከል ይችላሉ።",
     "findAPlace": "ቦታ ፈልግ",
     "privacyPrompt": "Kudosay በመረጃዎ ምን እንደሚያደርግ የሚገልጸውን የግላዊነት ማሳወቂያ ያንብቡ እና ይቀበሉ።",
+    "termsPrompt": "የKudosay አጠቃቀም ደንቦችን የያዘውን የአገልግሎት ውል ያንብቡ እና ይቀበሉ።",
+    "consentPrompt": "የKudosayን የአገልግሎት ውል እና የግላዊነት ማሳወቂያ ያንብቡ እና ይቀበሉ።",
     "privacyAccept": "እቀበላለሁ",
     "signedOutTitle": "ግምገማዎችዎ በአንድ ቦታ",
     "groupAccount": "መለያ",

@@ -44,6 +44,11 @@ export interface paths {
                          * @example 2026-10-13
                          */
                         privacy_notice_version: string;
+                        /**
+                         * @description The terms of service (/terms) the person was shown and accepted. Must be the current version, or 422.
+                         * @example 2026-12-25
+                         */
+                        terms_version: string;
                     };
                 };
             };
@@ -491,6 +496,56 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @example 2026-10-13 */
+                        version: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated profile. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DataEnvelope"] & {
+                            data?: components["schemas"]["Profile"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/terms-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the current terms of service
+         * @description For accounts that accepted older terms, or none. The version must be the current one.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 2026-12-25 */
                         version: string;
                     };
                 };
@@ -4179,6 +4234,13 @@ export interface components {
                 accepted_at?: string;
                 current_version: string;
             };
+            /** @description The same for the terms of service. */
+            terms?: {
+                accepted_version?: string;
+                /** Format: date-time */
+                accepted_at?: string;
+                current_version: string;
+            };
         };
         Category: {
             /** Format: uuid */
@@ -4427,6 +4489,8 @@ export interface components {
             update_available?: boolean;
             /** @description The current privacy notice (/privacy), which registration must accept. */
             privacy_notice_version: string;
+            /** @description The current terms of service (/terms), which registration must accept. */
+            terms_version: string;
         };
         VersionGatePage: components["schemas"]["DataEnvelope"] & {
             data?: components["schemas"]["VersionGate"];

@@ -121,9 +121,10 @@ type Config struct {
 	// stops new reviews matching older signals, so set it once per environment.
 	SignalHashKey string
 
-	// Address for privacy and data requests, shown on /privacy
-	// (PRIVACY_CONTACT_EMAIL). Optional: without it the page points to the
-	// app's own export and delete controls.
+	// Address for privacy and data requests, shown on /privacy, and for
+	// appeals and disputes on /terms (PRIVACY_CONTACT_EMAIL). Optional:
+	// without it /privacy points to the app's own export and delete
+	// controls, and /terms leaves out the sentences that would use it.
 	PrivacyContactEmail string
 
 	// Bearer token for scraping /metrics (METRICS_TOKEN). In production the

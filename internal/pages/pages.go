@@ -70,8 +70,9 @@ type Config struct {
 	IOSInviteURL        string
 	AndroidPackage      string
 	AndroidCertSHA256s  []string
-	// PrivacyContact is the address for data requests shown on /privacy;
-	// without it the page points to the app's own controls.
+	// PrivacyContact is the address for data requests shown on /privacy,
+	// and for questions about /terms; without it the pages point to the
+	// app's own controls.
 	PrivacyContact string
 }
 
@@ -98,7 +99,7 @@ func NewHandler(deps Dependencies, cfg Config) (*Handler, error) {
 		return nil, err
 	}
 	h := &Handler{deps: deps, cfg: cfg, dicts: dicts, templates: map[string]*template.Template{}, previews: newPreviewCache()}
-	for _, name := range []string{"home", "category", "target", "review", "trust", "privacy", "notfound"} {
+	for _, name := range []string{"home", "category", "target", "review", "trust", "privacy", "terms", "notfound"} {
 		t, err := template.New("layout.html").Funcs(funcs).
 			ParseFS(templateFS, "templates/layout.html", "templates/partials.html", "templates/"+name+".html")
 		if err != nil {
@@ -144,6 +145,7 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /og/t/{file}", h.placePreview)
 	mux.HandleFunc("GET /trust", h.trust)
 	mux.HandleFunc("GET /privacy", h.privacy)
+	mux.HandleFunc("GET /terms", h.terms)
 	mux.HandleFunc("GET /banner/dismiss", h.dismissBanner)
 	mux.HandleFunc("GET /.well-known/assetlinks.json", h.assetLinks)
 	mux.HandleFunc("GET /robots.txt", h.robots)
@@ -542,7 +544,9 @@ func (h *Handler) trust(w http.ResponseWriter, r *http.Request) {
 
 // ---- privacy notice ----
 
-type privacyPage struct {
+// legalPage is the privacy notice and the terms: dated sections of prose
+// with a contact line.
+type legalPage struct {
 	base
 	Updated  string
 	Contact  string
@@ -550,7 +554,7 @@ type privacyPage struct {
 }
 
 func (h *Handler) privacy(w http.ResponseWriter, r *http.Request) {
-	p := privacyPage{base: h.newBase(r, "/privacy"), Contact: h.cfg.PrivacyContact}
+	p := legalPage{base: h.newBase(r, "/privacy"), Contact: h.cfg.PrivacyContact}
 	p.Title = p.T("privacy.title")
 	p.Description = p.T("privacy.intro")
 	updated, _ := time.Parse(time.DateOnly, users.PrivacyNoticeVersion)
@@ -561,6 +565,54 @@ func (h *Handler) privacy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.render(w, r, "privacy", http.StatusOK, p)
+}
+
+// ---- terms of service ----
+
+func (h *Handler) terms(w http.ResponseWriter, r *http.Request) {
+	p := legalPage{base: h.newBase(r, "/terms"), Contact: h.cfg.PrivacyContact}
+	p.Title = p.T("terms.title")
+	p.Description = p.T("terms.intro")
+	updated, _ := time.Parse(time.DateOnly, users.TermsVersion)
+	p.Updated = formatDate(p.Lang, updated)
+	raw, _ := json.Marshal(h.dicts[p.Lang].lookup("terms.sections"))
+	var sections []struct {
+		Title      string           `json:"title"`
+		Paragraphs []termsParagraph `json:"paragraphs"`
+	}
+	if err := json.Unmarshal(raw, &sections); err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	for _, s := range sections {
+		out := trustSection{Title: s.Title}
+		for _, para := range s.Paragraphs {
+			// Sentences that send people to write to us only make sense
+			// when there is an address to write to.
+			if para.If == "contact" && p.Contact == "" {
+				continue
+			}
+			out.Paragraphs = append(out.Paragraphs, para.Text)
+		}
+		p.Sections = append(p.Sections, out)
+	}
+	h.render(w, r, "terms", http.StatusOK, p)
+}
+
+// termsParagraph is a paragraph of the terms: a plain string, or
+// {"text": ..., "if": "contact"} for one shown only when a contact address
+// is configured.
+type termsParagraph struct {
+	Text string `json:"text"`
+	If   string `json:"if"`
+}
+
+func (t *termsParagraph) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && b[0] == '"' {
+		return json.Unmarshal(b, &t.Text)
+	}
+	type plain termsParagraph
+	return json.Unmarshal(b, (*plain)(t))
 }
 
 // ---- app links ----

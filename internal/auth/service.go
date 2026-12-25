@@ -100,6 +100,9 @@ type RegisterInput struct {
 	// PrivacyNoticeVersion is the privacy notice the person accepted; it
 	// must be the current one.
 	PrivacyNoticeVersion string
+	// TermsVersion is the terms of service the person accepted; it must be
+	// the current one.
+	TermsVersion string
 }
 
 // Register creates the account, sends a verification code when a provider is
@@ -136,6 +139,10 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, deviceInfo str
 		return users.User{}, TokenPair{}, web.ErrValidation("invalid registration").
 			WithDetail("privacy_notice_version", "accept the current privacy notice ("+users.PrivacyNoticeVersion+")")
 	}
+	if in.TermsVersion != users.TermsVersion {
+		return users.User{}, TokenPair{}, web.ErrValidation("invalid registration").
+			WithDetail("terms_version", "accept the current terms of service ("+users.TermsVersion+")")
+	}
 
 	hash, err := s.hasher.Hash(in.Password)
 	if err != nil {
@@ -153,6 +160,8 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, deviceInfo str
 
 		PrivacyNoticeVersion: in.PrivacyNoticeVersion,
 		PrivacyAcceptedAt:    &accepted,
+		TermsVersion:         in.TermsVersion,
+		TermsAcceptedAt:      &accepted,
 	}
 	if err := s.usersRepo.Create(ctx, u); err != nil {
 		if errors.Is(err, users.ErrDuplicate) {

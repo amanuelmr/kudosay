@@ -19,6 +19,11 @@ import (
 // whenever the notice changes in substance.
 const PrivacyNoticeVersion = "2026-10-13"
 
+// TermsVersion dates the terms of service served at /terms. Accounts record
+// the version they accepted, as for the privacy notice; change it whenever
+// the terms change in substance.
+const TermsVersion = "2026-12-25"
+
 // Account statuses.
 const (
 	StatusActive      = "active"
@@ -47,8 +52,12 @@ type User struct {
 	// accounts created before there was one.
 	PrivacyNoticeVersion string
 	PrivacyAcceptedAt    *time.Time
-	CreatedAt            time.Time
-	UpdatedAt            time.Time
+	// TermsVersion is the terms of service the account accepted; "" for
+	// accounts created before there were any.
+	TermsVersion    string
+	TermsAcceptedAt *time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 }
 
 // Verified reports whether at least one contact channel is verified.

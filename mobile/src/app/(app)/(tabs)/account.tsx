@@ -19,9 +19,9 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useAcceptPrivacyNotice, useProfile, useUpdateProfile } from '@/features/profile/queries';
-import { needsPrivacyConsent } from '@/features/privacy/consent';
-import { openPrivacyNotice } from '@/features/privacy/notice';
+import { useAcceptPrivacyNotice, useAcceptTerms, useProfile, useUpdateProfile } from '@/features/profile/queries';
+import { needsConsent } from '@/features/privacy/consent';
+import { openPrivacyNotice, openTerms } from '@/features/privacy/notice';
 import { MyReviewCard } from '@/features/reviews/my-review-card';
 import { useMyReviews } from '@/features/reviews/queries';
 import { formatMonthYear } from '@/lib/format';
@@ -106,9 +106,16 @@ function SignedInAccount() {
           ListHeaderComponent={
             <View style={styles.header}>
               <ProfileHeader profile={profile} />
-              {profile.data?.privacy_notice && needsPrivacyConsent(profile.data.privacy_notice) ? (
-                <PrivacyPrompt version={profile.data.privacy_notice.current_version} />
-              ) : null}
+              <ConsentPrompt
+                privacyVersion={
+                  profile.data?.privacy_notice && needsConsent(profile.data.privacy_notice)
+                    ? profile.data.privacy_notice.current_version
+                    : undefined
+                }
+                termsVersion={
+                  profile.data?.terms && needsConsent(profile.data.terms) ? profile.data.terms.current_version : undefined
+                }
+              />
               <SegmentedControl
                 accessibilityLabel={t('tabs.profile')}
                 options={[
@@ -185,12 +192,36 @@ function ProfileHeader({ profile }: { profile: ReturnType<typeof useProfile> }) 
   );
 }
 
-// Accounts created before the privacy notice existed (or before it last
-// changed) are asked to read and accept it.
-function PrivacyPrompt({ version }: { version: string }) {
+// Accounts created before the privacy notice or the terms existed (or before
+// they last changed) are asked to read and accept whichever is new to them.
+function ConsentPrompt({ privacyVersion, termsVersion }: { privacyVersion?: string; termsVersion?: string }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
-  const accept = useAcceptPrivacyNotice();
+  const acceptPrivacy = useAcceptPrivacyNotice();
+  const acceptTerms = useAcceptTerms();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (!privacyVersion && !termsVersion) return null;
+
+  async function accept() {
+    setPending(true);
+    setFailed(false);
+    try {
+      if (privacyVersion) await acceptPrivacy.mutateAsync(privacyVersion);
+      if (termsVersion) await acceptTerms.mutateAsync(termsVersion);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const message =
+    privacyVersion && termsVersion
+      ? t('account.consentPrompt')
+      : privacyVersion
+        ? t('account.privacyPrompt')
+        : t('account.termsPrompt');
   return (
     <Card style={styles.prompt}>
       <View style={styles.promptHeader}>
@@ -198,27 +229,37 @@ function PrivacyPrompt({ version }: { version: string }) {
           <Icon name="shield" size={18} color="onPrimaryContainer" />
         </View>
         <ThemedText type="small" style={styles.promptText}>
-          {t('account.privacyPrompt')}
+          {message}
         </ThemedText>
       </View>
       <View style={styles.promptActions}>
         <Button
           title={t('account.privacyAccept')}
           size="medium"
-          onPress={() => accept.mutate(version)}
-          loading={accept.isPending}
+          onPress={() => void accept()}
+          loading={pending}
         />
-        {accept.isError ? (
+        {failed ? (
           <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
             {t('errors.generic')}
           </ThemedText>
         ) : null}
-        <Button
-          title={t('data.readNotice')}
-          variant="secondary"
-          size="medium"
-          onPress={() => void openPrivacyNotice(i18n.language)}
-        />
+        {termsVersion ? (
+          <Button
+            title={t('auth.readTerms')}
+            variant="secondary"
+            size="medium"
+            onPress={() => void openTerms(i18n.language)}
+          />
+        ) : null}
+        {privacyVersion ? (
+          <Button
+            title={t('data.readNotice')}
+            variant="secondary"
+            size="medium"
+            onPress={() => void openPrivacyNotice(i18n.language)}
+          />
+        ) : null}
       </View>
     </Card>
   );
@@ -231,7 +272,7 @@ function Settings({
   onChangeLanguage: (language: AppLanguage) => void;
   emailVerified?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { logout, logoutAll } = useAuth();
   return (
     <View style={styles.groups}>
@@ -247,6 +288,7 @@ function Settings({
         />
         <ListRow icon="smartphone" label={t('auth.devicesLink')} onPress={() => router.push('/sessions')} divided />
         <ListRow icon="database" label={t('nav.yourData')} onPress={() => router.push('/your-data')} divided />
+        <ListRow icon="file" label={t('nav.terms')} onPress={() => void openTerms(i18n.language)} divided />
       </Group>
       <Preferences onChangeLanguage={onChangeLanguage} />
       <Group>

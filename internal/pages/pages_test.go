@@ -98,6 +98,69 @@ func TestTrustCenterRendersInBothLanguages(t *testing.T) {
 	assert.Contains(t, am.Body.String(), "የሚያዩት ደረጃ በጭራሽ አይስተካከልም")
 }
 
+func TestTermsRenderInBothLanguages(t *testing.T) {
+	_, mux := newTestHandler(t, Config{BaseURL: "https://kudosay.example", PrivacyContact: "hello@kudosay.example"})
+
+	en := get(mux, "/terms")
+	require.Equal(t, http.StatusOK, en.Code)
+	body := en.Body.String()
+	assert.Contains(t, body, `<h1 class="ph1">Terms of service</h1>`)
+	assert.Contains(t, body, "Last updated Dec 25, 2026.")
+	assert.Contains(t, body, "Honest reviews")
+	assert.Contains(t, body, "hello@kudosay.example", "questions go to the configured contact, as on /privacy")
+	assert.Contains(t, body, `<link rel="canonical" href="https://kudosay.example/terms">`)
+	assert.Contains(t, body, `<a href="#t1">`, "the table of contents links to its sections")
+	assert.Contains(t, body, `id="t1"`)
+
+	am := get(mux, "/terms?lang=am").Body.String()
+	assert.Contains(t, am, `<html lang="am">`)
+	assert.Contains(t, am, `<h1 class="ph1">የአገልግሎት ውል</h1>`)
+	assert.Contains(t, am, "መጨረሻ የተሻሻለው 2026-12-25።")
+
+	assert.Contains(t, body, "write to us at the address below", "with an address, appeals and disputes go to it")
+	assert.NotContains(t, body, "verified label", "moderators never take verification away")
+
+	_, noContact := newTestHandler(t, Config{})
+	without := get(noContact, "/terms").Body.String()
+	assert.Contains(t, without, "use Report in the app", "without an address, the app is the way in")
+	assert.NotContains(t, without, "write to us", "no promise of a channel that doesn't exist")
+	assert.Contains(t, without, "competent courts of Ethiopia", "the rest of the paragraph-level text stays")
+	assert.NotContains(t, get(noContact, "/terms?lang=am").Body.String(), "ከታች ባለው አድራሻ")
+}
+
+func TestTermsParagraphConditionsAreKnown(t *testing.T) {
+	// A mistyped "if" would silently show a paragraph that should be
+	// conditional, so only the conditions the handler knows are allowed.
+	dicts, err := loadDictionaries()
+	require.NoError(t, err)
+	for _, lang := range []string{"en", "am"} {
+		raw, err := json.Marshal(dicts[lang].lookup("terms.sections"))
+		require.NoError(t, err)
+		var sections []struct {
+			Paragraphs []termsParagraph `json:"paragraphs"`
+		}
+		require.NoError(t, json.Unmarshal(raw, &sections), lang)
+		require.NotEmpty(t, sections, lang)
+		for _, s := range sections {
+			for _, p := range s.Paragraphs {
+				assert.NotEmpty(t, p.Text, lang)
+				assert.Contains(t, []string{"", "contact"}, p.If, "%s: %q", lang, p.Text)
+			}
+		}
+	}
+}
+
+func TestFooterLinksPrivacyAndTerms(t *testing.T) {
+	_, mux := newTestHandler(t, Config{})
+	for _, path := range []string{"/trust", "/privacy", "/terms"} {
+		body := get(mux, path).Body.String()
+		assert.Contains(t, body, `<a href="/privacy">Privacy</a>`, path)
+		assert.Contains(t, body, `<a href="/terms">Terms</a>`, path)
+	}
+	am := get(mux, "/trust?lang=am").Body.String()
+	assert.Contains(t, am, `<a href="/terms?lang=am">የአገልግሎት ውል</a>`)
+}
+
 func TestPageHeadersReplaceTheAPIDefaults(t *testing.T) {
 	_, mux := newTestHandler(t, Config{StoragePublicBaseURL: "https://cdn.example/public"})
 
@@ -119,7 +182,7 @@ func TestPageHeadersReplaceTheAPIDefaults(t *testing.T) {
 func TestNoInlineStylesOrScripts(t *testing.T) {
 	// The CSP blocks both; this catches a template reintroducing them. The
 	// one script tag allowed is JSON-LD, a data block browsers never run.
-	for _, name := range []string{"layout", "partials", "home", "category", "target", "review", "trust", "privacy", "notfound"} {
+	for _, name := range []string{"layout", "partials", "home", "category", "target", "review", "trust", "privacy", "terms", "notfound"} {
 		raw, err := templateFS.ReadFile("templates/" + name + ".html")
 		require.NoError(t, err)
 		assert.NotContains(t, string(raw), "style=", name)
@@ -285,6 +348,7 @@ func TestRobotsAndFavicon(t *testing.T) {
 	assert.True(t, strings.HasPrefix(robots.Header().Get("Content-Type"), "text/plain"))
 	assert.Contains(t, robots.Body.String(), "Allow: /t/")
 	assert.Contains(t, robots.Body.String(), "Allow: /c/")
+	assert.Contains(t, robots.Body.String(), "Allow: /terms")
 	assert.Contains(t, robots.Body.String(), "Disallow: /api/")
 	assert.NotContains(t, robots.Body.String(), "Sitemap:", "no absolute URL without a base URL")
 

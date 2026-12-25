@@ -37,7 +37,8 @@
     "locations": "Locations",
     "reportReview": "Report review",
     "addPlace": "Add a place",
-    "yourData": "Your data and privacy"
+    "yourData": "Your data and privacy",
+    "terms": "Terms of service"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -51,9 +52,10 @@
     "noAccountPrompt": "New to Kudosay?",
     "createOne": "Create an account",
     "haveAccountPrompt": "Already have an account?",
-    "acceptPrivacy": "I have read and accept the privacy notice",
+    "acceptTermsAndPrivacy": "I’m 18 or older and I accept the terms of service and privacy notice",
     "readPrivacy": "Read the privacy notice",
-    "privacyUnavailable": "Couldn’t reach Kudosay to load the privacy notice. Check your connection and try again.",
+    "readTerms": "Read the terms of service",
+    "privacyUnavailable": "Couldn’t reach Kudosay to load the terms and privacy notice. Check your connection and try again.",
     "createAccountTitle": "Create your account",
     "createAccountBody": "Share what you tried, so others can choose well.",
     "name": "Name",
@@ -358,6 +360,8 @@
     "noReviewsBody": "Reviews you write show up here, where you can edit them or add proof.",
     "findAPlace": "Find a place",
     "privacyPrompt": "Please read Kudosay's privacy notice, which describes what it does with your data, and accept it.",
+    "termsPrompt": "Please read Kudosay's terms of service, the rules for using it, and accept them.",
+    "consentPrompt": "Please read Kudosay's terms of service and privacy notice, and accept them.",
     "privacyAccept": "I accept",
     "signedOutTitle": "Your reviews, in one place",
     "groupAccount": "Account",

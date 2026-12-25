@@ -19,6 +19,8 @@ export type RegisterInput = {
   preferredLanguage?: components['schemas']['Language'];
   // The privacy notice version the person was shown and accepted.
   privacyNoticeVersion: string;
+  // The terms of service version the person was shown and accepted.
+  termsVersion: string;
 };
 
 type AuthStatus = 'loading' | 'signedIn' | 'signedOut';
@@ -90,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password: input.password,
         preferred_language: input.preferredLanguage,
         privacy_notice_version: input.privacyNoticeVersion,
+        terms_version: input.termsVersion,
       },
     });
     const { data } = unwrap(result);
