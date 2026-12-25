@@ -91,7 +91,7 @@ services:
         sync: false
 
       # The web pages' "Download for Android" link (the APK; falls back to
-      # APP_ANDROID_STORE_URL), its size for the button ("35 MB"), and where
+      # APP_ANDROID_STORE_URL), its size for the button ("27 MB"), and where
       # iPhone users ask for an invite. No Android URL, no download prompts.
       - key: APP_ANDROID_DOWNLOAD_URL
         sync: false

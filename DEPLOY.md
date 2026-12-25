@@ -118,9 +118,11 @@ until its variables are set.
 - **App downloads on the web pages**: `APP_ANDROID_DOWNLOAD_URL` is where
   "Download for Android" points — the APK, since the app isn't in a store
   (it falls back to `APP_ANDROID_STORE_URL`). `APP_ANDROID_DOWNLOAD_SIZE`
-  is shown on the button (`35 MB`). `APP_IOS_INVITE_URL` is where iPhone
-  users ask for an invite; without it the pages say iPhone is by invite,
-  with no link. With no Android URL the pages show no download prompts.
+  is shown on the button (`27 MB` for 1.0.0). How to build, publish and
+  measure that APK: `mobile/RELEASE.md`, "The website download".
+  `APP_IOS_INVITE_URL` is where iPhone users ask for an invite; without it
+  the pages say iPhone is by invite, with no link. With no Android URL the
+  pages show no download prompts.
 - **App Links**: `ANDROID_CERT_SHA256` — the signing certificate fingerprint
   from EAS (`mobile/RELEASE.md`). Until it's set,
   `/.well-known/assetlinks.json` is a 404 and shared links open in the
