@@ -33,6 +33,9 @@ type Response struct {
 	// PrivacyNoticeVersion is the current privacy notice, which registration
 	// must accept. Here because the app fetches this before anyone signs in.
 	PrivacyNoticeVersion string `json:"privacy_notice_version"`
+	// TermsVersion is the current terms of service, which registration must
+	// accept too.
+	TermsVersion string `json:"terms_version"`
 }
 
 func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
@@ -55,6 +58,7 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 		StoreURL:         gate.StoreURL,
 
 		PrivacyNoticeVersion: users.PrivacyNoticeVersion,
+		TermsVersion:         users.TermsVersion,
 	}
 
 	if current := q.Get("version"); current != "" {

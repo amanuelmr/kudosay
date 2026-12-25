@@ -94,7 +94,7 @@ Changing any of these triggers a redeploy.
 
 ### Optional: privacy contact
 
-`PRIVACY_CONTACT_EMAIL` puts an address for data requests on `/privacy`.
+`PRIVACY_CONTACT_EMAIL` puts an address for data requests on `/privacy`, and for appeals and disputes on `/terms`.
 Without it, the page points people to the app's own Download my data and
 Delete account. If a breach happens, follow `docs/incident-response.md`.
 

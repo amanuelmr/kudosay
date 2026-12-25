@@ -274,7 +274,7 @@
     "intro": "The rules for using Kudosay, in plain language: what you can expect from us, what we expect from you, and what happens when something goes wrong.",
     "updated": "Last updated {{date}}.",
     "contact": "Questions about these terms: {{email}}.",
-    "contactInApp": "Questions about these terms, or something you want a moderator to look at: use Report in the app.",
+    "contactInApp": "To flag a review or a place for a moderator, use Report in the app.",
     "sections": [
       {
         "title": "What Kudosay is",
@@ -288,7 +288,7 @@
         "title": "Your account",
         "paragraphs": [
           "You must be at least 18 years old to create an account.",
-          "Use an email address that is yours, and keep your password to yourself. You are responsible for what is posted from your account. If you think someone else is using it, change your password and use “Sign out everywhere” in the app.",
+          "Use an email address or phone number that is yours, and keep your password to yourself. You are responsible for what is posted from your account. If you think someone else is using it, change your password and use “Sign out everywhere” in the app.",
           "One person, one account. Don't create extra accounts to review a place more than once, to vote for your own reviews, or to get around a moderator's decision.",
           "Your display name is public. Don't use someone else's name, or a name meant to mislead people about who you are."
         ]
@@ -297,7 +297,7 @@
         "title": "What you post stays yours",
         "paragraphs": [
           "You own the reviews, ratings, photos and other content you post. By posting it, you give Kudosay a free, non-exclusive, worldwide permission to store, display, format, translate and share it on Kudosay's website and app, and in links and previews of them, for as long as it is on Kudosay. We don't sell your content.",
-          "You can edit or remove your reviews at any time. If you delete your account, your reviews and ratings stay, shown as by a “Former member”, as the privacy notice explains, and this permission continues for them. If you want a review gone, remove it before deleting your account.",
+          "You can edit or remove your reviews at any time. If you delete your account, your photos are deleted, but your reviews and ratings stay, shown as by a “Former member”, as the privacy notice explains, and this permission continues for them. If you want a review gone, remove it before deleting your account.",
           "Only post what you have the right to post: your own words and your own photos. Receipts and other proof you send for verification stay private and are used only to check your review."
         ]
       },
@@ -330,8 +330,16 @@
         "title": "Reports and removal",
         "paragraphs": [
           "Anyone can report a review they believe breaks these rules, using Report in the app. A report never hides a review by itself: a moderator decides, and every decision is recorded.",
-          "A moderator may hide or remove content that breaks these terms or the law, and may take the verified label off a review whose proof turns out to be false. If we hide your review and you think we got it wrong, contact us and we will look at it again.",
-          "If you believe something on Kudosay is unlawful, for example that it infringes your rights or is defamatory, report it in the app or contact us, saying which content it is and why. We will review it and act as Ethiopian law requires."
+          "A moderator may hide or remove content that breaks these terms or the law, including a review whose proof turns out to be false.",
+          {
+            "text": "If we hide your review and you think we got it wrong, write to us at the address below and we will look at it again.",
+            "if": "contact"
+          },
+          "If you believe a review or a place on Kudosay is unlawful, for example that it infringes your rights or is defamatory, report it with Report in the app and choose the closest reason. We will review it and act as Ethiopian law requires.",
+          {
+            "text": "You can also write to us at the address below, saying which content it is and why.",
+            "if": "contact"
+          }
         ]
       },
       {
@@ -358,7 +366,12 @@
       {
         "title": "Which law applies",
         "paragraphs": [
-          "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia. If there is a dispute, please contact us first; most problems can be sorted out directly. If not, it goes to the competent courts of Ethiopia.",
+          "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia.",
+          {
+            "text": "If you have a dispute with us, please write to us first at the address below; most problems can be sorted out directly.",
+            "if": "contact"
+          },
+          "Disputes that can't be settled go to the competent courts of Ethiopia.",
           "If the English and Amharic versions of these terms differ, the English version applies."
         ]
       },

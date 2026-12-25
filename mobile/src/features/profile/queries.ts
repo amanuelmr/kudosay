@@ -36,3 +36,15 @@ export function useAcceptPrivacyNotice() {
     },
   });
 }
+
+/** Accepts the terms of service the server currently serves. */
+export function useAcceptTerms() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (version: string) =>
+      unwrap(await apiClient.POST('/api/v1/users/me/terms-consent', { body: { version } })).data,
+    onSuccess: (profile) => {
+      queryClient.setQueryData(['users', 'me'], profile);
+    },
+  });
+}

@@ -21,6 +21,7 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/v1/users/me", web.RequireAuth(http.HandlerFunc(h.getMe)))
 	mux.Handle("PATCH /api/v1/users/me", web.RequireAuth(http.HandlerFunc(h.updateMe)))
 	mux.Handle("POST /api/v1/users/me/privacy-consent", web.RequireAuth(http.HandlerFunc(h.acceptPrivacy)))
+	mux.Handle("POST /api/v1/users/me/terms-consent", web.RequireAuth(http.HandlerFunc(h.acceptTerms)))
 }
 
 // ProfileResponse is the caller's own profile. Email/phone are shown only to
@@ -39,10 +40,14 @@ type ProfileResponse struct {
 	CreatedAt         time.Time `json:"created_at"`
 	// PrivacyNotice says which privacy notice the user accepted and which
 	// is current; the app asks again when they differ.
-	PrivacyNotice privacyNoticeStatus `json:"privacy_notice"`
+	PrivacyNotice consentStatus `json:"privacy_notice"`
+	// Terms is the same for the terms of service.
+	Terms consentStatus `json:"terms"`
 }
 
-type privacyNoticeStatus struct {
+// consentStatus is which version of a document the user accepted, and which
+// is current.
+type consentStatus struct {
 	Accepted   string     `json:"accepted_version,omitempty"`
 	AcceptedAt *time.Time `json:"accepted_at,omitempty"`
 	Current    string     `json:"current_version"`
@@ -69,15 +74,20 @@ func (h *Handler) profileResponse(r *http.Request, u User) (ProfileResponse, err
 		Roles:             roles,
 		ReviewCount:       count,
 		CreatedAt:         u.CreatedAt.UTC(),
-		PrivacyNotice: privacyNoticeStatus{
+		PrivacyNotice: consentStatus{
 			Accepted:   u.PrivacyNoticeVersion,
 			AcceptedAt: u.PrivacyAcceptedAt,
 			Current:    PrivacyNoticeVersion,
 		},
+		Terms: consentStatus{
+			Accepted:   u.TermsVersion,
+			AcceptedAt: u.TermsAcceptedAt,
+			Current:    TermsVersion,
+		},
 	}, nil
 }
 
-type acceptPrivacyRequest struct {
+type acceptConsentRequest struct {
 	Version string `json:"version"`
 }
 
@@ -86,7 +96,7 @@ type acceptPrivacyRequest struct {
 // show.
 func (h *Handler) acceptPrivacy(w http.ResponseWriter, r *http.Request) {
 	p, _ := web.PrincipalFromContext(r.Context())
-	var req acceptPrivacyRequest
+	var req acceptConsentRequest
 	if err := web.DecodeJSON(w, r, &req); err != nil {
 		web.RespondError(w, r, err)
 		return
@@ -97,6 +107,27 @@ func (h *Handler) acceptPrivacy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.repo.AcceptPrivacyNotice(r.Context(), p.UserID); err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	h.getMe(w, r)
+}
+
+// acceptTerms records consent to the current terms of service, on the same
+// rule as acceptPrivacy.
+func (h *Handler) acceptTerms(w http.ResponseWriter, r *http.Request) {
+	p, _ := web.PrincipalFromContext(r.Context())
+	var req acceptConsentRequest
+	if err := web.DecodeJSON(w, r, &req); err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	if req.Version != TermsVersion {
+		web.RespondError(w, r, web.ErrValidation("invalid consent").
+			WithDetail("version", "must be the current terms of service version, "+TermsVersion))
+		return
+	}
+	if err := h.repo.AcceptTerms(r.Context(), p.UserID); err != nil {
 		web.RespondError(w, r, err)
 		return
 	}

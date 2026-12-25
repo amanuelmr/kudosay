@@ -117,8 +117,15 @@ func TestTermsRenderInBothLanguages(t *testing.T) {
 	assert.Contains(t, am, `<h1 class="ph1">የአገልግሎት ውል</h1>`)
 	assert.Contains(t, am, "መጨረሻ የተሻሻለው 2026-12-25።")
 
+	assert.Contains(t, body, "write to us at the address below", "with an address, appeals and disputes go to it")
+	assert.NotContains(t, body, "verified label", "moderators never take verification away")
+
 	_, noContact := newTestHandler(t, Config{})
-	assert.Contains(t, get(noContact, "/terms").Body.String(), "use Report in the app", "without an address, the app is the way in")
+	without := get(noContact, "/terms").Body.String()
+	assert.Contains(t, without, "use Report in the app", "without an address, the app is the way in")
+	assert.NotContains(t, without, "write to us", "no promise of a channel that doesn't exist")
+	assert.Contains(t, without, "competent courts of Ethiopia", "the rest of the paragraph-level text stays")
+	assert.NotContains(t, get(noContact, "/terms?lang=am").Body.String(), "ከታች ባለው አድራሻ")
 }
 
 func TestFooterLinksPrivacyAndTerms(t *testing.T) {

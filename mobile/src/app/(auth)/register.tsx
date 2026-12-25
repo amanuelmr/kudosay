@@ -45,11 +45,12 @@ export default function RegisterScreen() {
     setError(undefined);
     setSubmitting(true);
     try {
-      // The server publishes which notice is current; accepting is
-      // accepting that version (the page the link opens).
-      const privacyNoticeVersion =
-        versionGate.data?.privacy_notice_version ?? (await versionGate.refetch()).data?.privacy_notice_version;
-      if (!privacyNoticeVersion) {
+      // The server publishes which notice and terms are current; accepting is
+      // accepting those versions (the pages the links open).
+      const gate = versionGate.data ?? (await versionGate.refetch()).data;
+      const privacyNoticeVersion = gate?.privacy_notice_version;
+      const termsVersion = gate?.terms_version;
+      if (!privacyNoticeVersion || !termsVersion) {
         setError(t('auth.privacyUnavailable'));
         return;
       }
@@ -57,7 +58,13 @@ export default function RegisterScreen() {
       // verification isn't required to read or write, per
       // docs/mobile-plan.md §4.1) — the auth guard in the root layout takes
       // over navigation into the app from here.
-      await register({ displayName: displayName.trim(), email: email.trim(), password, privacyNoticeVersion });
+      await register({
+        displayName: displayName.trim(),
+        email: email.trim(),
+        password,
+        privacyNoticeVersion,
+        termsVersion,
+      });
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
@@ -123,7 +130,7 @@ export default function RegisterScreen() {
           }}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: acceptedPrivacy }}
-          accessibilityLabel={t('auth.acceptPrivacy')}
+          accessibilityLabel={t('auth.acceptTermsAndPrivacy')}
           style={({ pressed }) => [styles.consentRow, pressed && styles.pressed]}>
           <View
             style={[
@@ -135,7 +142,7 @@ export default function RegisterScreen() {
             {acceptedPrivacy ? <Icon name="check" size={16} color="onSelected" strokeWidth={3} /> : null}
           </View>
           <ThemedText type="small" style={styles.consentText}>
-            {t('auth.acceptPrivacy')}
+            {t('auth.acceptTermsAndPrivacy')}
           </ThemedText>
         </Pressable>
         <AuthLink

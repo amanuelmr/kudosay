@@ -27,13 +27,14 @@ func NewRepo(pool *pgxpool.Pool) *Repo { return &Repo{pool: pool} }
 
 const userColumns = `id, display_name, coalesce(email, ''), coalesce(phone, ''), coalesce(password_hash, ''),
 	status, email_verified_at, phone_verified_at, preferred_language,
-	coalesce(privacy_notice_version, ''), privacy_accepted_at, created_at, updated_at`
+	coalesce(privacy_notice_version, ''), privacy_accepted_at,
+	coalesce(terms_version, ''), terms_accepted_at, created_at, updated_at`
 
 func scanUser(row pgx.Row) (User, error) {
 	var u User
 	err := row.Scan(&u.ID, &u.DisplayName, &u.Email, &u.Phone, &u.PasswordHash,
 		&u.Status, &u.EmailVerifiedAt, &u.PhoneVerifiedAt, &u.PreferredLanguage,
-		&u.PrivacyNoticeVersion, &u.PrivacyAcceptedAt, &u.CreatedAt, &u.UpdatedAt)
+		&u.PrivacyNoticeVersion, &u.PrivacyAcceptedAt, &u.TermsVersion, &u.TermsAcceptedAt, &u.CreatedAt, &u.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return User{}, ErrNotFound
 	}
@@ -47,10 +48,10 @@ func scanUser(row pgx.Row) (User, error) {
 func (r *Repo) Create(ctx context.Context, u User) error {
 	_, err := r.pool.Exec(ctx, `
 		INSERT INTO users (id, display_name, email, phone, password_hash, status, preferred_language,
-			privacy_notice_version, privacy_accepted_at)
-		VALUES ($1, $2, nullif($3, ''), nullif($4, ''), nullif($5, ''), $6, $7, nullif($8, ''), $9)`,
+			privacy_notice_version, privacy_accepted_at, terms_version, terms_accepted_at)
+		VALUES ($1, $2, nullif($3, ''), nullif($4, ''), nullif($5, ''), $6, $7, nullif($8, ''), $9, nullif($10, ''), $11)`,
 		u.ID, u.DisplayName, u.Email, u.Phone, u.PasswordHash, u.Status, u.PreferredLanguage,
-		u.PrivacyNoticeVersion, u.PrivacyAcceptedAt)
+		u.PrivacyNoticeVersion, u.PrivacyAcceptedAt, u.TermsVersion, u.TermsAcceptedAt)
 	if isUniqueViolation(err) {
 		return ErrDuplicate
 	}
@@ -190,6 +191,17 @@ func (r *Repo) AcceptPrivacyNotice(ctx context.Context, id uuid.UUID) error {
 		id, PrivacyNoticeVersion)
 	if err != nil {
 		return fmt.Errorf("recording privacy consent: %w", err)
+	}
+	return nil
+}
+
+// AcceptTerms records that the user accepted the current terms of service.
+func (r *Repo) AcceptTerms(ctx context.Context, id uuid.UUID) error {
+	_, err := r.pool.Exec(ctx, `
+		UPDATE users SET terms_version = $2, terms_accepted_at = now() WHERE id = $1`,
+		id, TermsVersion)
+	if err != nil {
+		return fmt.Errorf("recording terms consent: %w", err)
 	}
 	return nil
 }

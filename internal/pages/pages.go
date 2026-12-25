@@ -569,22 +569,50 @@ func (h *Handler) privacy(w http.ResponseWriter, r *http.Request) {
 
 // ---- terms of service ----
 
-// TermsVersion dates the terms served at /terms; change it whenever they
-// change in substance.
-const TermsVersion = "2026-12-25"
-
 func (h *Handler) terms(w http.ResponseWriter, r *http.Request) {
 	p := legalPage{base: h.newBase(r, "/terms"), Contact: h.cfg.PrivacyContact}
 	p.Title = p.T("terms.title")
 	p.Description = p.T("terms.intro")
-	updated, _ := time.Parse(time.DateOnly, TermsVersion)
+	updated, _ := time.Parse(time.DateOnly, users.TermsVersion)
 	p.Updated = formatDate(p.Lang, updated)
 	raw, _ := json.Marshal(h.dicts[p.Lang].lookup("terms.sections"))
-	if err := json.Unmarshal(raw, &p.Sections); err != nil {
+	var sections []struct {
+		Title      string           `json:"title"`
+		Paragraphs []termsParagraph `json:"paragraphs"`
+	}
+	if err := json.Unmarshal(raw, &sections); err != nil {
 		h.fail(w, r, err)
 		return
 	}
+	for _, s := range sections {
+		out := trustSection{Title: s.Title}
+		for _, para := range s.Paragraphs {
+			// Sentences that send people to write to us only make sense
+			// when there is an address to write to.
+			if para.If == "contact" && p.Contact == "" {
+				continue
+			}
+			out.Paragraphs = append(out.Paragraphs, para.Text)
+		}
+		p.Sections = append(p.Sections, out)
+	}
 	h.render(w, r, "terms", http.StatusOK, p)
+}
+
+// termsParagraph is a paragraph of the terms: a plain string, or
+// {"text": ..., "if": "contact"} for one shown only when a contact address
+// is configured.
+type termsParagraph struct {
+	Text string `json:"text"`
+	If   string `json:"if"`
+}
+
+func (t *termsParagraph) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && b[0] == '"' {
+		return json.Unmarshal(b, &t.Text)
+	}
+	type plain termsParagraph
+	return json.Unmarshal(b, (*plain)(t))
 }
 
 // ---- app links ----

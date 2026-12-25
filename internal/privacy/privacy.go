@@ -352,6 +352,8 @@ func (s *Service) Export(ctx context.Context, userID uuid.UUID) (DataExport, err
 			'id', id, 'display_name', display_name, 'email', email, 'phone', phone,
 			'status', status, 'email_verified_at', email_verified_at,
 			'phone_verified_at', phone_verified_at, 'preferred_language', preferred_language,
+			'privacy_notice_version', privacy_notice_version, 'privacy_accepted_at', privacy_accepted_at,
+			'terms_version', terms_version, 'terms_accepted_at', terms_accepted_at,
 			'created_at', created_at, 'updated_at', updated_at) FROM users WHERE id = $1`, nil},
 		{"roles", &out.Roles, `SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.role), '[]'::jsonb)
 			FROM (SELECT role, granted_at FROM user_roles WHERE user_id = $1) x`, nil},

@@ -152,6 +152,7 @@ func (a *testAPI) register(name string) testUser {
 		"email":                  email,
 		"password":               "password123",
 		"privacy_notice_version": users.PrivacyNoticeVersion,
+		"terms_version":          users.TermsVersion,
 	}, "")
 	require.Equal(a.t, http.StatusCreated, status, "register: %v", res)
 	d := data(res)
