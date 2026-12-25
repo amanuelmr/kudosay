@@ -128,6 +128,28 @@ func TestTermsRenderInBothLanguages(t *testing.T) {
 	assert.NotContains(t, get(noContact, "/terms?lang=am").Body.String(), "ከታች ባለው አድራሻ")
 }
 
+func TestTermsParagraphConditionsAreKnown(t *testing.T) {
+	// A mistyped "if" would silently show a paragraph that should be
+	// conditional, so only the conditions the handler knows are allowed.
+	dicts, err := loadDictionaries()
+	require.NoError(t, err)
+	for _, lang := range []string{"en", "am"} {
+		raw, err := json.Marshal(dicts[lang].lookup("terms.sections"))
+		require.NoError(t, err)
+		var sections []struct {
+			Paragraphs []termsParagraph `json:"paragraphs"`
+		}
+		require.NoError(t, json.Unmarshal(raw, &sections), lang)
+		require.NotEmpty(t, sections, lang)
+		for _, s := range sections {
+			for _, p := range s.Paragraphs {
+				assert.NotEmpty(t, p.Text, lang)
+				assert.Contains(t, []string{"", "contact"}, p.If, "%s: %q", lang, p.Text)
+			}
+		}
+	}
+}
+
 func TestFooterLinksPrivacyAndTerms(t *testing.T) {
 	_, mux := newTestHandler(t, Config{})
 	for _, path := range []string{"/trust", "/privacy", "/terms"} {

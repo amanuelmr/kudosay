@@ -47,7 +47,8 @@ export default function RegisterScreen() {
     try {
       // The server publishes which notice and terms are current; accepting is
       // accepting those versions (the pages the links open).
-      const gate = versionGate.data ?? (await versionGate.refetch()).data;
+      let gate = versionGate.data;
+      if (!gate?.privacy_notice_version || !gate?.terms_version) gate = (await versionGate.refetch()).data;
       const privacyNoticeVersion = gate?.privacy_notice_version;
       const termsVersion = gate?.terms_version;
       if (!privacyNoticeVersion || !termsVersion) {
