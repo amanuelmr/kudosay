@@ -1,6 +1,6 @@
 import en from '@/lib/locales/en.json';
 import am from '@/lib/locales/am.json';
-import { REPORT_REASONS } from '../report-queries';
+import { PLACE_REPORT_REASONS, REPORT_REASONS } from '../report-queries';
 
 jest.mock('@/api/env', () => ({ apiBaseUrl: 'http://api.test' }));
 
@@ -24,5 +24,13 @@ it('offers every reason the API accepts, each labeled in both languages', () => 
   for (const reason of REPORT_REASONS) {
     expect(en.report.reasons).toHaveProperty(reason);
     expect(am.report.reasons).toHaveProperty(reason);
+  }
+});
+
+it('labels every reason offered for a place in both languages', () => {
+  for (const reason of PLACE_REPORT_REASONS) {
+    expect(REPORT_REASONS).toContain(reason);
+    expect(en.report.place.reasons).toHaveProperty(reason);
+    expect(am.report.place.reasons).toHaveProperty(reason);
   }
 });

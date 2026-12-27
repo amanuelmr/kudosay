@@ -1,9 +1,10 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useRequireSignIn } from '@/auth/use-require-sign-in';
 import { CachedDataBanner } from '@/components/cached-data-banner';
 import { EmptyState } from '@/components/empty-state';
 import { Card } from '@/components/card';
@@ -39,6 +40,7 @@ export default function TargetProfileScreen() {
   const { idOrSlug } = useLocalSearchParams<{ idOrSlug: string }>();
   const { t } = useTranslation();
   const theme = useTheme();
+  const requireSignIn = useRequireSignIn();
   const target = useTarget(idOrSlug);
   const categories = useCategories();
   const stats = useTargetStats(target.data?.id);
@@ -119,6 +121,18 @@ export default function TargetProfileScreen() {
               <View style={styles.top}>
                 <CachedDataBanner query={target} />
                 <PlaceHeader target={place} categoryLabel={categoryName(category)} categoryCode={category?.code} />
+                <Pressable
+                  onPress={() =>
+                    requireSignIn(() => place.id && router.push(`/target/${place.id}/report`), 'reportPlace')
+                  }
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  style={({ pressed }) => [styles.report, pressed && styles.pressed]}>
+                  <Icon name="flag" size={16} color="textSecondary" />
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {t('report.place.action')}
+                  </ThemedText>
+                </Pressable>
               </View>
 
               <View style={styles.section}>
@@ -219,6 +233,16 @@ const styles = StyleSheet.create({
   // Spaces the offline banner from the cover; nothing when there's no banner.
   top: {
     gap: Spacing.three,
+  },
+  report: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    paddingVertical: Spacing.one,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   section: {
     marginTop: Spacing.four,

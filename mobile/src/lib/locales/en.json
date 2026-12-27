@@ -35,6 +35,7 @@
     "addEvidence": "Add evidence",
     "yourBusinesses": "Your businesses",
     "locations": "Locations",
+    "reportPlace": "Report place",
     "reportReview": "Report review",
     "addPlace": "Add a place",
     "yourData": "Your data and privacy",
@@ -83,6 +84,7 @@
     "reason": {
       "writeReview": "Sign in to write your review — you’ll go straight back to it.",
       "vote": "Sign in to vote — your vote will be saved.",
+      "reportPlace": "Sign in to report this place.",
       "report": "Sign in to report this review.",
       "addPlace": "Sign in to add a place."
     }
@@ -325,6 +327,19 @@
     "edited": "Edited"
   },
   "report": {
+    "place": {
+      "action": "Report this place",
+      "heading": "What's wrong with this place?",
+      "body": "Reports are private. A moderator checks each one before anything happens to the place.",
+      "already": "You've already reported this place.",
+      "reasons": {
+        "irrelevant": "Wrong information, closed, or not a real place",
+        "duplicate": "This place is listed twice",
+        "spam": "Spam or advertising",
+        "personal_information": "Shares someone's personal information",
+        "hate_speech": "Offensive name or content"
+      }
+    },
     "body": "Reports are private. A moderator checks each one before anything happens to the review.",
     "heading": "What's wrong with this review?",
     "reasonLabel": "Reason",
