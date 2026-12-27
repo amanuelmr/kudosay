@@ -81,6 +81,17 @@ func TestNearbyRoute(t *testing.T) {
 	require.Equal(t, http.StatusOK, status)
 	assert.Equal(t, []any{}, res["data"], "nothing nearby is [], not null")
 
+	status, res = a.do("GET", "/api/v1/targets/in-bounds?min_lat=9&min_lng=38.7&max_lat=9.1&max_lng=38.8", nil, "")
+	require.Equal(t, http.StatusOK, status, "%v", res)
+	ids := []any{}
+	for _, item := range res["data"].([]any) {
+		ids = append(ids, item.(map[string]any)["id"])
+	}
+	assert.Contains(t, ids, any(id))
+
+	status, _ = a.do("GET", "/api/v1/targets/in-bounds?min_lat=0&min_lng=0&max_lat=9&max_lng=9", nil, "")
+	assert.Equal(t, http.StatusUnprocessableEntity, status, "oversized box")
+
 	for _, q := range []string{"lng=38.74", "lat=91&lng=38.74", "lat=9&lng=181", "lat=9&lng=38&radius_km=0", "lat=NaN&lng=38"} {
 		status, _ = a.do("GET", "/api/v1/targets/nearby?"+q, nil, "")
 		assert.Equal(t, http.StatusUnprocessableEntity, status, q)

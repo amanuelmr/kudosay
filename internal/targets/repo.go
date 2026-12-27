@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 
@@ -697,6 +698,44 @@ func (r *Repo) Nearby(ctx context.Context, f BrowseFilter, lat, lng, radiusKm fl
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterating nearby targets: %w", err)
+	}
+	return out, nil
+}
+
+// Bounds is a map viewport in degrees.
+type Bounds struct {
+	MinLat, MinLng, MaxLat, MaxLng float64
+}
+
+// InBounds lists published targets inside a viewport, most reviewed first so
+// that a truncated result keeps the places people know.
+func (r *Repo) InBounds(ctx context.Context, f BrowseFilter, b Bounds, limit int) ([]Target, error) {
+	var args []any
+	conds := f.where(&args)
+	n := len(args)
+	args = append(args, b.MinLat, b.MaxLat, b.MinLng, b.MaxLng, limit)
+	conds = append(conds, fmt.Sprintf(
+		"t.latitude BETWEEN $%d AND $%d AND t.longitude BETWEEN $%d AND $%d", n+1, n+2, n+3, n+4))
+
+	rows, err := r.pool.Query(ctx, `SELECT `+targetColumns+targetFrom+`
+		WHERE `+strings.Join(conds, " AND ")+`
+		ORDER BY coalesce(s.review_count, 0) DESC, t.id
+		LIMIT $`+strconv.Itoa(n+5), args...)
+	if err != nil {
+		return nil, fmt.Errorf("querying targets in bounds: %w", err)
+	}
+	defer rows.Close()
+	var out []Target
+	for rows.Next() {
+		var t Target
+		if err := rows.Scan(t.ScanFields()...); err != nil {
+			return nil, fmt.Errorf("scanning target in bounds: %w", err)
+		}
+		t.ResolveCover(r.mediaBaseURL)
+		out = append(out, t)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterating targets in bounds: %w", err)
 	}
 	return out, nil
 }

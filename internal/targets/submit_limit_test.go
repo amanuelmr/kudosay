@@ -18,7 +18,7 @@ import (
 // has no repo here, so reaching it would panic).
 func TestPlaceSubmissionsAreRateLimitedPerAccount(t *testing.T) {
 	limiter := ratelimit.NewKeyed(0, 1)
-	h := NewHandler(nil, nil, nil, limiter)
+	h := NewHandler(nil, nil, nil, limiter, nil, web.IPSource{})
 	user := uuid.New()
 	limiter.Allow("target-submit:" + user.String()) // spend this account's only token
 
@@ -32,7 +32,7 @@ func TestPlaceSubmissionsAreRateLimitedPerAccount(t *testing.T) {
 
 func TestModeratorsAreNotRateLimitedOnPlaceSubmissions(t *testing.T) {
 	limiter := ratelimit.NewKeyed(0, 1)
-	h := NewHandler(nil, nil, nil, limiter)
+	h := NewHandler(nil, nil, nil, limiter, nil, web.IPSource{})
 	mod := uuid.New()
 	limiter.Allow("target-submit:" + mod.String())
 
