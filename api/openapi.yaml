@@ -1651,6 +1651,28 @@ paths:
         '200': {description: Updated report (audited)., content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}}
         '403': {$ref: '#/components/responses/Forbidden'}
 
+  /api/v1/moderation/reviews:
+    get:
+      tags: [moderation]
+      summary: Reviews held for a decision (pending or under_review), oldest first
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Limit'}]
+      responses:
+        '200': {description: Items (null when empty)., content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /api/v1/moderation/targets:
+    get:
+      tags: [moderation]
+      summary: Places pending a decision, oldest first
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Limit'}]
+      responses:
+        '200': {description: Items (null when empty)., content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /api/v1/moderation/reviews/{id}/decision:
     post:
       tags: [moderation]

@@ -554,6 +554,30 @@ func (r *Repo) Get(ctx context.Context, reviewID uuid.UUID) (Review, error) {
 	return rv, nil
 }
 
+// ListHeld lists reviews awaiting a moderator (pending or under review),
+// oldest first. Criterion scores are left to Get.
+func (r *Repo) ListHeld(ctx context.Context, limit int) ([]Review, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT `+reviewColumns+` FROM reviews WHERE moderation_status IN ($1, $2)
+		ORDER BY created_at LIMIT $3`, StatusPending, StatusUnderReview, limit)
+	if err != nil {
+		return nil, fmt.Errorf("querying held reviews: %w", err)
+	}
+	defer rows.Close()
+	var out []Review
+	for rows.Next() {
+		rv, err := scanReview(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, rv)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterating held reviews: %w", err)
+	}
+	return out, nil
+}
+
 // SetModerationStatus transitions a review's moderation state (moderator
 // action), adjusting aggregates when the review enters or leaves the
 // published set. Returns the previous status.

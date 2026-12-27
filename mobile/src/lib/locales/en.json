@@ -41,7 +41,8 @@
     "yourData": "Your data and privacy",
     "terms": "Terms of service",
     "saved": "Saved places",
-    "claimPlace": "Claim place"
+    "claimPlace": "Claim place",
+    "moderation": "Moderation"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -715,5 +716,39 @@
       "rejected": "Not approved",
       "revoked": "Withdrawn"
     }
+  },
+  "moderation": {
+    "queues": {
+      "reports": "Open reports",
+      "places": "Pending places",
+      "reviews": "Pending reviews",
+      "claims": "Pending claims"
+    },
+    "waiting_one": "{{count}} waiting",
+    "waiting_other": "{{count}} waiting",
+    "empty": "Nothing waiting.",
+    "accessLost": "You no longer have moderator access.",
+    "ownItem": "Another moderator must decide this one.",
+    "alreadyDecided": "This has already been decided.",
+    "confirmBody": "Are you sure?",
+    "note": "Note (optional)",
+    "reason": "Reason (required to reject)",
+    "noteRequired": "Write a reason first.",
+    "done": "Done: {{action}}",
+    "review": "Review",
+    "rating": "{{rating}} of 5 stars",
+    "claimant": "Claimed by {{name}}",
+    "owners_one": "{{count}} owner already",
+    "owners_other": "{{count}} owners already",
+    "approve": "Approve",
+    "reject": "Reject",
+    "deny": "Deny",
+    "hide": "Hide content",
+    "remove": "Remove content",
+    "dismiss": "Dismiss report",
+    "suspend": "Suspend user",
+    "noPermission": "You don't have permission for this.",
+    "suspendConfirm": "This suspends the user and signs them out of every device.",
+    "rowFailed": "Couldn't load. Tap to try again."
   }
 }

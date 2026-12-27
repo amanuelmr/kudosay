@@ -286,6 +286,30 @@ func (s *Service) DecideReview(ctx context.Context, reviewID, actorID uuid.UUID,
 	return newStatus, nil
 }
 
+// PendingTargets lists places awaiting a decision, oldest first.
+func (s *Service) PendingTargets(ctx context.Context, limit int) ([]targets.Target, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT `+targets.Columns+`
+		FROM review_targets t LEFT JOIN target_rating_stats s ON s.target_id = t.id
+		WHERE t.moderation_status = $1 ORDER BY t.created_at LIMIT $2`, targets.ModerationPending, limit)
+	if err != nil {
+		return nil, fmt.Errorf("querying pending targets: %w", err)
+	}
+	defer rows.Close()
+	var out []targets.Target
+	for rows.Next() {
+		var t targets.Target
+		if err := rows.Scan(t.ScanFields()...); err != nil {
+			return nil, fmt.Errorf("scanning pending target: %w", err)
+		}
+		out = append(out, t)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterating pending targets: %w", err)
+	}
+	return out, nil
+}
+
 // Target decision actions → target moderation statuses.
 var targetActions = map[string]string{
 	"approve": targets.ModerationPublished,

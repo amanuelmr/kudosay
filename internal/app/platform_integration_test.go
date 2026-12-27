@@ -73,6 +73,8 @@ func TestAuthorizationMatrix(t *testing.T) {
 		{"GET", "/api/v1/moderation/reviews/" + someID + "/evidence"},
 		{"POST", "/api/v1/moderation/evidence/" + someID + "/decision"},
 		{"POST", "/api/v1/moderation/claims/" + someID + "/decision"},
+		{"GET", "/api/v1/moderation/reviews"},
+		{"GET", "/api/v1/moderation/targets"},
 		{"POST", "/api/v1/moderation/notes"},
 		{"GET", "/api/v1/moderation/audit?subject_type=review&subject_id=" + someID},
 		{"POST", "/api/v1/admin/users/" + someID + "/suspend"},

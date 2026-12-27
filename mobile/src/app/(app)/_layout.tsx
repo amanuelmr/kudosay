@@ -53,6 +53,9 @@ export default function AppLayout() {
           <Stack.Screen name="verify" options={{ title: t('nav.verifyEmail') }} />
           <Stack.Screen name="sessions" options={{ title: t('nav.yourDevices') }} />
           <Stack.Screen name="your-data" options={{ title: t('nav.yourData') }} />
+          <Stack.Screen name="moderation/index" options={{ title: t('nav.moderation') }} />
+          <Stack.Screen name="moderation/[queue]/index" options={{ title: '' }} />
+          <Stack.Screen name="moderation/[queue]/[id]" options={{ title: '' }} />
         </Stack.Protected>
       </Stack>
     </>

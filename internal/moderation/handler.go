@@ -32,6 +32,8 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /api/v1/moderation/reports", mod(http.HandlerFunc(h.queue)))
 	mux.Handle("GET /api/v1/moderation/reports/{id}", mod(http.HandlerFunc(h.getReport)))
 	mux.Handle("POST /api/v1/moderation/reports/{id}/resolve", mod(http.HandlerFunc(h.resolveReport)))
+	mux.Handle("GET /api/v1/moderation/reviews", mod(http.HandlerFunc(h.heldReviews)))
+	mux.Handle("GET /api/v1/moderation/targets", mod(http.HandlerFunc(h.pendingTargets)))
 	mux.Handle("POST /api/v1/moderation/reviews/{id}/decision", mod(http.HandlerFunc(h.decideReview)))
 	mux.Handle("POST /api/v1/moderation/targets/{id}/decision", mod(http.HandlerFunc(h.decideTarget)))
 	mux.Handle("GET /api/v1/moderation/reviews/{id}/evidence", mod(http.HandlerFunc(h.reviewEvidence)))
@@ -139,6 +141,24 @@ func (h *Handler) resolveReport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	web.Respond(w, http.StatusOK, rp)
+}
+
+func (h *Handler) heldReviews(w http.ResponseWriter, r *http.Request) {
+	items, err := h.svc.reviewsRepo.ListHeld(r.Context(), web.ParseLimit(r))
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	web.Respond(w, http.StatusOK, items)
+}
+
+func (h *Handler) pendingTargets(w http.ResponseWriter, r *http.Request) {
+	items, err := h.svc.PendingTargets(r.Context(), web.ParseLimit(r))
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	web.Respond(w, http.StatusOK, items)
 }
 
 type decisionRequest struct {
