@@ -1940,7 +1940,7 @@ paths:
   /api/v1/admin/categories/{id}:
     patch:
       tags: [admin]
-      summary: Update a category (name, translations, sort, active)
+      summary: Update a category (name, description, translations, sort, active)
       security: [{bearerAuth: []}]
       parameters: [{$ref: '#/components/parameters/PathID'}]
       requestBody:
@@ -2394,6 +2394,13 @@ components:
         name: {type: string}
         name_translations: {type: object, additionalProperties: {type: string}}
         description: {type: string}
+        description_translations:
+          type: object
+          description: >-
+            Keys am, en, om, ti or so; each value 1-500 characters. Omit on
+            update to keep the stored translations; {} clears them.
+          additionalProperties: {type: string, minLength: 1, maxLength: 500}
+          example: {am: "ምግብ ቤቶች፣ ካፌዎች እና የምግብ ቦታዎች"}
         sort_order: {type: integer}
         active: {type: boolean}
     CriterionInput:

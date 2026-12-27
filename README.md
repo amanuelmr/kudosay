@@ -133,6 +133,7 @@ export SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_TLS=none \
 | Document | Contents |
 |---|---|
 | [`api/openapi.yaml`](api/openapi.yaml) | Full API contract (auth, schemas, errors, pagination, examples) |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Operating the live service: deploys, secrets, backups, takedowns, data requests |
 | [`docs/architecture.md`](docs/architecture.md) | System design, module map, Mermaid flows, ER diagram |
 | [`docs/authorization-matrix.md`](docs/authorization-matrix.md) | Role × endpoint matrix, object-level rules |
 | [`docs/rating-and-ranking.md`](docs/rating-and-ranking.md) | Aggregate formulas, rounding, sample rules, Bayesian ranking |

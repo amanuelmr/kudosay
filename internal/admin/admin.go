@@ -102,9 +102,15 @@ type CategoryInput struct {
 	Name             string            `json:"name"`
 	NameTranslations map[string]string `json:"name_translations"`
 	Description      string            `json:"description"`
-	SortOrder        int               `json:"sort_order"`
-	Active           *bool             `json:"active"`
+	// DescriptionTranslations maps a language to the description in it.
+	// Omitting it on update keeps the stored translations; {} clears them.
+	DescriptionTranslations map[string]string `json:"description_translations"`
+	SortOrder               int               `json:"sort_order"`
+	Active                  *bool             `json:"active"`
 }
+
+// translationLanguages matches the users.preferred_language values.
+var translationLanguages = map[string]bool{"am": true, "en": true, "om": true, "ti": true, "so": true}
 
 func (in *CategoryInput) validate(forCreate bool) error {
 	e := web.ErrValidation("invalid category")
@@ -116,6 +122,16 @@ func (in *CategoryInput) validate(forCreate bool) error {
 	}
 	if len([]rune(in.Description)) > 500 {
 		return e.WithDetail("description", "too long")
+	}
+	for lang, text := range in.DescriptionTranslations {
+		if !translationLanguages[lang] {
+			return e.WithDetail("description_translations", "languages must be am, en, om, ti, or so")
+		}
+		text = strings.TrimSpace(text)
+		if l := len([]rune(text)); l < 1 || l > 500 {
+			return e.WithDetail("description_translations", "each description must be 1-500 characters")
+		}
+		in.DescriptionTranslations[lang] = text
 	}
 	if in.NameTranslations == nil {
 		in.NameTranslations = map[string]string{}
@@ -136,9 +152,10 @@ func (s *Service) CreateCategory(ctx context.Context, actorID uuid.UUID, in Cate
 	}
 	err := database.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `
-			INSERT INTO categories (id, code, name, name_translations, description, sort_order, active)
-			VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-			id, in.Code, strings.TrimSpace(in.Name), in.NameTranslations, strings.TrimSpace(in.Description), in.SortOrder, active); err != nil {
+			INSERT INTO categories (id, code, name, name_translations, description, sort_order, active, description_translations)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE($8::jsonb, '{}'::jsonb))`,
+			id, in.Code, strings.TrimSpace(in.Name), in.NameTranslations, strings.TrimSpace(in.Description), in.SortOrder, active,
+			in.DescriptionTranslations); err != nil {
 			return fmt.Errorf("inserting category: %w", err)
 		}
 		return auditTx(ctx, tx, actorID, "target", id, "category_created", in.Code, nil)
@@ -160,9 +177,11 @@ func (s *Service) UpdateCategory(ctx context.Context, actorID, id uuid.UUID, in 
 	}
 	return database.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
-			UPDATE categories SET name = $2, name_translations = $3, description = $4, sort_order = $5, active = $6
+			UPDATE categories SET name = $2, name_translations = $3, description = $4, sort_order = $5, active = $6,
+				description_translations = COALESCE($7::jsonb, description_translations)
 			WHERE id = $1`,
-			id, strings.TrimSpace(in.Name), in.NameTranslations, strings.TrimSpace(in.Description), in.SortOrder, active)
+			id, strings.TrimSpace(in.Name), in.NameTranslations, strings.TrimSpace(in.Description), in.SortOrder, active,
+			in.DescriptionTranslations)
 		if err != nil {
 			return fmt.Errorf("updating category: %w", err)
 		}
