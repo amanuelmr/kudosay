@@ -26,6 +26,12 @@ export function PlaceHeader({ target, categoryLabel, categoryCode }: PlaceHeader
   const { t } = useTranslation();
   const verified = target.verification_status === 'verified';
   const actions = placeActions(target, t);
+  const directions = [
+    target.landmark ? t('place.landmarkLine', { landmark: target.landmark }) : '',
+    target.floor ? t('place.floorLine', { floor: target.floor }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <View style={styles.container}>
@@ -53,6 +59,14 @@ export function PlaceHeader({ target, categoryLabel, categoryCode }: PlaceHeader
             <Icon name="map-pin" size={15} color="textSecondary" />
             <ThemedText type="small" themeColor="textSecondary" style={styles.address}>
               {target.address_text}
+            </ThemedText>
+          </View>
+        ) : null}
+        {directions ? (
+          <View style={styles.inlineRow}>
+            <Icon name="map-pin" size={15} color="textSecondary" />
+            <ThemedText type="small" themeColor="textSecondary" style={styles.address}>
+              {directions}
             </ThemedText>
           </View>
         ) : null}

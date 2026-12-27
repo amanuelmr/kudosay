@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kudosay-platform/backend/internal/businesses"
@@ -47,7 +48,7 @@ const coverSelect = `(SELECT ARRAY[m.object_key, coalesce(m.thumb_key, m.object_
 
 const targetColumns = `t.id, t.target_type, t.category_id, t.business_id, t.name, t.slug, t.description,
 	t.city_id, t.area_id, t.address_text, t.latitude, t.longitude, t.online_only, t.phone, t.website,
-	t.social_links, t.verification_status, t.moderation_status, t.created_at, t.updated_at,
+	t.social_links, coalesce(t.landmark, ''), coalesce(t.floor, ''), t.verification_status, t.moderation_status, t.created_at, t.updated_at,
 	coalesce(s.review_count, 0),
 	CASE WHEN coalesce(s.review_count, 0) > 0 THEN round(s.rating_sum::numeric / s.review_count, 2)::float8 END,
 	` + coverSelect
@@ -63,7 +64,7 @@ const targetFrom = ` FROM review_targets t LEFT JOIN target_rating_stats s ON s.
 func (t *Target) ScanFields() []any {
 	return []any{&t.ID, &t.TargetType, &t.CategoryID, &t.BusinessID, &t.Name, &t.Slug, &t.Description,
 		&t.CityID, &t.AreaID, &t.AddressText, &t.Latitude, &t.Longitude, &t.OnlineOnly, &t.Phone, &t.Website,
-		&t.SocialLinks, &t.VerificationStatus, &t.ModerationStatus, &t.CreatedAt, &t.UpdatedAt,
+		&t.SocialLinks, &t.Landmark, &t.Floor, &t.VerificationStatus, &t.ModerationStatus, &t.CreatedAt, &t.UpdatedAt,
 		&t.ReviewCount, &t.AverageRating, &t.coverKeys}
 }
 
@@ -162,6 +163,8 @@ type CreateInput struct {
 	CityID      *uuid.UUID
 	AreaID      *uuid.UUID
 	AddressText string
+	Landmark    string
+	Floor       string
 	Latitude    *float64
 	Longitude   *float64
 	OnlineOnly  bool
@@ -195,14 +198,15 @@ func (r *Repo) Create(ctx context.Context, in CreateInput) (Target, error) {
 				INSERT INTO review_targets
 					(id, target_type, category_id, business_id, name, slug, description, city_id, area_id,
 					 address_text, latitude, longitude, online_only, phone, website, social_links,
-					 moderation_status, created_by)
-				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+					 moderation_status, created_by, landmark, floor)
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,NULLIF($19, ''),NULLIF($20, ''))
 				RETURNING *
 			)
 			SELECT `+targetColumns+` FROM ins t LEFT JOIN target_rating_stats s ON s.target_id = t.id`,
 			id, in.TargetType, in.CategoryID, in.BusinessID, in.Name, slug, in.Description,
 			in.CityID, in.AreaID, in.AddressText, in.Latitude, in.Longitude, in.OnlineOnly,
-			in.Phone, in.Website, in.SocialLinks, status, in.CreatedBy)
+			in.Phone, in.Website, in.SocialLinks, status, in.CreatedBy,
+			in.Landmark, in.Floor)
 		var err error
 		t, err = r.scanTarget(row)
 		if err != nil {
@@ -281,6 +285,8 @@ func (r *Repo) GetByIDOrSlug(ctx context.Context, idOrSlug string) (Target, erro
 type UpdateInput struct {
 	Description *string
 	AddressText *string
+	Landmark    *string
+	Floor       *string
 	Phone       *string
 	Website     *string
 	CityID      *uuid.UUID
@@ -302,6 +308,13 @@ func (r *Repo) Update(ctx context.Context, id uuid.UUID, in UpdateInput) (Target
 	}
 	if in.AddressText != nil {
 		add("address_text", *in.AddressText)
+	}
+	// Empty clears: the columns hold NULL rather than ''.
+	if in.Landmark != nil {
+		add("landmark", pgtype.Text{String: *in.Landmark, Valid: *in.Landmark != ""})
+	}
+	if in.Floor != nil {
+		add("floor", pgtype.Text{String: *in.Floor, Valid: *in.Floor != ""})
 	}
 	if in.Phone != nil {
 		add("phone", *in.Phone)
@@ -682,6 +695,21 @@ func (r *Repo) CreateEditSuggestion(ctx context.Context, targetID, userID uuid.U
 		if !editSuggestionFields[key] {
 			return uuid.Nil, web.ErrValidation("invalid suggestion").WithDetail("changes", "unsupported field: "+key)
 		}
+	}
+	for key, max := range map[string]int{"landmark": maxLandmark, "floor": maxFloor} {
+		value, ok := changes[key]
+		if !ok {
+			continue
+		}
+		s, isText := value.(string)
+		if !isText {
+			return uuid.Nil, web.ErrValidation("invalid suggestion").WithDetail(key, "must be text")
+		}
+		clean, err := cleanDirection(key, s, max)
+		if err != nil {
+			return uuid.Nil, err
+		}
+		changes[key] = clean
 	}
 	id := uuid.New()
 	_, err := r.pool.Exec(ctx, `

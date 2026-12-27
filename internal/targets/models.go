@@ -4,6 +4,7 @@
 package targets
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -40,6 +41,8 @@ type Target struct {
 	CityID             *uuid.UUID        `json:"city_id,omitempty"`
 	AreaID             *uuid.UUID        `json:"area_id,omitempty"`
 	AddressText        string            `json:"address_text,omitempty"`
+	Landmark           string            `json:"landmark,omitempty"`
+	Floor              string            `json:"floor,omitempty"`
 	Latitude           *float64          `json:"latitude,omitempty"`
 	Longitude          *float64          `json:"longitude,omitempty"`
 	OnlineOnly         bool              `json:"online_only"`
@@ -121,4 +124,20 @@ var editSuggestionFields = map[string]bool{
 	"name": true, "description": true, "address_text": true, "phone": true,
 	"website": true, "city_id": true, "area_id": true, "online_only": true,
 	"social_links": true, "aliases": true, "category_id": true, "target_type": true,
+	"landmark": true, "floor": true,
+}
+
+// Length limits, matching the CHECKs in migration 0026.
+const (
+	maxLandmark = 200
+	maxFloor    = 10
+)
+
+// cleanDirection trims a landmark or floor and enforces its length.
+func cleanDirection(field, raw string, max int) (string, error) {
+	v := strings.TrimSpace(raw)
+	if len([]rune(v)) > max {
+		return "", web.ErrValidation("invalid target").WithDetail(field, fmt.Sprintf("at most %d characters", max))
+	}
+	return v, nil
 }
