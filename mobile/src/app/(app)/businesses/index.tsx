@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { MyClaims } from '@/features/businesses/my-claims';
 import { useMyBusinesses } from '@/features/businesses/queries';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -43,6 +44,7 @@ export default function MyBusinessesScreen() {
               <ThemedText themeColor="textSecondary">{t('owner.businessesIntro')}</ThemedText>
             ) : null
           }
+          ListFooterComponent={<MyClaims />}
           renderItem={({ item }) => <BusinessCard business={item} />}
           ListEmptyComponent={
             businesses.isPending ? (

@@ -31,10 +31,13 @@ const (
 
 // Target is the reviewable entity.
 type Target struct {
-	ID                 uuid.UUID         `json:"id"`
-	TargetType         string            `json:"target_type"`
-	CategoryID         uuid.UUID         `json:"category_id"`
-	BusinessID         *uuid.UUID        `json:"business_id,omitempty"`
+	ID         uuid.UUID  `json:"id"`
+	TargetType string     `json:"target_type"`
+	CategoryID uuid.UUID  `json:"category_id"`
+	BusinessID *uuid.UUID `json:"business_id,omitempty"`
+	// Claimed says whether someone manages the place. Set for single-place
+	// reads only; nil in lists.
+	Claimed            *bool             `json:"claimed,omitempty"`
 	Name               string            `json:"name"`
 	Slug               string            `json:"slug"`
 	Description        string            `json:"description"`

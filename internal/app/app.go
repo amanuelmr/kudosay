@@ -69,6 +69,8 @@ func BuildAPI(cfg config.Config, pool *pgxpool.Pool, store storage.Store, provid
 	reportLimiter := limiter(ratelimit.PerMinute(10))
 	// Ten place submissions a day per account, refilling continuously.
 	targetSubmitLimiter := limiter(ratelimit.NewKeyed(rate.Limit(10.0/86400.0), 10))
+	// Five claim attempts a day per account: each is read by a moderator.
+	claimLimiter := limiter(ratelimit.NewKeyed(rate.Limit(5.0/86400.0), 5))
 	presignLimiter := limiter(ratelimit.NewKeyed(rate.Limit(20.0/3600.0), 20))
 	searchLimiter := limiter(ratelimit.NewKeyed(2, 10))
 
@@ -105,7 +107,7 @@ func BuildAPI(cfg config.Config, pool *pgxpool.Pool, store storage.Store, provid
 	ratings.NewHandler(ratingsRepo).Routes(mux)
 	search.NewHandler(searchRepo, searchLimiter, cfg.ClientIPSource).Routes(mux)
 	media.NewHandler(mediaSvc, presignLimiter).Routes(mux)
-	claims.NewHandler(claimsSvc).Routes(mux)
+	claims.NewHandler(claimsSvc, claimLimiter).Routes(mux)
 	moderation.NewHandler(moderationSvc, mediaSvc, reportLimiter).Routes(mux)
 	admin.NewHandler(adminSvc, cfg.ClientIPSource).Routes(mux)
 	appversion.NewHandler(appversion.Policy{

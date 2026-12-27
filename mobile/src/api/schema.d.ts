@@ -2960,6 +2960,62 @@ export interface paths {
                 401: components["responses"]["Unauthorized"];
                 404: components["responses"]["NotFound"];
                 409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationError"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/targets/{id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request ownership of a place
+         * @description Creates and links an unverified business if the place has none. Only published places.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["PathID"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        method: "document" | "phone" | "email" | "other";
+                        message?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Claim submitted (pending moderator review). */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DataEnvelope"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                422: components["responses"]["ValidationError"];
+                429: components["responses"]["RateLimited"];
             };
         };
         delete?: never;
@@ -2975,7 +3031,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List own claims with status */
+        /** List own claims with status and business_name */
         get: {
             parameters: {
                 query?: never;
@@ -3447,6 +3503,51 @@ export interface paths {
                 409: components["responses"]["Conflict"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claim queue (oldest first)
+         * @description Items carry id, business_id, place_name, place_slug, claimant_name, method, message, status, owner_count and created_at.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "pending" | "approved" | "rejected" | "revoked";
+                    limit?: components["parameters"]["Limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Claims. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DataEnvelope"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                403: components["responses"]["Forbidden"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4424,6 +4525,8 @@ export interface components {
             review_count?: number;
             /** @description Raw mean, 2 decimals, never adjusted. */
             average_rating?: number | null;
+            /** @description Whether someone manages this place. Present on single-place reads only. */
+            claimed?: boolean;
             /** @description The newest photo on one of the place's published reviews. Absent until there is one. */
             cover_url?: string;
             /** @description A smaller version of cover_url, for cards. */

@@ -1532,11 +1532,40 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+
+  /api/v1/targets/{id}/claims:
+    post:
+      tags: [claims]
+      summary: Request ownership of a place
+      description: Creates and links an unverified business if the place has none. Only published places.
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/PathID'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              properties:
+                method: {type: string, enum: [document, phone, email, other]}
+                message: {type: string, maxLength: 2000}
+      responses:
+        '201':
+          description: Claim submitted (pending moderator review).
+          content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
 
   /api/v1/claims/mine:
     get:
       tags: [claims]
-      summary: List own claims with status
+      summary: List own claims with status and business_name
       security: [{bearerAuth: []}]
       responses:
         '200': {description: Claims newest first., content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}}
@@ -1711,6 +1740,21 @@ paths:
         '200': {$ref: '#/components/responses/StatusOK'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
+
+  /api/v1/moderation/claims:
+    get:
+      tags: [moderation]
+      summary: Claim queue (oldest first)
+      description: Items carry id, business_id, place_name, place_slug, claimant_name, method, message, status, owner_count and created_at.
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, approved, rejected, revoked], default: pending}}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {description: Claims., content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
 
   /api/v1/moderation/claims/{id}/decision:
     post:
@@ -2349,6 +2393,7 @@ components:
         moderation_status: {type: string, enum: [pending, published, hidden, removed, merged]}
         review_count: {type: integer}
         average_rating: {type: number, nullable: true, description: "Raw mean, 2 decimals, never adjusted."}
+        claimed: {type: boolean, description: "Whether someone manages this place. Present on single-place reads only."}
         cover_url: {type: string, description: "The newest photo on one of the place's published reviews. Absent until there is one."}
         cover_thumb_url: {type: string, description: "A smaller version of cover_url, for cards."}
         created_at: {type: string, format: date-time}
