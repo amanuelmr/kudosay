@@ -746,6 +746,9 @@
     "hide": "Hide content",
     "remove": "Remove content",
     "dismiss": "Dismiss report",
-    "suspend": "Suspend user"
+    "suspend": "Suspend user",
+    "noPermission": "You don't have permission for this.",
+    "suspendConfirm": "This suspends the user and signs them out of every device.",
+    "rowFailed": "Couldn't load. Tap to try again."
   }
 }

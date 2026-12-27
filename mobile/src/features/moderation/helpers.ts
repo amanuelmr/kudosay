@@ -3,8 +3,8 @@ import { ApiError } from '@/api/client';
 export const QUEUES = ['reports', 'places', 'reviews', 'claims'] as const;
 export type Queue = (typeof QUEUES)[number];
 
-/** The API's largest page; a queue this full may hold more. */
-export const QUEUE_LIMIT = 100;
+/** The server caps a page at this many, so a queue this full may hold more. */
+export const QUEUE_LIMIT = 50;
 
 export function isQueue(value: unknown): value is Queue {
   return QUEUES.includes(value as Queue);
@@ -32,8 +32,12 @@ export function isForbidden(err: unknown): boolean {
  * The message for a failed action. A 403 while the account still has the role
  * means the item is one's own, which another moderator has to decide.
  */
-export function actionErrorKey(err: unknown, stillModerator: boolean) {
-  if (isForbidden(err)) return stillModerator ? 'moderation.ownItem' : 'moderation.accessLost';
+export function actionErrorKey(err: unknown, stillModerator: boolean, type?: string) {
+  if (isForbidden(err)) {
+    // Suspending is refused for reasons that have nothing to do with whose item it is.
+    if (type === 'suspend') return 'moderation.noPermission';
+    return stillModerator ? 'moderation.ownItem' : 'moderation.accessLost';
+  }
   if (err instanceof ApiError && err.status === 409) return 'moderation.alreadyDecided';
   return 'errors.generic';
 }

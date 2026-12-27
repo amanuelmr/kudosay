@@ -18,8 +18,10 @@ export type Choice = {
   variant?: ButtonVariant;
   /** Asked before going ahead. */
   confirm?: boolean;
+  /** Replaces the general "Are you sure?". */
+  confirmBody?: string;
   requiresNote?: boolean;
-  /** Stay on the screen afterwards, for an action that does not close the item. */
+  /** Stay on the screen afterwards, for an action that does not close the item; its button then goes. */
   stay?: boolean;
   action: (note: string) => ModerationAction;
 };
@@ -34,7 +36,6 @@ export function Decision({ choices, noteLabel }: { choices: Choice[]; noteLabel?
   const [done, setDone] = useState<string>();
 
   function run(choice: Choice) {
-    setDone(undefined);
     mutation.mutate(choice.action(note), {
       onSuccess: () => {
         successFeedback();
@@ -49,7 +50,7 @@ export function Decision({ choices, noteLabel }: { choices: Choice[]; noteLabel?
     setMissingNote(missing);
     if (missing) return;
     if (!choice.confirm) return run(choice);
-    Alert.alert(choice.label, t('moderation.confirmBody'), [
+    Alert.alert(choice.label, choice.confirmBody ?? t('moderation.confirmBody'), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: choice.label, style: 'destructive', onPress: () => run(choice) },
     ]);
@@ -65,7 +66,7 @@ export function Decision({ choices, noteLabel }: { choices: Choice[]; noteLabel?
         maxLength={2000}
         error={missingNote ? t('moderation.noteRequired') : undefined}
       />
-      {choices.map((choice) => (
+      {choices.filter((choice) => choice.label !== done).map((choice) => (
         <Button
           key={choice.label}
           title={choice.label}
@@ -76,7 +77,7 @@ export function Decision({ choices, noteLabel }: { choices: Choice[]; noteLabel?
       ))}
       {mutation.error ? (
         <ThemedText type="small" themeColor="danger" accessibilityLiveRegion="polite">
-          {t(actionErrorKey(mutation.error, canModerate(profile.data?.roles)))}
+          {t(actionErrorKey(mutation.error, canModerate(profile.data?.roles), mutation.variables?.type))}
         </ThemedText>
       ) : done ? (
         <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">

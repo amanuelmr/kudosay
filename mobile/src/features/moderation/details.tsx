@@ -77,6 +77,7 @@ export function ReportDetail({ id }: { id: string }) {
             label: t('moderation.suspend'),
             variant: 'outline',
             confirm: true,
+            confirmBody: t('moderation.suspendConfirm'),
             stay: true,
             action: (note) => ({ type: 'suspend', id: authorId, note }),
           });

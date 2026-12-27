@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
@@ -15,7 +15,16 @@ import { canModerate, isForbidden } from './helpers';
 type Load = { isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown };
 
 /** The frame of every moderator screen: access check, loading and failure. */
-export function ModerationScreen({ loads = [], children }: { loads?: Load[]; children: () => ReactNode }) {
+export function ModerationScreen({
+  loads = [],
+  refresh,
+  children,
+}: {
+  loads?: Load[];
+  /** Turns on pull-to-refresh. */
+  refresh?: { refreshing: boolean; onRefresh: () => void };
+  children: () => ReactNode;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const profile = useProfile();
@@ -44,6 +53,7 @@ export function ModerationScreen({ loads = [], children }: { loads?: Load[]; chi
       <SafeAreaView style={styles.container} edges={['bottom']}>
         <ScrollView
           contentContainerStyle={styles.scroll}
+          refreshControl={refresh ? <RefreshControl {...refresh} /> : undefined}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets>
           {body}

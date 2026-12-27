@@ -19,8 +19,8 @@ it('lets only admins suspend', () => {
 
 it('marks a full page as possibly more', () => {
   expect(countLabel(0)).toBe('0');
-  expect(countLabel(99)).toBe('99');
-  expect(countLabel(100)).toBe('100+');
+  expect(countLabel(49)).toBe('49');
+  expect(countLabel(50)).toBe('50+');
 });
 
 it('knows the queues', () => {
@@ -31,6 +31,7 @@ it('knows the queues', () => {
 it('explains a refused action', () => {
   expect(actionErrorKey(apiError(403), false)).toBe('moderation.accessLost');
   expect(actionErrorKey(apiError(403), true)).toBe('moderation.ownItem');
+  expect(actionErrorKey(apiError(403), true, 'suspend')).toBe('moderation.noPermission');
   expect(actionErrorKey(apiError(409), true)).toBe('moderation.alreadyDecided');
   expect(actionErrorKey(new Error('offline'), true)).toBe('errors.generic');
 });
