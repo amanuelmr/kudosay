@@ -55,6 +55,16 @@ it('reads corrupt data as an empty list', async () => {
   expect(ids()).toEqual([]);
 });
 
+it('drops entries that are not places', async () => {
+  const good = { id: 'a', name: 'A' };
+  await AsyncStorage.setItem(
+    store.SAVED_PLACES_KEY,
+    JSON.stringify([null, 'x', 3, {}, { id: 1, name: 'n' }, { id: 'b' }, good])
+  );
+  await store.hydrateSavedPlaces();
+  expect(store.getSavedPlacesSnapshot()).toEqual([good]);
+});
+
 it('retries a failed read rather than overwriting the list', async () => {
   await AsyncStorage.setItem(store.SAVED_PLACES_KEY, JSON.stringify([{ id: 'old', name: 'Old' }]));
   jest.mocked(AsyncStorage.getItem).mockRejectedValueOnce(new Error('unreadable'));

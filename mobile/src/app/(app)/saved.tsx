@@ -64,7 +64,7 @@ function SavedRow({ place, category, onRemove }: { place: SavedPlace; category?:
   return (
     <Card flush style={styles.row}>
       <Pressable
-        onPress={() => router.push(`/target/${place.id}`)}
+        onPress={() => router.push(`/target/${place.slug ?? place.id}`)}
         accessibilityRole="button"
         accessibilityLabel={detail ? `${place.name}, ${detail}` : place.name}
         style={({ pressed }) => [styles.open, pressed && { backgroundColor: theme.backgroundElement }]}>

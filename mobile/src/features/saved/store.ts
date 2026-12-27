@@ -22,10 +22,15 @@ function set(next: SavedPlace[]): void {
   listeners.forEach((listener) => listener());
 }
 
+function isSavedPlace(value: unknown): value is SavedPlace {
+  const place = value as Partial<SavedPlace> | null;
+  return typeof place?.id === 'string' && typeof place.name === 'string';
+}
+
 function parse(raw: string | null): SavedPlace[] {
   try {
     const value: unknown = JSON.parse(raw ?? '[]');
-    return Array.isArray(value) ? (value as SavedPlace[]) : [];
+    return Array.isArray(value) ? value.filter(isSavedPlace) : [];
   } catch {
     return [];
   }

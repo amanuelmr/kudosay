@@ -11,8 +11,9 @@ import { clearSavedPlaces } from '@/features/saved/store';
  * query cache: saved places, unfinished review drafts, reviews and votes
  * queued while offline, and the photos both hold. Run when someone signs out or erases
  * their account — after that the phone may be someone else's. (A forced
- * sign-out, when a session merely expires, keeps them: the same person is
- * about to sign back in, and everything is keyed to their account anyway.)
+ * sign-out, when a session merely expires, keeps all of it: the same person
+ * is about to sign back in. Drafts and queued work are keyed to their
+ * account; saved places are not — they belong to the device.)
  *
  * Best-effort throughout: a failure here mustn't keep anyone signed in.
  */
