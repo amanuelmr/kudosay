@@ -1,0 +1,22 @@
+# Security updates only. open-pull-requests-limit: 0 switches off routine
+# version-update PRs; it does not limit security updates, which still open PRs
+# when "Dependabot security updates" is enabled in the repository settings
+# (Settings -> Code security). Routine upgrades happen in the yearly window in
+# docs/RUNBOOK.md. To get version updates again, raise the limit (e.g. to 3).
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

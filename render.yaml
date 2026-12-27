@@ -4,9 +4,11 @@
 # DATABASE_URL points at an external Neon instance instead (set in the
 # dashboard, see DEPLOY.md).
 #
-# Object storage stays off — STORAGE_ENABLED defaults to false, so the API
-# runs without MinIO or any S3 bucket. Evidence uploads are the only feature
-# that needs it; everything else works.
+# Object storage is off (STORAGE_ENABLED="false" below), so photo and evidence
+# uploads are unavailable; everything else works. They stay off until
+# S3-compatible credentials and bucket settings are set and STORAGE_ENABLED is
+# "true" (DEPLOY.md, "Notes"). The blueprint syncs to the live service, so a
+# value changed here goes live.
 
 services:
   - type: web
