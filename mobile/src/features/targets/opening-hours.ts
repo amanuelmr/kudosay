@@ -24,7 +24,7 @@ export function internationalTime(time: string): string {
 // By international hour, six hours each from midnight.
 const PERIODS = {
   en: ['night', 'morning', 'afternoon', 'evening'],
-  am: ['ሌሊት', 'ጠዋት', 'ከሰዓት', 'ማታ'],
+  am: ['ሌሊት', 'ጠዋት', 'ቀን', 'ማታ'],
 };
 
 /** The Ethiopian clock counts from 6:00, so "07:00" is 1:00 in the morning. */

@@ -44,7 +44,7 @@ func ethiopianTime(minutes int, lang string) string {
 	h, m := minutes/60%24, minutes%60
 	words := [4]string{"night", "morning", "afternoon", "evening"}
 	if lang == "am" {
-		words = [4]string{"ሌሊት", "ጠዋት", "ከሰዓት", "ማታ"}
+		words = [4]string{"ሌሊት", "ጠዋት", "ቀን", "ማታ"}
 	}
 	clock := fmt.Sprintf("%d:%02d", (h+5)%12+1, m)
 	if lang == "am" {
