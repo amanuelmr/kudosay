@@ -46,7 +46,9 @@ export function formatRanges(ranges: string[][], amharic: boolean): { primary: s
     ranges.map(([start, end]) => `${format(start)} – ${format(end)}`).join(', ');
   const international = join(internationalTime);
   const ethiopian = join((time) => ethiopianTime(time, amharic));
-  return amharic ? { primary: ethiopian, secondary: international } : { primary: international, secondary: ethiopian };
+  return amharic
+    ? { primary: ethiopian, secondary: international }
+    : { primary: international, secondary: ethiopian };
 }
 
 /** The day and minute in Africa/Addis_Ababa: UTC+3 all year. */
@@ -58,14 +60,18 @@ export function addisNow(now: Date): { day: number; minute: number } {
   };
 }
 
+/** The closing time when yesterday's range is still running past midnight. */
+export function lateEnd(hours: OpeningHours, now: Date): string | undefined {
+  const { day, minute } = addisNow(now);
+  return (hours[DAYS[(day + 6) % 7]] ?? []).find(
+    ([start, end]) => minutes(end) < minutes(start) && minute < minutes(end)
+  )?.[1];
+}
+
 /** Whether the place is open; undefined when the hours don't say. */
 export function isOpen(hours: OpeningHours, now: Date): boolean | undefined {
   const { day, minute } = addisNow(now);
-  // Yesterday's late range may still be running.
-  const late = (hours[DAYS[(day + 6) % 7]] ?? []).some(
-    ([start, end]) => minutes(end) < minutes(start) && minute < minutes(end)
-  );
-  if (late) return true;
+  if (lateEnd(hours, now)) return true;
   return hours[DAYS[day]]?.some(([start, end]) => {
     const from = minutes(start);
     const to = minutes(end);

@@ -5,6 +5,7 @@ import {
   formatRanges,
   internationalTime,
   isOpen,
+  lateEnd,
   parseTime,
 } from '../opening-hours';
 
@@ -37,7 +38,13 @@ describe('clocks', () => {
 });
 
 describe('isOpen', () => {
-  const hours = { mon: [['08:00', '12:00'], ['18:00', '02:00']], tue: [] };
+  const hours = {
+    mon: [
+      ['08:00', '12:00'],
+      ['18:00', '02:00'],
+    ],
+    tue: [],
+  };
   // 2026-12-28 is a Monday; times are Addis, built from UTC.
   const at = (day: number, hour: number) => new Date(Date.UTC(2026, 11, day, hour - 3));
 
@@ -54,6 +61,12 @@ describe('isOpen', () => {
     [30, 10, undefined], // Wednesday is not listed
   ])('on %i December at %i:00 is %s', (day, hour, open) => {
     expect(isOpen(hours, at(day, hour))).toBe(open);
+  });
+
+  it("gives the closing time only while yesterday's range runs", () => {
+    expect(lateEnd(hours, at(29, 1))).toBe('02:00');
+    expect(lateEnd(hours, at(28, 23))).toBeUndefined();
+    expect(lateEnd(hours, at(29, 2))).toBeUndefined();
   });
 });
 

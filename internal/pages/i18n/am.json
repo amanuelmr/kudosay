@@ -23,6 +23,7 @@
     "closedNow": "አሁን ዝግ ነው",
     "closed": "ዝግ",
     "unknown": "አልተገለጸም",
+    "until": "እስከ {{time}} ክፍት",
     "allDay": "24 ሰዓት ክፍት",
     "ethiopian": "(በኢትዮጵያ ሰዓት)",
     "day": {

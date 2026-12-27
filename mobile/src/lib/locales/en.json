@@ -472,6 +472,7 @@
     "closedNow": "Closed now",
     "closed": "Closed",
     "unknown": "Not listed",
+    "until": "Open until {{time}}",
     "allDay": "Open 24 hours",
     "ethiopian": "(Ethiopian)",
     "day": {

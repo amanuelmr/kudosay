@@ -71,10 +71,10 @@ export default function AddPlaceScreen() {
     : nameOk && categoryId
       ? t('hours.invalid')
       : !nameOk && !categoryId
-      ? t('places.needNameAndCategory')
-      : !nameOk
-        ? t('places.needName')
-        : t('places.needCategory');
+        ? t('places.needNameAndCategory')
+        : !nameOk
+          ? t('places.needName')
+          : t('places.needCategory');
 
   async function locateHere() {
     if (locating) return;

@@ -37,7 +37,8 @@ func Minutes(s string, isEnd bool) (int, bool) {
 	return h*60 + m, true
 }
 
-// Validate checks days, formats, range counts and overlaps within a day.
+// Validate checks days, formats, range counts and overlaps, including a late
+// range running into the next day.
 func (o OpeningHours) Validate() error {
 	invalid := func(field, why string) error {
 		return web.ErrValidation("invalid opening hours").WithDetail(field, why)
@@ -72,6 +73,22 @@ func (o OpeningHours) Validate() error {
 		for i := 1; i < len(spans); i++ {
 			if spans[i][0] < spans[i-1][1] {
 				return invalid(field, "ranges overlap")
+			}
+		}
+	}
+	// Every range is well formed by now.
+	for i, day := range Weekdays {
+		next := Weekdays[(i+1)%len(Weekdays)]
+		for _, r := range o[day] {
+			start, _ := Minutes(r[0], false)
+			end, _ := Minutes(r[1], true)
+			if end >= start {
+				continue
+			}
+			for _, n := range o[next] {
+				if from, _ := Minutes(n[0], false); from < end {
+					return invalid("opening_hours."+day, "runs past midnight into "+next+"'s hours")
+				}
 			}
 		}
 	}

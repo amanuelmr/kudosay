@@ -34,15 +34,22 @@ func TestOpenAt(t *testing.T) {
 	for _, c := range []struct {
 		now         time.Time
 		open, known bool
+		lateEnd     string
 	}{
-		{at(28, 8), true, true},
-		{at(28, 12), false, true},
-		{at(28, 23), true, true},
-		{at(29, 1), true, true}, // Monday's late range
-		{at(29, 2), false, true},
-		{at(30, 10), false, false}, // Wednesday is not listed
+		{at(28, 8), true, true, ""},
+		{at(28, 12), false, true, ""},
+		{at(28, 23), true, true, ""},
+		{at(29, 1), true, true, "02:00"}, // Monday's late range
+		{at(29, 2), false, true, ""},
+		{at(30, 10), false, false, ""}, // Wednesday is not listed
 	} {
-		open, known := openAt(hours, c.now)
+		open, known, lateEnd := openAt(hours, c.now)
 		assert.Equal(t, [2]bool{c.open, c.known}, [2]bool{open, known}, c.now.String())
+		assert.Equal(t, c.lateEnd, lateEnd, c.now.String())
 	}
+
+	dicts, err := loadDictionaries()
+	assert.NoError(t, err)
+	view := newHoursView(base{Lang: "en", dicts: dicts}, hours, at(29, 1))
+	assert.Equal(t, &hoursLine{"Open until 2:00 AM", "8:00 night (Ethiopian)"}, view.Until)
 }

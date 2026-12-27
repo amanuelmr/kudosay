@@ -23,6 +23,8 @@ type hoursView struct {
 	// Badge is empty when we can't tell whether the place is open.
 	Badge string
 	Open  bool
+	// Until replaces the today line while yesterday's late range still runs.
+	Until *hoursLine
 	Today hoursLine
 	Week  []hoursDay
 }
@@ -77,9 +79,20 @@ func formatHours(b base, ranges [][]string, known bool) hoursLine {
 	return hoursLine{Primary: intl, Secondary: eth + " " + b.T("hours.ethiopian")}
 }
 
+// formatUntil writes a closing time in both clocks, in formatHours' order.
+func formatUntil(b base, end string) *hoursLine {
+	minutes, _ := targets.Minutes(end, true)
+	intl, eth := internationalTime(minutes), ethiopianTime(minutes, b.Lang)
+	if b.Lang == "am" {
+		return &hoursLine{Primary: b.T("hours.until", "time", eth), Secondary: intl}
+	}
+	return &hoursLine{Primary: b.T("hours.until", "time", intl), Secondary: eth + " " + b.T("hours.ethiopian")}
+}
+
 // openAt reports whether the place is open at now. known is false when the
-// hours don't say either way.
-func openAt(hours targets.OpeningHours, now time.Time) (open, known bool) {
+// hours don't say either way. lateEnd is set when it is open only because
+// yesterday's range runs past midnight.
+func openAt(hours targets.OpeningHours, now time.Time) (open, known bool, lateEnd string) {
 	local := now.In(addis)
 	today := (int(local.Weekday()) + 6) % 7 // Monday first
 	minute := local.Hour()*60 + local.Minute()
@@ -91,16 +104,16 @@ func openAt(hours targets.OpeningHours, now time.Time) (open, known bool) {
 	// Yesterday's late range may still be running.
 	for _, r := range hours[targets.Weekdays[(today+6)%7]] {
 		if start, end := span(r); end < start && minute < end {
-			return true, true
+			return true, true, r[1]
 		}
 	}
 	ranges, known := hours[targets.Weekdays[today]]
 	for _, r := range ranges {
 		if start, end := span(r); minute >= start && (minute < end || end < start) {
-			return true, true
+			return true, true, ""
 		}
 	}
-	return false, known
+	return false, known, ""
 }
 
 // newHoursView is nil for a place without hours.
@@ -109,7 +122,10 @@ func newHoursView(b base, hours targets.OpeningHours, now time.Time) *hoursView 
 		return nil
 	}
 	v := &hoursView{}
-	open, known := openAt(hours, now)
+	open, known, lateEnd := openAt(hours, now)
+	if lateEnd != "" {
+		v.Until = formatUntil(b, lateEnd)
+	}
 	if open {
 		v.Badge, v.Open = b.T("hours.open"), true
 	} else if known {

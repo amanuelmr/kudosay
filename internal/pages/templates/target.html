@@ -10,7 +10,7 @@
     {{with .Directions}}<p class="paddr">{{template "icon-pin"}}{{.}}</p>{{end}}
     {{with .Hours}}
     <div class="hours">
-      <p class="hours-today">{{if .Badge}}<span class="open-badge{{if .Open}} is-open{{end}}">{{.Badge}}</span>{{end}}<span>{{$.T "hours.today"}}: {{template "hours-line" .Today}}</span></p>
+      <p class="hours-today">{{if .Badge}}<span class="open-badge{{if .Open}} is-open{{end}}">{{.Badge}}</span>{{end}}<span>{{if .Until}}{{template "hours-line" .Until}}{{else}}{{$.T "hours.today"}}: {{template "hours-line" .Today}}{{end}}</span></p>
       <details>
         <summary>{{$.T "hours.week"}}</summary>
         <dl>
