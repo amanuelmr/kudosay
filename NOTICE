@@ -1,0 +1,15 @@
+Kudosay
+Copyright 2026 amanuelmr and the Kudosay contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The licence does not cover:
+
+- The Kudosay name and logo. You may say that your work is based on Kudosay,
+  but please publish your own version under a different name and logo.
+- Bundled fonts, which keep their own terms. Figtree and Noto Sans Ethiopic
+  are under the SIL Open Font License 1.1; Benaiah belongs to its maker. See
+  server/internal/pages/ogassets/README.md and
+  server/internal/pages/static/fonts/README.md.
+- Reviews, photos and other content that people post on Kudosay, which belong
+  to the people who posted them.

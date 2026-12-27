@@ -189,3 +189,10 @@ the relevant document when behavior changes. Full guidelines are in
   [`docs/research/security-and-legal-risks.md`](docs/research/security-and-legal-risks.md)
   §7 need professional review (data-protection registration, takedown SLAs,
   retention/erasure workflows).
+
+## License
+
+Kudosay is open source under the [Apache License 2.0](LICENSE): you may use,
+change and share the code, including commercially, as long as you keep the
+licence and notices. The Kudosay name and logo, the bundled fonts and people's
+reviews are not covered; see [`NOTICE`](NOTICE).
