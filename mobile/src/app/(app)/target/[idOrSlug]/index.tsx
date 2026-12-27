@@ -16,8 +16,10 @@ import { Spacing } from '@/constants/theme';
 import { PlaceHeader, PlaceHeaderSkeleton } from '@/features/targets/place-header';
 import { RatingSummary, RatingSummarySkeleton } from '@/features/targets/rating-summary';
 import { RealityCheckPanel } from '@/features/targets/reality-check-panel';
+import { RecentPrices } from '@/features/targets/recent-prices';
 import {
   useCategories,
+  usePriceSummary,
   useRealityCheck,
   useTarget,
   useTargetReviews,
@@ -46,6 +48,7 @@ export default function TargetProfileScreen() {
   const saved = useSavedPlaces();
   const categories = useCategories();
   const stats = useTargetStats(target.data?.id);
+  const prices = usePriceSummary(target.data?.id);
   const category = categories.data?.find((c) => c.id === target.data?.category_id);
   const showRealityCheck = category?.code === REALITY_CHECK_CATEGORY_CODE;
   const realityCheck = useRealityCheck(showRealityCheck ? target.data?.id : undefined);
@@ -182,6 +185,12 @@ export default function TargetProfileScreen() {
               {showRealityCheck && realityCheck.data ? (
                 <View style={styles.section}>
                   <RealityCheckPanel realityCheck={realityCheck.data} />
+                </View>
+              ) : null}
+
+              {prices.data ? (
+                <View style={styles.section}>
+                  <RecentPrices summary={prices.data} />
                 </View>
               ) : null}
 

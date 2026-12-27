@@ -68,6 +68,7 @@ export function invalidateReviewCaches(targetId: string, reviewId?: string): voi
   queryClient.invalidateQueries({ queryKey: ['targets', 'reviews', targetId] });
   queryClient.invalidateQueries({ queryKey: ['targets', 'stats', targetId] });
   queryClient.invalidateQueries({ queryKey: ['targets', 'reality-check', targetId] });
+  queryClient.invalidateQueries({ queryKey: ['targets', 'price-summary', targetId] });
   queryClient.invalidateQueries({ queryKey: ['targets', 'detail'] });
   queryClient.invalidateQueries({ queryKey: ['users', 'me'] });
   if (reviewId) queryClient.invalidateQueries({ queryKey: ['reviews', 'detail', reviewId] });

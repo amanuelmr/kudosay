@@ -44,7 +44,7 @@ export function shouldPersistQueryKey(queryKey: readonly unknown[]): boolean {
   const [scope, kind] = queryKey;
   if (scope === 'categories' || scope === 'locations') return true;
   if (scope !== 'targets') return false;
-  return kind === 'detail' || kind === 'reviews' || kind === 'top-rated' || kind === 'trending' || kind === 'nearby';
+  return kind === 'detail' || kind === 'reviews' || kind === 'price-summary' || kind === 'top-rated' || kind === 'trending' || kind === 'nearby';
 }
 
 export const queryPersister = createAsyncStoragePersister({

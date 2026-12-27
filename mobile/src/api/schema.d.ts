@@ -1919,6 +1919,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/targets/{id}/price-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What reviewers recently paid at a target
+         * @description ETB prices from the last 12 months in published reviews by users who are
+         *     not suspended. Each price is dated by the visit date, or the review date
+         *     when there is none. Only each user's latest price counts, and `data` is null
+         *     with prices from fewer than 3 users.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["PathID"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Price summary, or null. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DataEnvelope"] & {
+                            data?: components["schemas"]["PriceSummary"] | null;
+                        };
+                    };
+                };
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews": {
         parameters: {
             query?: never;
@@ -4616,6 +4663,20 @@ export interface components {
         };
         ReviewPage: components["schemas"]["DataEnvelope"] & {
             data?: components["schemas"]["ListedReview"][];
+        };
+        PriceSummary: {
+            /** @example ETB */
+            currency: string;
+            count: number;
+            median: number;
+            min: number;
+            max: number;
+            /** @description Up to 5 prices, latest first. */
+            recent: {
+                price: number;
+                /** Format: date */
+                date: string;
+            }[];
         };
         TargetStats: {
             /** Format: uuid */

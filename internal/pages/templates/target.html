@@ -37,6 +37,17 @@
       <p class="panel-note">{{.T "target.plainAverage"}} <a href="{{.Link "/trust" nil}}">{{.T "footer.trust"}}</a></p>
     </section>
     {{end}}
+    {{with .Prices}}
+    <section class="panel">
+      <h2>{{$.T "price.title"}}</h2>
+      <p class="price-typical">{{.Summary}}</p>
+      <ul class="prices">
+      {{range .Recent}}
+        <li><span>{{.Amount}}</span><time datetime="{{.ISODate}}">{{.Date}}</time></li>
+      {{end}}
+      </ul>
+    </section>
+    {{end}}
     {{if .Download}}
     <section class="panel panel-cta">
       <h2>{{.T "target.beenHere"}}</h2>

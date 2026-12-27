@@ -323,6 +323,7 @@ type targetPage struct {
 	NextURL         string
 	AllRatingsURL   string
 	JSONLD          *structuredData
+	Prices          *priceView
 }
 
 func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
@@ -372,6 +373,15 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
 	p.Description = strings.Join(nonEmpty(p.Category, t.AddressText, p.T("tagline")), " · ")
 	p.JSONLD = h.targetStructuredData(t, stats, p.ShowAggregate)
 	h.setPlacePreview(&p.base, t, p.Category, stats)
+
+	prices, err := h.deps.Reviews.PriceSummary(ctx, t.ID)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	if prices != nil {
+		p.Prices = newPriceView(p.base, prices)
+	}
 
 	if n, err := strconv.Atoi(r.URL.Query().Get("rating")); err == nil && n >= 1 && n <= 5 {
 		p.Rating = n

@@ -460,6 +460,12 @@
       "most_helpful": "Most helpful"
     }
   },
+  "price": {
+    "title": "Recent prices paid",
+    "amount": "ETB {{value}}",
+    "typical": "Typical: {{median}} (range {{min}}–{{max}}, {{count}} reviews)",
+    "today": "Today"
+  },
   "place": {
     "call": "Call",
     "directions": "Directions",
