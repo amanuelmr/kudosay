@@ -3,7 +3,9 @@
 **Live:** https://adera.amanuel.work — also reachable at
 `adera-api-9cfb.onrender.com`.
 
-Runs the API on a free tier with no credit card at any step.
+Runs the API on a free tier with no credit card at any step. Day-to-day
+operations (rollback, secrets, backups, takedowns, data requests) are in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 | Piece | Service | Notes |
 | --- | --- | --- |
@@ -16,10 +18,8 @@ Total cost: nothing. The one compromise is Render's idle spin-down — see
 
 Two things about the current setup, before you change anything:
 
-- Render is connected to the **public repo URL**, not through the GitHub App,
-  so there are no webhooks and **pushes do not auto-deploy**. Use *Manual
-  Deploy* in the dashboard, or connect GitHub under the service's Settings to
-  get push-to-deploy.
+- Render deploys `main` automatically, so merging is deploying. If a merge
+  doesn't start a deploy, use *Manual Deploy* in the dashboard.
 - Free custom domains are capped at **2 per workspace**, and
   `adera.amanuel.work` uses one of them.
 

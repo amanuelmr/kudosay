@@ -14,8 +14,10 @@ starts when we find out, not when we finish investigating.
 
 - **Rotate what may have leaked**, on Render (Environment tab), then redeploy:
   - `DATABASE_URL`: reset the role's password in Neon first.
-  - `JWT_SECRET`: signs everyone out at once. It also keys one-time codes, so
-    any code in flight stops working.
+  - `JWT_SECRET`: invalidates access tokens, but not refresh tokens, so to
+    sign everyone out also revoke all sessions (`docs/RUNBOOK.md`, "Rotating
+    secrets"). It also keys one-time codes, so any code in flight stops
+    working.
   - `SIGNAL_HASH_KEY`: only if the database leaked too. A new key stops new
     reviews matching older fraud signals.
   - `METRICS_TOKEN`, `SMTP_PASSWORD`, storage keys, and the Firebase
