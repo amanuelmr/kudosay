@@ -56,3 +56,9 @@ cd mobile && npm run generate:api && git diff --exit-code -- src/api/schema.d.ts
 Small, focused commits; imperative subject lines ("Add claim revocation
 audit"); reference the doc you updated when behavior changes (rating formulas
 → docs/rating-and-ranking.md, etc.).
+
+## License of contributions
+
+By opening a pull request you agree that your contribution is licensed under
+the [Apache License 2.0](LICENSE), like the rest of the project. Only submit
+work you have the right to share.
