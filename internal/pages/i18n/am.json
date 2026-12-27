@@ -16,6 +16,25 @@
     "amount": "{{value}} ብር",
     "typical": "የተለመደው፦ {{median}} (ከ{{min}} እስከ {{max}}፣ {{count}} ግምገማዎች)"
   },
+  "hours": {
+    "today": "ዛሬ",
+    "week": "ሙሉ ሰዓታት",
+    "open": "አሁን ክፍት ነው",
+    "closedNow": "አሁን ዝግ ነው",
+    "closed": "ዝግ",
+    "unknown": "አልተገለጸም",
+    "allDay": "24 ሰዓት ክፍት",
+    "ethiopian": "(በኢትዮጵያ ሰዓት)",
+    "day": {
+      "mon": "ሰኞ",
+      "tue": "ማክሰኞ",
+      "wed": "ረቡዕ",
+      "thu": "ሐሙስ",
+      "fri": "ዓርብ",
+      "sat": "ቅዳሜ",
+      "sun": "እሑድ"
+    }
+  },
   "target": {
     "landmark": "አቅጣጫ፦ {{landmark}}",
     "floor": "ፎቅ {{floor}}",

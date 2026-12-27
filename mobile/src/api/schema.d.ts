@@ -1799,7 +1799,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @description Allowlisted keys only (name, description, address_text, phone, website, city_id, area_id, online_only, social_links, aliases, category_id, target_type, landmark, floor). landmark and floor must be text within their length limits. */
+                        /** @description Allowlisted keys only (name, description, address_text, phone, website, city_id, area_id, online_only, social_links, aliases, category_id, target_type, landmark, floor, opening_hours). landmark and floor must be text within their length limits; opening_hours must be a valid OpeningHours object. */
                         changes: Record<string, never>;
                         note?: string;
                     };
@@ -4179,6 +4179,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Weekly hours in Africa/Addis_Ababa time. Each day is a list of up to 3 [start, end] pairs of 24h "HH:MM" strings; [] means closed and a missing day unknown. "24:00" is allowed as an end, and an end before its start runs past midnight. In PATCH, {} clears the hours. */
+        OpeningHours: {
+            mon?: components["schemas"]["DayHours"];
+            tue?: components["schemas"]["DayHours"];
+            wed?: components["schemas"]["DayHours"];
+            thu?: components["schemas"]["DayHours"];
+            fri?: components["schemas"]["DayHours"];
+            sat?: components["schemas"]["DayHours"];
+            sun?: components["schemas"]["DayHours"];
+        };
+        DayHours: string[][];
         DataEnvelope: {
             data?: unknown;
             meta?: components["schemas"]["PageMeta"];
@@ -4385,6 +4396,7 @@ export interface components {
             landmark?: string;
             /** @description Floor in the building, e.g. "G", "2", "B1". */
             floor?: string;
+            opening_hours?: components["schemas"]["OpeningHours"];
             latitude?: number | null;
             longitude?: number | null;
             online_only?: boolean;
@@ -4436,6 +4448,7 @@ export interface components {
             address_text?: string;
             landmark?: string;
             floor?: string;
+            opening_hours?: components["schemas"]["OpeningHours"];
             latitude?: number | null;
             longitude?: number | null;
             online_only?: boolean;
@@ -4454,6 +4467,7 @@ export interface components {
             landmark?: string;
             /** @description Empty clears it. */
             floor?: string;
+            opening_hours?: components["schemas"]["OpeningHours"];
             phone?: string;
             website?: string;
             /** Format: uuid */

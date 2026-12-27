@@ -48,7 +48,7 @@ const coverSelect = `(SELECT ARRAY[m.object_key, coalesce(m.thumb_key, m.object_
 
 const targetColumns = `t.id, t.target_type, t.category_id, t.business_id, t.name, t.slug, t.description,
 	t.city_id, t.area_id, t.address_text, t.latitude, t.longitude, t.online_only, t.phone, t.website,
-	t.social_links, coalesce(t.landmark, ''), coalesce(t.floor, ''), t.verification_status, t.moderation_status, t.created_at, t.updated_at,
+	t.social_links, coalesce(t.landmark, ''), coalesce(t.floor, ''), t.opening_hours, t.verification_status, t.moderation_status, t.created_at, t.updated_at,
 	coalesce(s.review_count, 0),
 	CASE WHEN coalesce(s.review_count, 0) > 0 THEN round(s.rating_sum::numeric / s.review_count, 2)::float8 END,
 	` + coverSelect
@@ -64,7 +64,7 @@ const targetFrom = ` FROM review_targets t LEFT JOIN target_rating_stats s ON s.
 func (t *Target) ScanFields() []any {
 	return []any{&t.ID, &t.TargetType, &t.CategoryID, &t.BusinessID, &t.Name, &t.Slug, &t.Description,
 		&t.CityID, &t.AreaID, &t.AddressText, &t.Latitude, &t.Longitude, &t.OnlineOnly, &t.Phone, &t.Website,
-		&t.SocialLinks, &t.Landmark, &t.Floor, &t.VerificationStatus, &t.ModerationStatus, &t.CreatedAt, &t.UpdatedAt,
+		&t.SocialLinks, &t.Landmark, &t.Floor, &t.OpeningHours, &t.VerificationStatus, &t.ModerationStatus, &t.CreatedAt, &t.UpdatedAt,
 		&t.ReviewCount, &t.AverageRating, &t.coverKeys}
 }
 
@@ -155,24 +155,25 @@ func validateLocationRefs(ctx context.Context, tx pgx.Tx, cityID, areaID *uuid.U
 
 // CreateInput is the validated payload for a new target.
 type CreateInput struct {
-	TargetType  string
-	CategoryID  uuid.UUID
-	BusinessID  *uuid.UUID
-	Name        string
-	Description string
-	CityID      *uuid.UUID
-	AreaID      *uuid.UUID
-	AddressText string
-	Landmark    string
-	Floor       string
-	Latitude    *float64
-	Longitude   *float64
-	OnlineOnly  bool
-	Phone       string
-	Website     string
-	SocialLinks map[string]string
-	Aliases     []string
-	CreatedBy   uuid.UUID
+	TargetType   string
+	CategoryID   uuid.UUID
+	BusinessID   *uuid.UUID
+	Name         string
+	Description  string
+	CityID       *uuid.UUID
+	AreaID       *uuid.UUID
+	AddressText  string
+	Landmark     string
+	Floor        string
+	OpeningHours OpeningHours
+	Latitude     *float64
+	Longitude    *float64
+	OnlineOnly   bool
+	Phone        string
+	Website      string
+	SocialLinks  map[string]string
+	Aliases      []string
+	CreatedBy    uuid.UUID
 	// Moderators publish immediately; public submissions enter moderation.
 	AutoPublish bool
 }
@@ -198,15 +199,15 @@ func (r *Repo) Create(ctx context.Context, in CreateInput) (Target, error) {
 				INSERT INTO review_targets
 					(id, target_type, category_id, business_id, name, slug, description, city_id, area_id,
 					 address_text, latitude, longitude, online_only, phone, website, social_links,
-					 moderation_status, created_by, landmark, floor)
-				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,NULLIF($19, ''),NULLIF($20, ''))
+					 moderation_status, created_by, landmark, floor, opening_hours)
+				VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,NULLIF($19, ''),NULLIF($20, ''),$21)
 				RETURNING *
 			)
 			SELECT `+targetColumns+` FROM ins t LEFT JOIN target_rating_stats s ON s.target_id = t.id`,
 			id, in.TargetType, in.CategoryID, in.BusinessID, in.Name, slug, in.Description,
 			in.CityID, in.AreaID, in.AddressText, in.Latitude, in.Longitude, in.OnlineOnly,
 			in.Phone, in.Website, in.SocialLinks, status, in.CreatedBy,
-			in.Landmark, in.Floor)
+			in.Landmark, in.Floor, in.OpeningHours.column())
 		var err error
 		t, err = r.scanTarget(row)
 		if err != nil {
@@ -287,12 +288,14 @@ type UpdateInput struct {
 	AddressText *string
 	Landmark    *string
 	Floor       *string
-	Phone       *string
-	Website     *string
-	CityID      *uuid.UUID
-	AreaID      *uuid.UUID
-	OnlineOnly  *bool
-	SocialLinks map[string]string
+	// OpeningHours replaces the week; an empty one clears it.
+	OpeningHours *OpeningHours
+	Phone        *string
+	Website      *string
+	CityID       *uuid.UUID
+	AreaID       *uuid.UUID
+	OnlineOnly   *bool
+	SocialLinks  map[string]string
 }
 
 // Update applies the allowlisted fields.
@@ -315,6 +318,9 @@ func (r *Repo) Update(ctx context.Context, id uuid.UUID, in UpdateInput) (Target
 	}
 	if in.Floor != nil {
 		add("floor", pgtype.Text{String: *in.Floor, Valid: *in.Floor != ""})
+	}
+	if in.OpeningHours != nil {
+		add("opening_hours", in.OpeningHours.column())
 	}
 	if in.Phone != nil {
 		add("phone", *in.Phone)
@@ -710,6 +716,13 @@ func (r *Repo) CreateEditSuggestion(ctx context.Context, targetID, userID uuid.U
 			return uuid.Nil, err
 		}
 		changes[key] = clean
+	}
+	if value, ok := changes["opening_hours"]; ok {
+		hours, err := parseOpeningHours(value)
+		if err != nil {
+			return uuid.Nil, err
+		}
+		changes["opening_hours"] = hours
 	}
 	id := uuid.New()
 	_, err := r.pool.Exec(ctx, `
