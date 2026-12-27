@@ -1,6 +1,6 @@
 import { isForSignedInUser, parsePushPayload } from '../payload';
 
-// The shape internal/notifications/fcm.go sends: flat fields, plus the
+// The shape server/internal/notifications/fcm.go sends: flat fields, plus the
 // event's own fields JSON-encoded under `data`.
 const fcmData = {
   user_id: 'u-1',

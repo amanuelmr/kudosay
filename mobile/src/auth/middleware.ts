@@ -22,7 +22,7 @@ function skipsRefreshOn401(schemaPath: string, method: string): boolean {
 
 /**
  * Single-flight guard: the backend's refresh rotation is single-use with
- * family revocation (internal/auth/service.go), so two concurrent refresh
+ * family revocation (server/internal/auth/service.go), so two concurrent refresh
  * calls would revoke every session and force-logout the user. Every caller
  * during a refresh awaits this same promise instead of firing its own call.
  */

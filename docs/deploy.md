@@ -5,11 +5,11 @@
 
 Runs the API on a free tier with no credit card at any step. Day-to-day
 operations (rollback, secrets, backups, takedowns, data requests) are in
-[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+[`docs/RUNBOOK.md`](RUNBOOK.md).
 
 | Piece | Service | Notes |
 | --- | --- | --- |
-| Go API | Render (free web service, Frankfurt) | Builds the existing `Dockerfile` |
+| Go API | Render (free web service, Frankfurt) | Builds `server/Dockerfile` |
 | Postgres | Neon (free tier, Frankfurt) | Auto-suspends, resumes in <1s |
 | Object storage | none | `STORAGE_ENABLED=false`; only evidence uploads need it |
 
@@ -56,6 +56,7 @@ the dashboard.
 Running them by hand is optional:
 
 ```sh
+cd server
 DATABASE_URL='<neon direct url>' go run ./cmd/api migrate
 ```
 
@@ -75,8 +76,8 @@ With `MIGRATE_ON_START` off, re-run `migrate` after any future migration is adde
 ## 3. Deploy the API
 
 1. Push this branch to GitHub.
-2. In Render, **New → Blueprint**, pick the `adera` repo. It reads `render.yaml`.
-3. Approve the plan. The build runs the multi-stage `Dockerfile`; the runtime
+2. In Render, **New → Blueprint**, pick the `kudosay` repo. It reads `render.yaml`.
+3. Approve the plan. The build runs the multi-stage `server/Dockerfile`; the runtime
    image is distroless, so expect a small image and a fast boot.
 
 ## 4. Set the secrets

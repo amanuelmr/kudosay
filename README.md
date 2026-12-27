@@ -5,8 +5,8 @@ on electronics and phone repair, salons and barbers, online sellers and
 delivery, and restaurants and cafés discovered through TikTok and Instagram.
 
 This repository holds both halves of the product:
-- **Backend** (Go + PostgreSQL modular monolith) — everything at the repo
-  root (`cmd/`, `internal/`, `api/`, `migrations/`).
+- **Backend** (Go + PostgreSQL modular monolith) — [`server/`](server/)
+  (`cmd/`, `internal/`, `api/`, `migrations/`).
 - **Mobile app** (Expo + React Native, Android-first) — [`mobile/`](mobile/),
   see [`mobile/README.md`](mobile/README.md).
 
@@ -51,6 +51,7 @@ it is not.
 Requirements: Docker + Docker Compose (Go 1.26 only if running outside Docker).
 
 ```bash
+cd server
 docker compose up -d --build      # PostgreSQL 18, MinIO, API on :8080
 docker compose run --rm api seed  # migrations + development seed data
 curl localhost:8080/health
@@ -61,6 +62,7 @@ curl "localhost:8080/api/v1/search/targets?q=ቶሞካ"
 Or run the API natively against the Compose services:
 
 ```bash
+cd server
 docker compose up -d postgres minio
 cp .env.example .env && export $(grep -v '^#' .env | xargs)
 go run ./cmd/api seed
@@ -82,7 +84,7 @@ rejects `SEED_ADMIN_PASSWORD` in production.
 
 The API is versioned under `/api/v1`, uses bearer access tokens, and returns a
 uniform `{"data": …}` / `{"error": {"code", "message"}}` envelope. The full
-contract is in [`api/openapi.yaml`](api/openapi.yaml).
+contract is in [`server/api/openapi.yaml`](server/api/openapi.yaml).
 
 ### Example: log in, search, review, read aggregates
 
@@ -112,7 +114,7 @@ curl -s "localhost:8080/api/v1/targets/$TARGET/stats"
 
 ### Environment variables
 
-See [`.env.example`](.env.example) for the full annotated list. Required in
+See [`server/.env.example`](server/.env.example) for the full annotated list. Required in
 production: `DATABASE_URL` and `JWT_SECRET` (≥ 32 bytes). Argon2id parameters
 are validated against the OWASP minimum at startup. Secrets are read from the
 environment only — nothing secret is committed.
@@ -132,7 +134,7 @@ export SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_TLS=none \
 
 | Document | Contents |
 |---|---|
-| [`api/openapi.yaml`](api/openapi.yaml) | Full API contract (auth, schemas, errors, pagination, examples) |
+| [`server/api/openapi.yaml`](server/api/openapi.yaml) | Full API contract (auth, schemas, errors, pagination, examples) |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Operating the live service: deploys, secrets, backups, takedowns, data requests |
 | [`docs/architecture.md`](docs/architecture.md) | System design, module map, Mermaid flows, ER diagram |
 | [`docs/authorization-matrix.md`](docs/authorization-matrix.md) | Role × endpoint matrix, object-level rules |
@@ -148,6 +150,7 @@ Contributions are welcome. Before opening a pull request, run the full check
 suite (unit + integration tests, race detector, and vulnerability scan):
 
 ```bash
+cd server
 go test ./...       # integration tests need the Compose Postgres; skipped when unreachable
 go test -race ./...
 go vet ./...
@@ -169,12 +172,12 @@ the relevant document when behavior changes. Full guidelines are in
 
 - SMS delivery has no provider: phone verification reports
   `503 verification_unavailable` until an SMS or Telegram integration is added
-  (`internal/auth/provider.go` is the integration point). Email verification
+  (`server/internal/auth/provider.go` is the integration point). Email verification
   and password reset deliver over SMTP once `SMTP_HOST` is configured, and
   fall back to the console in development.
 - Push delivery requires `FCM_CREDENTIALS_FILE`; without it outbox events
   accumulate for later replay. Messages are data-only, so a client must render
-  and localize them (`internal/notifications/fcm.go`).
+  and localize them (`server/internal/notifications/fcm.go`).
 - Rate limiting is per-process; multi-replica deployments need the documented
   Redis-backed `Limiter` implementation.
 - Public review photos are stored as a sanitized original plus one thumbnail

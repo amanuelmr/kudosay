@@ -10,7 +10,7 @@ Only reviews with `moderation_status = 'published'` affect any public
 aggregate. `pending`, `under_review`, `hidden`, `rejected`, and `removed`
 reviews are excluded the moment their status changes — the status change and
 the aggregate adjustment happen in **the same database transaction**
-(`internal/reviews`, `statsDelta`). Edited reviews are handled as
+(`server/internal/reviews`, `statsDelta`). Edited reviews are handled as
 "remove old contribution, add new contribution" inside the edit transaction.
 
 Aggregates live in `target_rating_stats`, one row per target, delta-maintained
@@ -61,8 +61,8 @@ ranking_score = (C·m + Σ ratings) / (C + n)
 Example: one 5★ review → (35+5)/11 = **3.64**; a hundred reviews averaging
 4.6 → (35+460)/110 = **4.50**. The ranking score appears in API responses as
 `ranking_score`, clearly distinct from `average`, and this formula is public.
-The constants live in `internal/targets` (`RankPriorMean`, `RankPriorWeight`)
-and are asserted against `internal/ratings` by tests.
+The constants live in `server/internal/targets` (`RankPriorMean`, `RankPriorWeight`)
+and are asserted against `server/internal/ratings` by tests.
 
 ## 5. Trending
 

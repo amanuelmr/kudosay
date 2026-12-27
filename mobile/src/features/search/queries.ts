@@ -9,7 +9,7 @@ export const SEARCH_PAGE_SIZE = 20;
 export function useSearchTargets(query: string, filters: SearchFilters) {
   const trimmed = query.trim();
   return useQuery({
-    // Spec minimum is 2 chars (api/openapi.yaml) — shorter queries are never sent.
+    // Spec minimum is 2 chars (server/api/openapi.yaml) — shorter queries are never sent.
     enabled: trimmed.length >= 2,
     queryKey: ['search', 'targets', trimmed, filters],
     queryFn: async () =>

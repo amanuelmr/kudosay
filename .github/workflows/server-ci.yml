@@ -3,7 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+    paths:
+      - "server/**"
+      - ".github/workflows/server-ci.yml"
   pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/server-ci.yml"
 
 # The default token can write to the repository; nothing here needs to.
 permissions:
@@ -12,6 +18,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
     services:
       postgres:
         image: postgres:18-alpine
@@ -32,7 +41,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version-file: go.mod
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
       - name: Vet
         run: go vet ./...
       - name: Test
@@ -50,7 +60,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version-file: go.mod
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           # golangci-lint-action@v6 doesn't support golangci-lint v2 at all
@@ -61,11 +72,15 @@ jobs:
           # "latest" under @v6 resolved to, was built with go1.24 and
           # couldn't).
           version: v2.14.0
+          working-directory: server
 
   web-pages:
     # Lighthouse budgets for the server-rendered pages (docs/frontend-handoff.md §5).
-    # The logic lives in scripts/lighthouse.sh so it runs identically locally.
+    # The logic lives in server/scripts/lighthouse.sh so it runs identically locally.
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
     services:
       postgres:
         image: postgres:18-alpine
@@ -84,7 +99,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version-file: go.mod
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
@@ -97,11 +113,14 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lighthouse-reports
-          path: .lighthouseci/reports
+          path: server/.lighthouseci/reports
           if-no-files-found: ignore
 
   docker:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build image

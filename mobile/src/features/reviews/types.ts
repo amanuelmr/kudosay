@@ -35,7 +35,7 @@ export const INITIAL_REVIEW_FORM: ReviewFormState = {
   disclosureDetails: '',
 };
 
-// Mirrors internal/reviews/models.go's SocialSources — expectation_match is
+// Mirrors server/internal/reviews/models.go's SocialSources — expectation_match is
 // only meaningful (and only accepted by the API) for these sources.
 export const SOCIAL_DISCOVERY_SOURCES = new Set<components['schemas']['DiscoverySource']>([
   'tiktok',

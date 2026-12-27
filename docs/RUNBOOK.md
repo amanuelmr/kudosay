@@ -1,6 +1,6 @@
 # Runbook
 
-Short operating notes for one maintainer. Setup is in [DEPLOY.md](../DEPLOY.md);
+Short operating notes for one maintainer. Setup is in [deploy.md](deploy.md);
 breaches are in [incident-response.md](incident-response.md).
 
 Live: `https://adera.amanuel.work` (Render service `adera-api`, database on Neon).
@@ -28,6 +28,7 @@ There are no down migrations: fix forward, or restore (below).
 By hand, with Neon's **direct** (non-pooled) URL:
 
 ```sh
+cd server
 DATABASE_URL='postgresql://...?sslmode=require' go run ./cmd/api migrate
 ```
 
@@ -196,7 +197,7 @@ required Android target API (this matters once the app is on Play).
    each SDK's release notes. Confirm the new `targetSdkVersion` meets that
    year's Play requirement.
 2. Test a real build and release it ([mobile/RELEASE.md](../mobile/RELEASE.md)).
-3. Update Go, Go modules, the Docker images and GitHub Actions; run `make check`.
+3. Update Go, Go modules, the Docker images and GitHub Actions; run `make check` in `server/`.
 4. Re-check the Render and Neon free-tier terms.
 
 Security updates arrive as Dependabot PRs all year (`.github/dependabot.yml`).

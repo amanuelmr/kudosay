@@ -10,7 +10,7 @@ import { Spacing } from '@/constants/theme';
 
 type RealityCheck = components['schemas']['RealityCheck'];
 
-// Only small samples get a caveat (confidence from internal/ratings).
+// Only small samples get a caveat (confidence from server/internal/ratings).
 const CAVEAT_KEYS: Partial<Record<NonNullable<RealityCheck['confidence']>, string>> = {
   none: 'realityCheck.caveatNone',
   low: 'realityCheck.caveatLow',
@@ -64,7 +64,7 @@ export function RealityCheckPanel({ realityCheck }: { realityCheck: RealityCheck
         </View>
       ) : (
         // Below 5 social-discovery answers the API withholds percentages
-        // (internal/ratings); its English `note` explains that, so the same
+        // (server/internal/ratings); its English `note` explains that, so the same
         // facts are stated here in the user's language instead.
         <ThemedText type="small">
           {socialCount > 0 ? t('realityCheck.notEnough', { count: socialCount }) : t('realityCheck.noneYet')}

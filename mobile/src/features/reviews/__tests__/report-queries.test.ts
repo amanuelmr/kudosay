@@ -4,7 +4,7 @@ import { PLACE_REPORT_REASONS, REPORT_REASONS } from '../report-queries';
 
 jest.mock('@/api/env', () => ({ apiBaseUrl: 'http://api.test' }));
 
-// Must match internal/moderation/moderation.go ReportReasons and the
+// Must match server/internal/moderation/moderation.go ReportReasons and the
 // ReportCreate enum; a missing one would be unreportable from the app.
 it('offers every reason the API accepts, each labeled in both languages', () => {
   expect([...REPORT_REASONS].sort()).toEqual(

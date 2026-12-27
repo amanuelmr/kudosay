@@ -34,7 +34,7 @@ export default function ResetPasswordScreen() {
         body: { identifier: identifier.trim(), code: code.trim(), new_password: newPassword },
       });
       unwrap(result);
-      // Resetting revokes every session (internal/auth), so the user signs
+      // Resetting revokes every session (server/internal/auth), so the user signs
       // in fresh rather than being auto-logged-in here; sign-in says why.
       // Back to the sign-in that started this, not a second one on top of
       // the forgot-password screen.

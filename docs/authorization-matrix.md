@@ -67,7 +67,7 @@ the business; roles alone don't speak for a business.
 their own review, or their own review's decision is 403; another moderator
 must decide it.
 
-**Invariants enforced by tests** (`internal/app/platform_integration_test.go`
+**Invariants enforced by tests** (`server/internal/app/platform_integration_test.go`
 and friends): every protected endpoint 401s anonymously; every
 moderator/admin endpoint 403s for customers; moderators cannot reach admin
 endpoints; cross-user review edits 403; foreign sessions look nonexistent;

@@ -6,7 +6,7 @@ import { describeEventType } from '@/features/activity/event-copy';
 import { isForSignedInUser, parsePushPayload } from './payload';
 
 // The backend sends data-only FCM messages on purpose
-// (internal/notifications/fcm.go: "clients translate event_type and
+// (server/internal/notifications/fcm.go: "clients translate event_type and
 // interpolate data themselves") — Android will not display anything for a
 // data-only message on its own, so without this task, push notifications
 // are silently received and never shown. Runs in foreground, background,

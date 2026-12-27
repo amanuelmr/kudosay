@@ -5,6 +5,9 @@
 #
 # Development credentials only — never reuse these values in production, and
 # never put production secrets in this file.
+# Fixed so containers and volumes aren't named after the "server" folder.
+name: adera  # keeps the existing local adera_* volumes
+
 services:
   postgres:
     image: postgres:18-alpine
