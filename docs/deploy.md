@@ -76,7 +76,7 @@ With `MIGRATE_ON_START` off, re-run `migrate` after any future migration is adde
 ## 3. Deploy the API
 
 1. Push this branch to GitHub.
-2. In Render, **New → Blueprint**, pick the `adera` repo. It reads `render.yaml`.
+2. In Render, **New → Blueprint**, pick the `kudosay` repo. It reads `render.yaml`.
 3. Approve the plan. The build runs the multi-stage `server/Dockerfile`; the runtime
    image is distroless, so expect a small image and a fast boot.
 
