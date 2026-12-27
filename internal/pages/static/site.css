@@ -197,6 +197,7 @@ html:not(:lang(am)) .mixed { font-family: "Figtree", system-ui, -apple-system, "
 .ph1 { margin: 6px 0 0; font-weight: 800; font-size: 72px; line-height: 1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
 .ph1-sm { font-size: 48px; }
 .paddr { margin: 18px 0 0; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.paddr + .paddr { margin-top: 6px; }
 .score { display: flex; align-items: center; gap: 20px; padding-bottom: 4px; }
 .bignum { font-weight: 800; font-size: 104px; line-height: 0.8; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .score-side { display: flex; flex-direction: column; gap: 4px; }
