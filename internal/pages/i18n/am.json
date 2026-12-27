@@ -17,6 +17,8 @@
     "typical": "የተለመደው፦ {{median}} (ከ{{min}} እስከ {{max}}፣ {{count}} ግምገማዎች)"
   },
   "target": {
+    "landmark": "አቅጣጫ፦ {{landmark}}",
+    "floor": "ፎቅ {{floor}}",
     "reviews_one": "{{count}} ግምገማ",
     "reviews_other": "{{count}} ግምገማዎች",
     "ratedSummary": "ከ{{count}} ግምገማዎች ከ5 {{rating}}",

@@ -367,7 +367,7 @@ func (s *Service) Export(ctx context.Context, userID uuid.UUID) (DataExport, err
 			FROM (SELECT business_id, role, granted_at FROM business_members WHERE user_id = $1) x`, nil},
 		{"targets", &out.Targets, `SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.created_at), '[]'::jsonb)
 			FROM (SELECT id, target_type, category_id, business_id, name, slug, description, city_id,
-				area_id, address_text, latitude, longitude, online_only, phone, website, social_links,
+				area_id, address_text, landmark, floor, latitude, longitude, online_only, phone, website, social_links,
 				metadata, verification_status, moderation_status, merged_into_id, created_at, updated_at
 				FROM review_targets WHERE created_by = $1) x`, nil},
 		{"target edit suggestions", &out.TargetEditSuggestions, `SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.created_at), '[]'::jsonb)

@@ -50,6 +50,8 @@ type createTargetRequest struct {
 	CityID      *string           `json:"city_id"`
 	AreaID      *string           `json:"area_id"`
 	AddressText string            `json:"address_text"`
+	Landmark    string            `json:"landmark"`
+	Floor       string            `json:"floor"`
 	Latitude    *float64          `json:"latitude"`
 	Longitude   *float64          `json:"longitude"`
 	OnlineOnly  bool              `json:"online_only"`
@@ -144,6 +146,16 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		}
 		aliases = append(aliases, a)
 	}
+	landmark, err := cleanDirection("landmark", req.Landmark, maxLandmark)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	floor, err := cleanDirection("floor", req.Floor, maxFloor)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
 	businessID, err := parseOptionalUUID(req.BusinessID, "business_id")
 	if err != nil {
 		web.RespondError(w, r, err)
@@ -173,6 +185,8 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		CityID:      cityID,
 		AreaID:      areaID,
 		AddressText: strings.TrimSpace(req.AddressText),
+		Landmark:    landmark,
+		Floor:       floor,
 		Latitude:    req.Latitude,
 		Longitude:   req.Longitude,
 		OnlineOnly:  req.OnlineOnly,
@@ -209,6 +223,8 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 type updateTargetRequest struct {
 	Description *string           `json:"description"`
 	AddressText *string           `json:"address_text"`
+	Landmark    *string           `json:"landmark"`
+	Floor       *string           `json:"floor"`
 	Phone       *string           `json:"phone"`
 	Website     *string           `json:"website"`
 	CityID      *string           `json:"city_id"`
@@ -272,6 +288,21 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 		trimmed := strings.TrimSpace(*req.Website)
 		req.Website = &trimmed
 	}
+	for _, f := range []struct {
+		name  string
+		value *string
+		max   int
+	}{{"landmark", req.Landmark, maxLandmark}, {"floor", req.Floor, maxFloor}} {
+		if f.value == nil {
+			continue
+		}
+		clean, err := cleanDirection(f.name, *f.value, f.max)
+		if err != nil {
+			web.RespondError(w, r, err)
+			return
+		}
+		*f.value = clean
+	}
 	cityID, err := parseOptionalUUID(req.CityID, "city_id")
 	if err != nil {
 		web.RespondError(w, r, err)
@@ -286,6 +317,8 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 	updated, err := h.repo.Update(r.Context(), t.ID, UpdateInput{
 		Description: req.Description,
 		AddressText: req.AddressText,
+		Landmark:    req.Landmark,
+		Floor:       req.Floor,
 		Phone:       req.Phone,
 		Website:     req.Website,
 		CityID:      cityID,

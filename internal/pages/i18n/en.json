@@ -17,6 +17,8 @@
     "typical": "Typical: {{median}} (range {{min}}–{{max}}, {{count}} reviews)"
   },
   "target": {
+    "landmark": "Directions: {{landmark}}",
+    "floor": "Floor {{floor}}",
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
     "ratedSummary": "Rated {{rating}} out of 5 from {{count}} reviews",

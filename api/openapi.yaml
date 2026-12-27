@@ -960,7 +960,7 @@ paths:
               properties:
                 changes:
                   type: object
-                  description: Allowlisted keys only (name, description, address_text, phone, website, city_id, area_id, online_only, social_links, aliases, category_id, target_type).
+                  description: Allowlisted keys only (name, description, address_text, phone, website, city_id, area_id, online_only, social_links, aliases, category_id, target_type, landmark, floor). landmark and floor must be text within their length limits.
                 note: {type: string, maxLength: 1000}
       responses:
         '201': {$ref: '#/components/responses/StatusCreated'}
@@ -2305,6 +2305,8 @@ components:
         city_id: {type: string, format: uuid, nullable: true}
         area_id: {type: string, format: uuid, nullable: true}
         address_text: {type: string, description: Landmark-relative free text ("behind Edna Mall").}
+        landmark: {type: string, description: 'How to find it: a landmark to head for.'}
+        floor: {type: string, description: 'Floor in the building, e.g. "G", "2", "B1".'}
         latitude: {type: number, nullable: true}
         longitude: {type: number, nullable: true}
         online_only: {type: boolean}
@@ -2338,6 +2340,8 @@ components:
         city_id: {type: string, format: uuid, nullable: true}
         area_id: {type: string, format: uuid, nullable: true}
         address_text: {type: string, maxLength: 300}
+        landmark: {type: string, maxLength: 200}
+        floor: {type: string, maxLength: 10}
         latitude: {type: number, nullable: true}
         longitude: {type: number, nullable: true}
         online_only: {type: boolean}
@@ -2351,6 +2355,8 @@ components:
       properties:
         description: {type: string}
         address_text: {type: string}
+        landmark: {type: string, maxLength: 200, description: Empty clears it.}
+        floor: {type: string, maxLength: 10, description: Empty clears it.}
         phone: {type: string}
         website: {type: string}
         city_id: {type: string, format: uuid}
