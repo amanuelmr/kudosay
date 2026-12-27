@@ -62,6 +62,15 @@ export function useNearbyTargets(coords: { latitude: number; longitude: number }
   });
 }
 
+export function usePriceSummary(targetId: string | undefined) {
+  return useQuery({
+    enabled: !!targetId,
+    queryKey: ['targets', 'price-summary', targetId],
+    queryFn: async () =>
+      unwrap(await apiClient.GET('/api/v1/targets/{id}/price-summary', { params: { path: { id: targetId! } } })).data,
+  });
+}
+
 export function useTarget(idOrSlug: string, options: { enabled?: boolean; retry?: number } = {}) {
   return useQuery({
     ...options,
