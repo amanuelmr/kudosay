@@ -4029,7 +4029,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update a category (name, translations, sort, active) */
+        /** Update a category (name, description, translations, sort, active) */
         patch: {
             parameters: {
                 query?: never;
@@ -4596,6 +4596,15 @@ export interface components {
                 [key: string]: string;
             };
             description?: string;
+            /**
+             * @description Keys am, en, om, ti or so; each value 1-500 characters. Omit on update to keep the stored translations; {} clears them.
+             * @example {
+             *       "am": "ምግብ ቤቶች፣ ካፌዎች እና የምግብ ቦታዎች"
+             *     }
+             */
+            description_translations?: {
+                [key: string]: string;
+            };
             sort_order?: number;
             active?: boolean;
         };
