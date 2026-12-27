@@ -705,9 +705,9 @@
     "submit": "Send claim",
     "sentTitle": "Claim sent",
     "sent": "We’ll review your claim. You can follow its status under Account, in Your businesses.",
-    "already": "You already have a claim for this place, or you already manage it.",
+    "already": "You already have a claim for this place, or someone already manages it.",
     "invalid": "Check what you entered and try again.",
-    "rateLimited": "Too many attempts. Wait a while, then try again.",
+    "rateLimited": "You have sent too many claims. Wait for a review, or try again later.",
     "mine": "Your claims",
     "status": {
       "pending": "Under review",

@@ -1532,6 +1532,8 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
 
   /api/v1/targets/{id}/claims:
     post:
@@ -1557,6 +1559,8 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/RateLimited'}
 
   /api/v1/claims/mine:
     get:
@@ -1736,6 +1740,21 @@ paths:
         '200': {$ref: '#/components/responses/StatusOK'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
+
+  /api/v1/moderation/claims:
+    get:
+      tags: [moderation]
+      summary: Claim queue (oldest first)
+      description: Items carry id, business_id, place_name, place_slug, claimant_name, method, message, status, owner_count and created_at.
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, approved, rejected, revoked], default: pending}}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200': {description: Claims., content: {application/json: {schema: {$ref: '#/components/schemas/DataEnvelope'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
 
   /api/v1/moderation/claims/{id}/decision:
     post:
