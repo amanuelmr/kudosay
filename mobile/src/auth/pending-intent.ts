@@ -3,7 +3,7 @@
 // back where they started. In memory only: it belongs to this session.
 
 /** Why sign-in opened — shown on the sign-in screen. Keys under auth.reason.* */
-export const SIGN_IN_REASONS = ['writeReview', 'vote', 'report', 'addPlace'] as const;
+export const SIGN_IN_REASONS = ['writeReview', 'vote', 'report', 'reportPlace', 'addPlace'] as const;
 export type SignInReason = (typeof SIGN_IN_REASONS)[number];
 
 // Long enough to type a password and verify an email address; short enough
