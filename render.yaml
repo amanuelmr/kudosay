@@ -31,6 +31,11 @@ services:
       - key: HTTP_ADDR
         value: ":10000"
 
+      # Apply pending migrations before the new instance starts listening
+      # (DEPLOY.md step 2).
+      - key: MIGRATE_ON_START
+        value: "true"
+
       # Neon connection string — set by hand in the dashboard, never committed.
       # Must include ?sslmode=require.
       - key: DATABASE_URL

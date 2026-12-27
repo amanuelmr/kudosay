@@ -40,6 +40,9 @@ type Config struct {
 	DatabaseURL          string
 	DatabaseMaxConns     int32
 	DatabaseQueryTimeout time.Duration
+	// MigrateOnStart applies pending migrations before serve starts
+	// listening (MIGRATE_ON_START).
+	MigrateOnStart bool
 
 	// Auth / tokens.
 	JWTSecret       string
@@ -153,6 +156,7 @@ func Load() (Config, error) {
 		DatabaseURL:          os.Getenv("DATABASE_URL"),
 		DatabaseMaxConns:     int32(r.int("DATABASE_MAX_CONNS", 10)),
 		DatabaseQueryTimeout: r.duration("DATABASE_QUERY_TIMEOUT", 5*time.Second),
+		MigrateOnStart:       r.bool("MIGRATE_ON_START", false),
 
 		JWTSecret:       os.Getenv("JWT_SECRET"),
 		AccessTokenTTL:  r.duration("ACCESS_TOKEN_TTL", 15*time.Minute),
@@ -241,6 +245,10 @@ func (c Config) Validate() error {
 	}
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL is required"))
+	}
+	// The migrator holds its lock on one connection and migrates on another.
+	if c.MigrateOnStart && c.DatabaseMaxConns < 2 {
+		errs = append(errs, errors.New("DATABASE_MAX_CONNS must be at least 2 when MIGRATE_ON_START=true"))
 	}
 	if c.JWTSecret == "" {
 		if c.Env == EnvProduction {

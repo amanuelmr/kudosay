@@ -52,6 +52,8 @@ func TestConfigValidate(t *testing.T) {
 		{"valid config", func(*Config) {}, false},
 		{"unknown env", func(c *Config) { c.Env = "staging" }, true},
 		{"missing database url", func(c *Config) { c.DatabaseURL = "" }, true},
+		{"migrate on start", func(c *Config) { c.MigrateOnStart, c.DatabaseMaxConns = true, 2 }, false},
+		{"migrate on start with one connection", func(c *Config) { c.MigrateOnStart, c.DatabaseMaxConns = true, 1 }, true},
 		{"missing jwt secret in dev is allowed", func(c *Config) { c.JWTSecret = "" }, false},
 		{"missing jwt secret in production", func(c *Config) {
 			c.Env = EnvProduction
@@ -319,6 +321,22 @@ func TestLoadDefaults(t *testing.T) {
 	c, err = Load()
 	assert.NoError(t, err)
 	assert.Empty(t, c.CORSAllowedOrigins, "no cross-origin callers by default in production")
+}
+
+func TestLoadMigrateOnStart(t *testing.T) {
+	t.Setenv("APP_ENV", EnvDevelopment)
+	t.Setenv("DATABASE_URL", "postgres://localhost/kudosay")
+
+	for value, want := range map[string]bool{"": false, "false": false, "true": true} {
+		t.Setenv("MIGRATE_ON_START", value)
+		c, err := Load()
+		assert.NoError(t, err)
+		assert.Equal(t, want, c.MigrateOnStart, "MIGRATE_ON_START=%q", value)
+	}
+
+	t.Setenv("MIGRATE_ON_START", "yes please")
+	_, err := Load()
+	assert.ErrorContains(t, err, "MIGRATE_ON_START")
 }
 
 func TestAndroidDownloadFallsBackToTheStoreURL(t *testing.T) {
