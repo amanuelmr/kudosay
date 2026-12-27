@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import { get, getPage, type Category, type Target } from '../../lib/api.ts';
 import { absoluteUrl } from '../../lib/config.ts';
+import { unavailableResponse } from '../../lib/unavailable.ts';
 
 // The sitemap limit, less room for the fixed pages.
 const maxPlaces = 50000 - 100;
@@ -11,10 +12,20 @@ const entry = (path: string, lastmod?: string) =>
 
 export async function GET() {
   await connection();
-  const urls = ['/', '/trust', '/privacy', '/terms'].map((p) => entry(p));
-  for (const c of await get<Category[]>('/categories', {}, 3600)) urls.push(entry(`/c/${encodeURIComponent(c.code)}`));
+  try {
+    return await sitemap();
+  } catch (err) {
+    console.error('sitemap', err);
+    return unavailableResponse();
+  }
+}
 
-  // There is no sitemap endpoint, so the places are read a page at a time.
+async function sitemap() {
+  const urls = ['/', '/trust', '/privacy', '/terms'].map((p) => entry(p));
+  for (const c of await get<Category[]>('/categories')) urls.push(entry(`/c/${encodeURIComponent(c.code)}`));
+
+  // There is no sitemap endpoint, so the places are read a page at a time. The
+  // one listing cached (an hour): it only names URLs, and reading it is costly.
   const places: Target[] = [];
   let cursor = '';
   do {

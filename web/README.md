@@ -13,7 +13,8 @@ of ours runs in the browser except the error page Next requires to.
     npm ci
     npm run dev
 
-`npm run lint`, `typecheck`, `test` and `build` are what CI runs.
+`npm run lint`, `typecheck`, `test`, `build` and `test:site` (the built site
+against a stub API) are what CI runs.
 After changing `server/api/openapi.yaml`, run `npm run generate:api`.
 
 ## Until the cutover
@@ -23,18 +24,18 @@ copies of the Go ones. `tests/parity.test.ts` fails when they drift.
 
 ## Where it differs from the Go pages
 
-- A merged place's old URL is a 404: the API doesn't say where it went.
-- `GET /reviews/{id}` has no reviewer name, photos or reply, so the review page
-  finds the review in its place's listing (at most 500 reviews of one rating).
-- The sitemap reads all places 50 at a time (cached for an hour).
+- The sitemap reads all places 50 at a time, and is the one listing cached (an
+  hour).
 - Next ships its runtime to the browser (about 137 KB gzipped, over the 100 KB
   JS budget in `docs/frontend-handoff.md` §5), and the CSP allows it by nonce
   (`script-src`, `connect-src 'self'`).
 - Next draws `notFound()` and thrown errors in the browser only, so the proxy
   asks the API first (`src/lib/preflight.ts`): a missing page is rendered on the
-  server with a 404, and an unreachable API is a plain 500. That is one or two
-  extra API requests per page.
+  server with a 404, a merged place is redirected, and when the API doesn't
+  answer within a minute (a sleeping instance takes 30-50 s to wake) the reader
+  gets a "try again" page with a 503. That is one or two extra API requests per
+  page.
 - An unknown path shows the styled 404 page, where Go answered in plain text.
 - Share images are drawn with `next/og`, so their version hashes differ.
-- Pages are not cacheable by browsers and have no ETag; API responses are
-  cached on the server for a minute instead.
+- Pages are not cacheable by browsers and have no ETag. Only categories are
+  cached on the server (a minute); everything else is read on every request.

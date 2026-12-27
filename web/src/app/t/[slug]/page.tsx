@@ -28,8 +28,6 @@ export default async function PlacePage(props: { params: Promise<{ slug: string 
   const ctx = await requestContext();
   const t = (key: string, params?: Record<string, string | number>) => translate(ctx.lang, key, params);
   const place = await orNotFound((async () => get<Target>(`/targets/${segment(slug)}`))());
-  // The API hides unpublished places, merged ones included, so the Go site's
-  // redirect to the surviving place can't be reproduced (web/README.md).
   if (place.moderation_status !== 'published') notFound();
 
   const path = `/t/${encodeURIComponent(place.slug)}`;

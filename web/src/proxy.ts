@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { config as settings } from './lib/config.ts';
+import { pickLanguage } from './lib/language.ts';
 import { preflight } from './lib/preflight.ts';
+import { unavailablePage } from './lib/unavailable.ts';
 
 const missingPath = '/_missing';
+// Marks this process's own rewrite; a client can't know it.
+const rewriteKey = crypto.randomUUID();
 
 // Per request: what the pages need to know about the URL, and the security
 // headers the Go server sent (internal/platform/web SecureHeaders, pages.go).
@@ -25,30 +29,43 @@ export async function proxy(request: NextRequest) {
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
   const headers = new Headers(request.headers);
-  // A rewrite below runs the proxy again: keep what the reader asked for.
-  const rewritten = request.nextUrl.pathname === missingPath;
+  // The pages trust these, so whatever a client sent is dropped. Only our own
+  // rewrite below, should it run the proxy again, keeps what the reader asked.
+  const rewritten = headers.get('x-kd-rewrite') === rewriteKey;
+  for (const name of [...headers.keys()]) {
+    if (name === 'x-nonce' || (name.startsWith('x-kd-') && !rewritten)) headers.delete(name);
+  }
+  const { pathname, search } = request.nextUrl;
   if (!rewritten) {
-    headers.set('x-kd-path', request.nextUrl.pathname);
-    headers.set('x-kd-search', request.nextUrl.search);
+    headers.set('x-kd-path', pathname);
+    headers.set('x-kd-search', search);
   }
   headers.set('x-nonce', nonce);
   headers.set('content-security-policy', csp);
 
-  const state = await preflight(request.nextUrl.pathname);
-  if (state === 'down') {
-    return new NextResponse('Internal Server Error\n', {
-      status: 500,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': csp },
-    });
+  // One slash in front: "//host" would leave the site.
+  const bare = `/${pathname.replace(/^\/+|\/+$/g, '')}`;
+  const moveTo = pathname === '/favicon.ico' ? '/static/favicon.svg' : bare !== pathname ? bare + search : '';
+  const result = moveTo ? { state: 'ok' as const } : await preflight(pathname);
+  let response: Response;
+  if (moveTo) {
+    response = NextResponse.redirect(new URL(moveTo, request.url), pathname === '/favicon.ico' ? 301 : 308);
+  } else if (result.state === 'down') {
+    const { lang } = pickLanguage(request.nextUrl.searchParams.get('lang'), request.headers.get('accept-language'));
+    response = unavailablePage(lang, pathname, search);
+  } else if (result.state === 'moved') {
+    response = NextResponse.redirect(new URL(result.to, request.url), 301);
+  } else if (result.state === 'missing') {
+    // A path no route matches: Next renders not-found on the server, with a 404.
+    headers.set('x-kd-rewrite', rewriteKey);
+    response = NextResponse.rewrite(new URL(missingPath, request.url), { request: { headers } });
+  } else {
+    response = NextResponse.next({ request: { headers } });
   }
-  // A path no route matches: Next renders not-found on the server, with a 404.
-  const response = state === 'missing'
-    ? NextResponse.rewrite(new URL(missingPath, request.url), { request: { headers } })
-    : NextResponse.next({ request: { headers } });
   response.headers.set('Content-Security-Policy', csp);
   return response;
 }
 
-export const config = {
-  matcher: ['/((?!_next/|static/|og/|health$|robots\\.txt$|sitemap\\.xml$|favicon\\.ico$|banner/|\\.well-known/).*)'],
-};
+// Everything, so no response goes without the policy and no page reads an
+// internal header the client wrote. Only page routes are preflighted.
+export const config = { matcher: ['/:path*'] };

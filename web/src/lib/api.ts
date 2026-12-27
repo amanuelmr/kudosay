@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { config } from './config.ts';
 import type { components } from './schema';
 
@@ -7,7 +8,6 @@ export type Category = Required<S['Category']>;
 export type Target = S['Target'] & { id: string; name: string; slug: string; category_id: string };
 export type TrendingTarget = Target & { recent_review_count?: number };
 export type ListedReview = S['ListedReview'] & { id: string; overall_rating: number; created_at: string };
-export type Review = S['Review'] & { id: string; target_id: string; overall_rating: number; created_at: string };
 export type Stats = S['TargetStats'];
 export type PriceSummary = S['PriceSummary'];
 
@@ -27,17 +27,26 @@ export function segment(s: string): string {
 
 type Page<T> = { data: T; meta?: { next_cursor?: string; has_more?: boolean } };
 
-/** A public, anonymous GET, cached for a short while on the server. */
-export async function getPage<T>(path: string, query: Record<string, string | number> = {}, revalidate = 60): Promise<Page<T>> {
-  const q = new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)]));
-  const url = `${config().apiBaseUrl}/api/v1${path}${q.size ? `?${q}` : ''}`;
+// Categories are reference data and may be a minute old. Everything else is
+// read fresh, so a hidden review or place disappears at once.
+const defaultRevalidate = (path: string) => (path === '/categories' || path.startsWith('/categories/') ? 60 : 0);
+
+// Once per request per URL, however many components ask.
+const read = cache(async (url: string, path: string, revalidate: number): Promise<unknown> => {
   const res = await fetch(url, {
     headers: { accept: 'application/json' },
-    next: { revalidate },
+    ...(revalidate > 0 ? { next: { revalidate } } : { cache: 'no-store' as const }),
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new ApiError(res.status, path);
-  return (await res.json()) as Page<T>;
+  return res.json();
+});
+
+/** A public, anonymous GET. */
+export async function getPage<T>(path: string, query: Record<string, string | number> = {}, revalidate = defaultRevalidate(path)): Promise<Page<T>> {
+  const q = new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)]));
+  const url = `${config().apiBaseUrl}/api/v1${path}${q.size ? `?${q}` : ''}`;
+  return (await read(url, path, revalidate)) as Page<T>;
 }
 
 export const get = async <T>(path: string, query?: Record<string, string | number>, revalidate?: number) =>

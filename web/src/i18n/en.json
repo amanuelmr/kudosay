@@ -437,5 +437,10 @@
     "lately": "Been somewhere lately?",
     "sayHow": "Say how it went.",
     "body": "Reviews are written in the free Kudosay app, in English or Amharic. Download it for Android straight from this site."
+  },
+  "unavailable": {
+    "title": "Kudosay is unavailable for the moment",
+    "body": "Please try again in a moment.",
+    "retry": "Try again"
   }
 }

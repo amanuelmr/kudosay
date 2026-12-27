@@ -48,3 +48,5 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Test the built site against a stub API
+        run: npm run test:site

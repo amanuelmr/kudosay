@@ -10,7 +10,6 @@ const verifiedLevels = ['receipt_submitted', 'location_verified', 'partner_verif
 // Everything from the API here is untrusted text; React escapes it.
 export function Review({ ctx, review: rv }: { ctx: Ctx; review: ListedReview }) {
   const t = (key: string, params?: Record<string, string | number>) => translate(ctx.lang, key, params);
-  // Without a name (see the review page) only an erased account is labelled.
   const name = rv.reviewer_erased ? t('review.formerMember') : (rv.reviewer_name ?? '');
   const who = rv.reviewer_erased || !name ? undefined : avatar(name);
   // docs/moderation-policy.md §6: any disclosure other than none is labeled.

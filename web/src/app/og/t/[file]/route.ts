@@ -3,6 +3,7 @@ import { decodeParam } from '../../../../lib/context.ts';
 import { isLanguage } from '../../../../lib/language.ts';
 import { categoryName } from '../../../../lib/place.ts';
 import { previewData, previewVersion, type PreviewData } from '../../../../lib/preview.ts';
+import { unavailableResponse } from '../../../../lib/unavailable.ts';
 import { drawPreview } from './draw.tsx';
 
 // Chat apps keep what they fetch, so this only absorbs bursts. Each version is
@@ -71,6 +72,6 @@ export async function GET(request: Request, context: { params: Promise<{ file: s
   } catch (err) {
     if (statusOf(err) === 404) return notFound();
     console.error('drawing preview', slug, err);
-    return new Response('Internal Server Error\n', { status: 500, headers: { 'Cache-Control': 'no-store' } });
+    return unavailableResponse();
   }
 }

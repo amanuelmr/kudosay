@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { ArrowIcon, ChevronIcon, PinIcon } from '../../../components/icons.tsx';
 import { Review } from '../../../components/review.tsx';
 import { Band, Shell } from '../../../components/shell.tsx';
-import { get, orNotFound, segment, type Category, type Stats, type Target } from '../../../lib/api.ts';
+import { get, orNotFound, segment, type Category, type ListedReview, type Stats, type Target } from '../../../lib/api.ts';
 import { absoluteUrl } from '../../../lib/config.ts';
 import { decodeParam, requestContext } from '../../../lib/context.ts';
 import { excerpt, starText } from '../../../lib/format.ts';
@@ -10,7 +10,6 @@ import { link } from '../../../lib/head.ts';
 import { translate } from '../../../lib/i18n.ts';
 import { categoryName } from '../../../lib/place.ts';
 import { placePreview } from '../../../lib/preview.ts';
-import { findListedReview } from '../../../lib/listed-review.ts';
 
 const uuid = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
@@ -19,8 +18,7 @@ export default async function ReviewPage(props: { params: Promise<{ id: string }
   if (!uuid.test(id)) notFound();
   const ctx = await requestContext();
   const t = (key: string, params?: Record<string, string>) => translate(ctx.lang, key, params);
-  const review = await orNotFound(findListedReview(segment(id)));
-  if (!review) notFound();
+  const review = await orNotFound((async () => get<ListedReview>(`/reviews/${segment(id)}`))());
   const place = await orNotFound(get<Target>(`/targets/${review.target_id}`));
   if (place.moderation_status !== 'published') notFound();
 

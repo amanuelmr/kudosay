@@ -10,14 +10,19 @@ const cssVersion = createHash('sha256').update(readFileSync('public/static/site.
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // Photos come straight from storage; nothing is resized (or written) here.
+  images: { unoptimized: true },
   env: { CSS_VERSION: cssVersion },
   // The share images read their fonts from disk at run time.
   outputFileTracingIncludes: { '/og/t/*': ['./assets/og/*'] },
-  async redirects() {
-    return [{ source: '/favicon.ico', destination: '/static/favicon.svg', statusCode: 301 }];
-  },
+  // Next's own redirect would go out without the security policy; src/proxy.ts
+  // does it instead.
+  skipTrailingSlashRedirect: true,
   async headers() {
     const security = [
+      // A floor for anything that never reaches src/proxy.ts, which replaces
+      // it with the page's policy.
+      { key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'" },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'X-Frame-Options', value: 'DENY' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
