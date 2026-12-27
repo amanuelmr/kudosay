@@ -33,6 +33,9 @@ the better choice for the APKs Play builds from the AAB.
 | **ARM only, compressed (`preview` now)** | **26.5 MB** |
 | arm64-v8a only, compressed | 20.2 MB |
 | armeabi-v7a only, compressed | 19.3 MB |
+| ARM only, compressed, with the map (MapLibre) | 34.1 MB |
+
+The map's native library takes the download over the ≤ 25 MB budget.
 
 ## The website download
 

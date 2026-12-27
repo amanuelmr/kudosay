@@ -42,7 +42,8 @@
     "terms": "Terms of service",
     "saved": "Saved places",
     "claimPlace": "Claim place",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "map": "Map"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -750,5 +751,14 @@
     "noPermission": "You don't have permission for this.",
     "suspendConfirm": "This suspends the user and signs them out of every device.",
     "rowFailed": "Couldn't load. Tap to try again."
+  },
+  "map": {
+    "offline": "You’re offline. The map will update when you reconnect.",
+    "loadFailed": "Couldn’t load places.",
+    "empty": "No places in this area yet.",
+    "more": "Zoom in to see more places",
+    "zoomIn": "Zoom in to see all places.",
+    "close": "Close place card",
+    "open": "Map"
   }
 }

@@ -24,10 +24,13 @@ type Handler struct {
 	// submitLimiter caps place submissions per account: each one lands in
 	// the moderation queue, so unbounded submissions would flood it.
 	submitLimiter ratelimit.Limiter
+	// Per-IP: a map re-queries on every pan and returns up to 200 rows.
+	mapLimiter ratelimit.Limiter
+	ipSource   web.IPSource
 }
 
-func NewHandler(repo *Repo, bizRepo *businesses.Repo, usersRepo *users.Repo, submitLimiter ratelimit.Limiter) *Handler {
-	return &Handler{repo: repo, bizRepo: bizRepo, usersRepo: usersRepo, submitLimiter: submitLimiter}
+func NewHandler(repo *Repo, bizRepo *businesses.Repo, usersRepo *users.Repo, submitLimiter, mapLimiter ratelimit.Limiter, ipSource web.IPSource) *Handler {
+	return &Handler{repo: repo, bizRepo: bizRepo, usersRepo: usersRepo, submitLimiter: submitLimiter, mapLimiter: mapLimiter, ipSource: ipSource}
 }
 
 func (h *Handler) Routes(mux *http.ServeMux) {
@@ -36,6 +39,7 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/targets/top-rated", h.topRated)
 	mux.HandleFunc("GET /api/v1/targets/trending", h.trending)
 	mux.HandleFunc("GET /api/v1/targets/nearby", h.nearby)
+	mux.HandleFunc("GET /api/v1/targets/in-bounds", h.inBounds)
 	mux.HandleFunc("GET /api/v1/targets/{idOrSlug}", h.get)
 	mux.Handle("PATCH /api/v1/targets/{idOrSlug}", web.RequireAuth(http.HandlerFunc(h.update)))
 	mux.Handle("POST /api/v1/targets/{idOrSlug}/edit-suggestions", web.RequireAuth(http.HandlerFunc(h.suggestEdit)))
@@ -509,6 +513,71 @@ func (h *Handler) nearby(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	items, err := h.repo.Nearby(r.Context(), f, lat, lng, radiusKm, web.ParseLimit(r))
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	web.Respond(w, http.StatusOK, items)
+}
+
+// Map viewport bounds. The span cap keeps one query to roughly a metro
+// region, and the limit to what a phone can draw.
+const (
+	MaxBoundsSpanDegrees = 2.0
+	DefaultBoundsLimit   = 100
+	MaxBoundsLimit       = 200
+)
+
+// ParseBounds reads the four required edges of a map viewport. Viewports
+// crossing the antimeridian are rejected (min must be below max).
+func ParseBounds(r *http.Request) (Bounds, error) {
+	q := r.URL.Query()
+	var v [4]float64
+	for i, p := range []struct {
+		name  string
+		limit float64
+	}{{"min_lat", 90}, {"min_lng", 180}, {"max_lat", 90}, {"max_lng", 180}} {
+		n, err := strconv.ParseFloat(q.Get(p.name), 64)
+		if err != nil || !(n >= -p.limit && n <= p.limit) {
+			return Bounds{}, web.ErrValidation("invalid filter").
+				WithDetail(p.name, fmt.Sprintf("is required: a number between %g and %g", -p.limit, p.limit))
+		}
+		v[i] = n
+	}
+	b := Bounds{MinLat: v[0], MinLng: v[1], MaxLat: v[2], MaxLng: v[3]}
+	for _, edge := range []struct {
+		name string
+		span float64
+	}{{"max_lat", b.MaxLat - b.MinLat}, {"max_lng", b.MaxLng - b.MinLng}} {
+		// The tolerance absorbs float error in a client's centre ± 1 clamp.
+		if edge.span <= 0 || edge.span > MaxBoundsSpanDegrees+1e-6 {
+			return Bounds{}, web.ErrValidation("invalid filter").WithDetail(edge.name,
+				fmt.Sprintf("must be above the minimum by at most %g degrees", MaxBoundsSpanDegrees))
+		}
+	}
+	return b, nil
+}
+
+func (h *Handler) inBounds(w http.ResponseWriter, r *http.Request) {
+	if !h.mapLimiter.Allow("map:" + h.ipSource.ClientIP(r)) {
+		web.RespondError(w, r, web.ErrRateLimited())
+		return
+	}
+	f, err := ParseBrowseFilter(r)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	b, err := ParseBounds(r)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	limit := DefaultBoundsLimit
+	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 {
+		limit = min(n, MaxBoundsLimit)
+	}
+	items, err := h.repo.InBounds(r.Context(), f, b, limit)
 	if err != nil {
 		web.RespondError(w, r, err)
 		return

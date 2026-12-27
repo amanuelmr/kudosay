@@ -242,7 +242,8 @@
           "Receipts and other proof you submit to verify a review. These are private: only you and our moderators can open them, through links that expire after minutes.",
           "To keep reviews honest: for each review, a scrambled code made from the network you were on (the first part of your internet address, never the full address) and a random identifier for your copy of the app. They are kept 90 days and seen only by moderators, to spot many reviews coming from one place.",
           "For signing in and notifications: which device and app version each sign-in came from, and your device's notification token if you allow notifications.",
-          "If you use “Near me”, your approximate location is sent to find nearby places. It is used for that search only and is not stored."
+          "If you use “Near me”, your approximate location is sent to find nearby places. It is used for that search only and is not stored.",
+          "If you open the map, the area you are viewing is sent to our server to find the places in it. It is used for that search only and is not stored with your account. If you have already allowed location, the map opens around where you are."
         ]
       },
       {
@@ -263,6 +264,7 @@
         "title": "Who else handles it",
         "paragraphs": [
           "We use a small number of service providers to run Kudosay: our hosting and database providers (Render and Neon, with servers in Frankfurt, Germany), an email service to send sign-in and verification codes, and Google Firebase to deliver notifications to Android phones. They process data only to provide those services to us.",
+          "The map’s background tiles are loaded directly from OpenFreeMap, which receives your IP address and the area you are viewing.",
           "This means your data is stored and processed outside Ethiopia, in the European Union."
         ]
       },

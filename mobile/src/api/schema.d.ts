@@ -1696,6 +1696,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/targets/in-bounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Published targets inside a map viewport
+         * @description Targets with coordinates inside the box, most reviewed first, as a
+         *     single page. Each side of the box spans at most 2 degrees, and the box
+         *     may not cross the antimeridian. Rate limited per IP.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @example 8.9 */
+                    min_lat: number;
+                    /** @example 38.6 */
+                    min_lng: number;
+                    /** @example 9.1 */
+                    max_lat: number;
+                    /** @example 38.9 */
+                    max_lng: number;
+                    limit?: number;
+                    category?: components["parameters"]["FilterCategory"];
+                    type?: components["parameters"]["FilterType"];
+                    min_rating?: components["parameters"]["FilterMinRating"];
+                    /** @description Only targets with verified status. */
+                    verified?: components["parameters"]["FilterVerified"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Targets inside the box. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TargetPage"];
+                    };
+                };
+                422: components["responses"]["ValidationError"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/targets/{idOrSlug}": {
         parameters: {
             query?: never;

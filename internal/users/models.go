@@ -17,7 +17,7 @@ import (
 // PrivacyNoticeVersion dates the privacy notice served at /privacy. Each
 // account records the version it accepted at registration; change it
 // whenever the notice changes in substance.
-const PrivacyNoticeVersion = "2026-10-13"
+const PrivacyNoticeVersion = "2026-12-27"
 
 // TermsVersion dates the terms of service served at /terms. Accounts record
 // the version they accepted, as for the privacy notice; change it whenever

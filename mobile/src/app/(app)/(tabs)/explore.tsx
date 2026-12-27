@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { Icon } from '@/components/icon';
 import { QueryError } from '@/components/query-error';
@@ -73,7 +74,16 @@ export default function ExploreScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.header}>
-          <SearchField value={query} onChangeText={setQuery} placeholder={t('search.placeholder')} />
+          <View style={styles.searchField}>
+            <SearchField value={query} onChangeText={setQuery} placeholder={t('search.placeholder')} />
+          </View>
+          <Button
+            title={t('map.open')}
+            icon="map"
+            variant="secondary"
+            size="medium"
+            onPress={() => router.push({ pathname: '/map', params: filters.category ? { category: filters.category } : {} })}
+          />
         </View>
 
         <ScrollView
@@ -245,6 +255,12 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  searchField: {
+    flex: 1,
   },
   chipsScroll: {
     flexGrow: 0,
