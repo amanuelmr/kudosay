@@ -1930,7 +1930,8 @@ export interface paths {
          * What reviewers recently paid at a target
          * @description ETB prices from the last 12 months in published reviews by users who are
          *     not suspended. Each price is dated by the visit date, or the review date
-         *     when there is none. `data` is null with fewer than 3 prices.
+         *     when there is none. Only each user's latest price counts, and `data` is null
+         *     with prices from fewer than 3 users.
          */
         get: {
             parameters: {

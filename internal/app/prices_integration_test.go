@@ -73,3 +73,34 @@ func TestPriceSummary(t *testing.T) {
 	assert.Contains(t, page("en"), "Typical: ETB 1,100 (range 100–2,000, 6 reviews)")
 	assert.Contains(t, page("am"), "1,100 ብር")
 }
+
+func TestPriceSummaryOnePricePerUser(t *testing.T) {
+	a := newTestAPI(t)
+	mod := a.register("mod")
+	a.grantRoles(&mod, "moderator")
+	target := a.createTarget(mod, "Regulars Cafe", catRestaurantID, "business")
+	summary := func() any {
+		status, res := a.do("GET", "/api/v1/targets/"+target+"/price-summary", nil, "")
+		require.Equal(t, http.StatusOK, status, "%v", res)
+		return res["data"]
+	}
+
+	regular := a.register("regular")
+	for _, price := range []int{100, 200, 300} {
+		a.review(regular, target, 4, map[string]any{"price_paid": price})
+		// Step past the repeat-review cooldown.
+		_, err := a.pool.Exec(context.Background(),
+			`UPDATE reviews SET created_at = created_at - interval '40 days' WHERE user_id = $1`, regular.ID)
+		require.NoError(t, err)
+	}
+	assert.Nil(t, summary(), "one user is one data point")
+
+	a.review(a.register("second"), target, 4, map[string]any{"price_paid": 500})
+	assert.Nil(t, summary(), "two users are too few")
+	a.review(a.register("third"), target, 4, map[string]any{"price_paid": 700})
+
+	got := summary().(map[string]any)
+	assert.EqualValues(t, 3, got["count"])
+	assert.EqualValues(t, 500, got["median"])
+	assert.EqualValues(t, 300, got["min"], "the regular's latest price")
+}

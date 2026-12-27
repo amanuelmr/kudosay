@@ -32,13 +32,14 @@ type PriceSummary struct {
 }
 
 // PriceSummary covers ETB prices from the last 12 months in published reviews
-// by users who are not suspended. It returns nil when there are too few.
+// by users who are not suspended, counting only each user's latest price. It
+// returns nil when fewer than MinPriceReports users have one.
 func (r *Repo) PriceSummary(ctx context.Context, targetID uuid.UUID) (*PriceSummary, error) {
 	s := PriceSummary{Currency: "ETB"}
 	var recent []byte
 	err := r.pool.QueryRow(ctx, `
 		WITH prices AS (
-			SELECT rv.price_paid AS price, rv.created_at, rv.id,
+			SELECT DISTINCT ON (rv.user_id) rv.price_paid AS price, rv.created_at, rv.id,
 				COALESCE(rv.experience_date, rv.created_at::date) AS paid_on
 			FROM reviews rv
 			JOIN users u ON u.id = rv.user_id
@@ -47,6 +48,7 @@ func (r *Repo) PriceSummary(ctx context.Context, targetID uuid.UUID) (*PriceSumm
 				AND t.moderation_status = 'published' AND u.status <> 'suspended'
 				AND rv.price_paid IS NOT NULL AND rv.currency = $2
 				AND COALESCE(rv.experience_date, rv.created_at::date) >= (now() - interval '12 months')::date
+			ORDER BY rv.user_id, paid_on DESC, rv.created_at DESC, rv.id DESC
 		)
 		SELECT count(*),
 			percentile_cont(0.5) WITHIN GROUP (ORDER BY price), min(price), max(price),
