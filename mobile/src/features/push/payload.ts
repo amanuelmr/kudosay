@@ -1,4 +1,4 @@
-// The FCM data message from internal/notifications/fcm.go: flat string
+// The FCM data message from server/internal/notifications/fcm.go: flat string
 // fields (event_type, subject_type, subject_id, …) plus `data`, the event's
 // own fields as a JSON string. Unverified on a real device: the fields can
 // arrive as direct keys or JSON-encoded under `dataString` depending on

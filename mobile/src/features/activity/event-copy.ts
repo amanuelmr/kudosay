@@ -7,7 +7,7 @@ import i18n from '@/lib/i18n';
 // Shared between the push background task (src/features/push/background-task.ts,
 // which needs *a* visible notification the instant a data-only FCM message
 // arrives) and the in-app activity inbox list, rather than duplicated.
-// Prefixes match internal/*/*.go's notifications.EnqueueTx call sites.
+// Prefixes match server/internal/*/*.go's notifications.EnqueueTx call sites.
 const KNOWN_PREFIXES = new Set(['response', 'review', 'target', 'evidence', 'claim', 'report', 'privacy']);
 
 // Events whose meaning the prefix alone gets wrong: a place being approved

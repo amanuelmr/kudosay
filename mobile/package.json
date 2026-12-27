@@ -68,7 +68,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "generate:api": "openapi-typescript ../api/openapi.yaml -o ./src/api/schema.d.ts",
+    "generate:api": "openapi-typescript ../server/api/openapi.yaml -o ./src/api/schema.d.ts",
     "postinstall": "node ./scripts/ensure-expo-env-types.js",
     "test": "jest"
   },

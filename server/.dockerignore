@@ -1,9 +1,6 @@
-.git
-.github
-docs
 *.md
 .env
 .env.*
 testdata
 scripts
-mobile
+.lighthouseci

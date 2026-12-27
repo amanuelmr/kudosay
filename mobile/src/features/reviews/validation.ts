@@ -1,4 +1,4 @@
-// Field rules the API also enforces (internal/reviews Input.Validate),
+// Field rules the API also enforces (server/internal/reviews Input.Validate),
 // checked here so the user hears about them on the step they're on, not at
 // submit time three steps later.
 

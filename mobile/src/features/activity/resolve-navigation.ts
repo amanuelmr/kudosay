@@ -5,7 +5,7 @@ type Notification = components['schemas']['Notification'];
 
 /**
  * Where tapping a notification should go, from the ids each event type puts
- * in `data` (internal/*: notifications.EnqueueTx call sites). Best-effort:
+ * in `data` (server/internal/*: notifications.EnqueueTx call sites). Best-effort:
  * undefined means there's nowhere useful, and the tap just marks it read.
  */
 export async function resolveNotificationRoute(notification: Notification): Promise<string | undefined> {

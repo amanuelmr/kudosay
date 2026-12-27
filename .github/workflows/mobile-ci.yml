@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - "mobile/**"
-      - "api/openapi.yaml"
+      - "server/api/openapi.yaml"
       - ".github/workflows/mobile-ci.yml"
   pull_request:
     paths:
       - "mobile/**"
-      - "api/openapi.yaml"
+      - "server/api/openapi.yaml"
       - ".github/workflows/mobile-ci.yml"
 
 # The default token can write to the repository; nothing here needs to.
@@ -33,7 +33,7 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - name: Install dependencies
         run: npm ci
-      - name: Verify the generated API client matches api/openapi.yaml
+      - name: Verify the generated API client matches server/api/openapi.yaml
         run: |
           npm run generate:api
           git diff --exit-code -- src/api/schema.d.ts

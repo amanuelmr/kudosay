@@ -38,7 +38,7 @@ export function MyReviewCard({ review }: { review: ListedReview }) {
   // only: a removed place shouldn't leave the title blank for long.
   const target = useTarget(review.target_id ?? '', { enabled: !!review.target_id, retry: 1 });
   const status = review.moderation_status ?? 'pending';
-  // The server refuses new evidence on these (internal/media/media.go).
+  // The server refuses new evidence on these (server/internal/media/media.go).
   const acceptsEvidence = status !== 'rejected' && status !== 'removed';
   const placeName = target.data?.name ?? t('myReviews.viewPlace');
 

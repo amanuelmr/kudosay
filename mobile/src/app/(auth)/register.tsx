@@ -17,7 +17,7 @@ import { AuthLink, AuthScreen } from '@/features/auth/auth-screen';
 import { openPrivacyNotice, openTerms } from '@/features/privacy/notice';
 import { selectionFeedback } from '@/lib/haptics';
 
-// The server's rule (internal/users): 8 to 128 characters.
+// The server's rule (server/internal/users): 8 to 128 characters.
 const MIN_PASSWORD = 8;
 
 // Email-first for v1 (docs/mobile-plan.md §4.1, §6) — phone verification is

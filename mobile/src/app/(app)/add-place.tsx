@@ -31,7 +31,7 @@ import i18n from '@/lib/i18n';
 type TargetType = components['schemas']['TargetType'];
 type LocationProblem = 'denied' | 'blocked' | 'error';
 
-// Same bounds as the API (internal/targets/handler.go).
+// Same bounds as the API (server/internal/targets/handler.go).
 const NAME_MIN = 2;
 const NAME_MAX = 160;
 

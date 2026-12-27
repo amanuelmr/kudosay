@@ -2,12 +2,12 @@
 #
 # Postgres is NOT defined here: Render's own free database expires, so
 # DATABASE_URL points at an external Neon instance instead (set in the
-# dashboard, see DEPLOY.md).
+# dashboard, see docs/deploy.md).
 #
 # Object storage is off (STORAGE_ENABLED="false" below), so photo and evidence
 # uploads are unavailable; everything else works. They stay off until
 # S3-compatible credentials and bucket settings are set and STORAGE_ENABLED is
-# "true" (DEPLOY.md, "Notes"). The blueprint syncs to the live service, so a
+# "true" (docs/deploy.md, "Notes"). The blueprint syncs to the live service, so a
 # value changed here goes live.
 
 services:
@@ -16,8 +16,13 @@ services:
     runtime: docker
     plan: free
     region: frankfurt # closest Render region to Addis Ababa
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    # Only backend changes redeploy; the app and docs don't.
+    buildFilter:
+      paths:
+        - server/**
+        - render.yaml
     healthCheckPath: /health
     autoDeploy: true
 
@@ -34,7 +39,7 @@ services:
         value: ":10000"
 
       # Apply pending migrations before the new instance starts listening
-      # (DEPLOY.md step 2).
+      # (docs/deploy.md step 2).
       - key: MIGRATE_ON_START
         value: "true"
 
@@ -44,10 +49,10 @@ services:
         sync: false
 
       # Config rejects anything under 32 bytes in production. Confirm the
-      # generated value clears that (see DEPLOY.md step 4).
+      # generated value clears that (see docs/deploy.md step 4).
       - key: JWT_SECRET
         generateValue: true
-      # Review fraud signals; must be at least 32 bytes (see DEPLOY.md).
+      # Review fraud signals; must be at least 32 bytes (see docs/deploy.md).
       - key: SIGNAL_HASH_KEY
         generateValue: true
       # Bearer token for scraping /metrics; without it /metrics isn't served.
@@ -58,7 +63,7 @@ services:
         sync: false
       # Render sits behind a proxy, so the TCP peer is the proxy and every
       # caller would share one rate-limit bucket. Set this once it has been
-      # checked against GET /api/v1/admin/request-info (DEPLOY.md step 7).
+      # checked against GET /api/v1/admin/request-info (docs/deploy.md step 7).
       - key: CLIENT_IP_SOURCE
         sync: false
 
@@ -71,7 +76,7 @@ services:
 
       # Everything below is optional and left unset (sync: false) until you
       # fill it in on the dashboard — each feature stays off while its
-      # variables are empty. See DEPLOY.md step 4.
+      # variables are empty. See docs/deploy.md step 4.
 
       # Email verification and password reset. Without SMTP_HOST, verification
       # returns 503 and a forgotten password cannot be reset.

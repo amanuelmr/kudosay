@@ -8,7 +8,7 @@ import { getCurrentUserId } from '@/auth/storage';
 
 import { registerDeviceToken, unregisterDeviceToken, type DevicePlatform } from './queries';
 
-// Backend delivery is raw FCM (internal/notifications/fcm.go), not Expo's
+// Backend delivery is raw FCM (server/internal/notifications/fcm.go), not Expo's
 // push relay — getDevicePushTokenAsync() returns the native device
 // registration token, which on Android *is* an FCM token but on iOS is an
 // APNs token instead. The backend's FCM provider can't deliver to an APNs
