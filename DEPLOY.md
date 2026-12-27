@@ -44,16 +44,24 @@ connections as it sleeps and wakes, and the pooler absorbs that.
 ## 2. Apply migrations
 
 Migrations are embedded in the binary, so nothing extra is needed locally.
-Render's free plan has no pre-deploy hook, so run this once from your machine:
+Render's free plan has no pre-deploy hook, so with `MIGRATE_ON_START=true` (set
+in `render.yaml`) the API applies pending migrations itself before it starts
+listening. If they fail, or take over two minutes, it exits and Render keeps the
+old instance live. The old instance serves while they run, so migrations must
+stay compatible with the previous release.
+
+If the service isn't synced with the blueprint, add `MIGRATE_ON_START=true` in
+the dashboard.
+
+Running them by hand is optional:
 
 ```sh
-DATABASE_URL='<neon pooled url>' go run ./cmd/api migrate
+DATABASE_URL='<neon direct url>' go run ./cmd/api migrate
 ```
 
-Use the **direct** (non-pooled) URL here, not the pooled one. Neon's pooler is
-transaction-mode PgBouncer, which `CREATE EXTENSION` in `0001` and the
-migrator's advisory locks do not reliably survive. The running service uses the
-pooled URL; migrations use the direct one.
+Prefer the **direct** (non-pooled) URL here: Neon's pooler is transaction-mode
+PgBouncer, which session-level features do not reliably survive. The migrator's
+own lock is held by a transaction, so startup migration works on the pooled URL.
 
 **Do not run `seed` against this database.** It refuses to run when
 `APP_ENV=production` by design, and its admin password falls back to the
@@ -62,7 +70,7 @@ account on a public instance. The live API is not empty regardless: categories
 and cities load through `0010_reference_data`, which is a migration, not seed
 data.
 
-Re-run `migrate` after any future migration is added.
+With `MIGRATE_ON_START` off, re-run `migrate` after any future migration is added.
 
 ## 3. Deploy the API
 

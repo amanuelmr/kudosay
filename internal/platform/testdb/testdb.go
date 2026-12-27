@@ -64,7 +64,7 @@ func New(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatalf("connecting to test database: %v", err)
 	}
-	if err := database.Migrate(ctx, pool, migrations.FS); err != nil {
+	if _, err := database.Migrate(ctx, pool, migrations.FS); err != nil {
 		t.Fatalf("migrating test database: %v", err)
 	}
 

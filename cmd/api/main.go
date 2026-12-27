@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -63,17 +64,45 @@ func run() error {
 
 	switch cmd {
 	case "migrate":
-		return database.Migrate(ctx, pool, migrations.FS)
+		_, err := database.Migrate(ctx, pool, migrations.FS)
+		return err
 	case "seed":
-		if err := database.Migrate(ctx, pool, migrations.FS); err != nil {
+		if _, err := database.Migrate(ctx, pool, migrations.FS); err != nil {
 			return err
 		}
 		return seed(ctx, cfg, pool)
 	case "serve":
+		if cfg.MigrateOnStart {
+			if err := migrateOnStart(ctx, pool, migrations.FS, migrateOnStartTimeout); err != nil {
+				return err
+			}
+		}
 		return serve(ctx, cfg, pool)
 	default:
 		return fmt.Errorf("unknown command %q (want serve, migrate, or seed)", cmd)
 	}
+}
+
+// migrateOnStartTimeout bounds the startup migration, so a stuck lock fails
+// the deploy instead of hanging it.
+const migrateOnStartTimeout = 2 * time.Minute
+
+// migrateOnStart applies pending migrations before the server listens. An
+// error must stop startup, so the previous instance stays live.
+func migrateOnStart(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS, timeout time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	n, err := database.Migrate(ctx, pool, fsys)
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) && err != nil {
+		slog.Error("startup migration timed out; another migrator may be holding the lock",
+			"timeout", timeout.String(), "applied", n)
+	}
+	if err != nil {
+		return fmt.Errorf("migrating on start: %w", err)
+	}
+	slog.Info("startup migrations complete", "applied", n)
+	return nil
 }
 
 // verificationProvider selects how one-time codes reach users: SMTP when a
