@@ -466,6 +466,33 @@
     "typical": "የተለመደው፦ {{median}} (ከ{{min}} እስከ {{max}}፣ {{count}} ግምገማዎች)",
     "today": "ዛሬ"
   },
+  "hours": {
+    "today": "ዛሬ",
+    "open": "አሁን ክፍት ነው",
+    "closedNow": "አሁን ዝግ ነው",
+    "closed": "ዝግ",
+    "unknown": "አልተገለጸም",
+    "allDay": "24 ሰዓት ክፍት",
+    "ethiopian": "(በኢትዮጵያ ሰዓት)",
+    "day": {
+      "mon": "ሰኞ",
+      "tue": "ማክሰኞ",
+      "wed": "ረቡዕ",
+      "thu": "ሐሙስ",
+      "fri": "ዓርብ",
+      "sat": "ቅዳሜ",
+      "sun": "እሑድ"
+    },
+    "title": "የሥራ ሰዓት",
+    "editorNote": "አማራጭ ነው። በዓለም አቀፍ 24 ሰዓት ይጻፉ፦ 08:00 ማለት ጠዋት 2:00 ነው።",
+    "dayOpen": "ክፍት",
+    "dayClosed": "ዝግ",
+    "from": "መክፈቻ",
+    "to": "መዝጊያ",
+    "invalid": "የሥራ ሰዓቱን ያስተካክሉ፦ እንደ 08:00 ይጻፉ፤ መክፈቻና መዝጊያ የተለያዩ ይሁኑ።",
+    "showWeek": "ሙሉ ሰዓታትን አሳይ",
+    "hideWeek": "ሙሉ ሰዓታትን ደብቅ"
+  },
   "place": {
     "landmarkLine": "አቅጣጫ፦ {{landmark}}",
     "floorLine": "ፎቅ {{floor}}",

@@ -11,6 +11,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { categoryIcon } from '@/features/categories/category-style';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettings } from '@/lib/settings';
+import { OpeningHoursCard } from './opening-hours-card';
 import { dialablePhone, directionsUrl, websiteUrl } from './place-links';
 
 type Target = components['schemas']['Target'];
@@ -79,6 +80,8 @@ export function PlaceHeader({ target, categoryLabel, categoryCode }: PlaceHeader
           ))}
         </View>
       ) : null}
+
+      <OpeningHoursCard hours={target.opening_hours} />
     </View>
   );
 }
