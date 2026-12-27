@@ -51,8 +51,8 @@
     "emailOrPhone": "ኢሜይል ወይም ስልክ",
     "password": "የይለፍ ቃል",
     "passwordHint": "ቢያንስ {{min}} ፊደላት ወይም ቁጥሮች።",
-    "showPassword": "የይለፍ ቃሉን አሳይ",
-    "hidePassword": "የይለፍ ቃሉን ደብቅ",
+    "showPassword": "የይለፍ ቃሉን ያሳዩ",
+    "hidePassword": "የይለፍ ቃሉን ይደብቁ",
     "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
     "noAccountPrompt": "ለKudosay አዲስ ነዎት?",
     "createOne": "መለያ ይፍጠሩ",
@@ -248,7 +248,7 @@
     "post": "ግምገማውን ይለጥፉ",
     "contextTitle": "ትንሽ ተጨማሪ መረጃ",
     "contextBody": "መሙላት ግዴታ አይደለም፤ ግን ሰዎች ግምገማዎን በደንብ እንዲረዱት ያግዛል።",
-    "whenLabel": "መቼ ሄዱ? (አማራጭ)",
+    "whenLabel": "መቼ ነበር? (አማራጭ)",
     "discoveryLabel": "ይህን ቦታ እንዴት አገኙት?",
     "expectationLabel": "ኦንላይን ካዩት ጋር ተመሳሳይ ነበር?",
     "priceLabel": "የከፈሉት ዋጋ (አማራጭ)",
@@ -299,9 +299,9 @@
     "photosRetrying_other": "{{count}} ፎቶዎችን መላክ አልተቻለም፤ በራሱ እንደገና ይሞከራል።",
     "loadReviewFailed": "ይህን ግምገማ መክፈት አልተቻለም። የኢንተርኔት ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
     "loadTargetFailed": "ይህን ቦታ መክፈት አልተቻለም። የኢንተርኔት ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
-    "anonymous": "ስሙ ያልተገለጸ",
+    "anonymous": "ስም ያልተገለጸ",
     "formerMember": "የቀድሞ አባል",
-    "showLess": "አሳጥር",
+    "showLess": "ያሳጥሩ",
     "readMore": "ተጨማሪ ያንብቡ",
     "ownerResponse": "የባለቤቱ ምላሽ",
     "helpful": "ጠቃሚ",
@@ -396,7 +396,7 @@
     "unknownDevice": "ያልታወቀ መሣሪያ",
     "revoke": "ያስወጡ",
     "revokeNamed": "{{name}}ን ያስወጡ",
-    "revokeTitle": "ይህን መሣሪያ ያስወጡ?",
+    "revokeTitle": "ይህ መሣሪያ ይውጣ?",
     "revokeBody": "በዚህ መሣሪያ መለያዎን ለመጠቀም እንደገና መግባት ያስፈልጋል።"
   },
   "photos": {
@@ -414,7 +414,7 @@
     "close": "ፎቶውን ይዝጉ"
   },
   "myReviews": {
-    "deleteTitle": "ይህን ግምገማ ይሰርዙ?",
+    "deleteTitle": "ይህ ግምገማ ይሰረዝ?",
     "deleteBody": "ከተሰረዘ በኋላ መመለስ አይቻልም።",
     "status": {
       "pending": "በመጠባበቅ ላይ",
@@ -443,7 +443,7 @@
   },
   "realityCheck": {
     "title": "እንደተባለው ነው?",
-    "question": "ቦታው ሰዎች እንደጠበቁት ሆኖ አገኙት?",
+    "question": "ሰዎች ቦታውን እንደጠበቁት ሆኖ አገኙት?",
     "trend": "የቅርብ ጊዜ ግምገማዎች አማካይ {{recent}}፣ የሁሉም ግምገማዎች አማካይ {{overall}} ({{arrow}}{{delta}})።",
     "matched": "{{percent}}% እንደጠበቁት ወይም ከጠበቁት በላይ ሆኖ አግኝተውታል",
     "notEnough_one": "{{count}} ሰው ኦንላይን ካየው ጋር አነፃጽሯል፤ በመቶኛ ለማሳየት ገና በቂ አይደለም።",
@@ -495,8 +495,8 @@
     "from": "መክፈቻ",
     "to": "መዝጊያ",
     "invalid": "የሥራ ሰዓቱን ያስተካክሉ፦ እንደ 08:00 አድርገው ይጻፉ፤ መክፈቻውና መዝጊያው የተለያየ መሆን አለበት።",
-    "showWeek": "የሳምንቱን ሰዓታት አሳይ",
-    "hideWeek": "የሳምንቱን ሰዓታት ደብቅ"
+    "showWeek": "የሳምንቱን ሰዓታት ይመልከቱ",
+    "hideWeek": "የሳምንቱን ሰዓታት ይደብቁ"
   },
   "place": {
     "landmarkLine": "አቅጣጫ፦ {{landmark}}",
@@ -577,13 +577,13 @@
     "categories": "ምድቦች",
     "noCategories": "እስካሁን ምንም ምድብ የለም።",
     "topRated": "ከፍተኛ ደረጃ ያላቸው",
-    "trending": "በብዛት እየታዩ ያሉ",
+    "trending": "በዚህ ወር ብዙ የተገመገሙ",
     "thisMonth_one": "በዚህ ወር {{count}} ግምገማ",
     "thisMonth_other": "በዚህ ወር {{count}} ግምገማዎች",
     "tagline": "በኢትዮጵያ ስላሉ ቦታዎች እውነተኛ ግምገማዎች"
   },
   "activity": {
-    "markAllRead": "ሁሉም ተነቧል",
+    "markAllRead": "ሁሉንም እንደተነበበ ይቁጠሩ",
     "all": "ሁሉም",
     "unread": "ያልተነበቡ",
     "unreadNumber": "ያልተነበቡ · {{number}}",
@@ -593,7 +593,7 @@
     "empty": "እስካሁን ምንም የለም",
     "emptyBody": "አንድ ሰው ለግምገማዎ ምላሽ ሲሰጥ ወይም ያከሉት ቦታ ሲጸድቅ እዚህ ያዩታል።",
     "signedOutTitle": "ማሳወቂያዎችዎ እዚህ ይታያሉ",
-    "signedOutBody": "ለግምገማዎችዎ የተሰጡ ምላሾችን፣ ጠቃሚ ነው ያሏቸውን ሰዎች እና ያከሏቸው ቦታዎች የደረሱበትን ለማየት ይግቡ።",
+    "signedOutBody": "ለግምገማዎችዎ የተሰጡ ምላሾችን፣ ግምገማዎችዎን ጠቃሚ ናቸው ያሉ ሰዎችን እና ያከሏቸው ቦታዎች የደረሱበትን ለማየት ይግቡ።",
     "section": {
       "today": "ዛሬ",
       "yesterday": "ትናንት",
@@ -633,7 +633,7 @@
     "landmarkPlaceholder": "ለምሳሌ ከቦሌ መድኃኔዓለም ቤተ ክርስቲያን ጀርባ",
     "floor": "ፎቅ",
     "floorPlaceholder": "ለምሳሌ G, 2, B1",
-    "useLocation": "አሁን ያለሁበትን ቦታ ተጠቀም",
+    "useLocation": "አሁን ያሉበትን ቦታ ይጠቀሙ",
     "locationBody": "አሁን እዚያ ከሆኑ ብቻ ይጠቀሙት። የሚቀመጠው ይህ ቦታ የሚገኝበት ብቻ ነው።",
     "locationSet": "የቦታው ሎኬሽን ተጨምሯል",
     "locationUpdate": "ለመቀየር ይንኩ",
@@ -670,7 +670,7 @@
     "deleteConfirmBody": "አሁን ከሁሉም መሣሪያዎች ይወጣሉ፤ እንደገና ካልገቡ መለያዎ ከ7 ቀናት በኋላ ይጠፋል።",
     "deleteConfirm": "ይሰርዙ",
     "deletedTitle": "መለያዎ ሊሰረዝ ነው",
-    "deletedBody": "{{date}} ሙሉ በሙሉ ይጠፋል። እንዲቆይ ከፈለጉ ከዚያ በፊት ተመልሰው ይግቡ።"
+    "deletedBody": "በ{{date}} ሙሉ በሙሉ ይጠፋል። እንዲቆይ ከፈለጉ ከዚያ በፊት ተመልሰው ይግቡ።"
   },
   "write": {
     "placeholder": "የትኛው ቦታ ሄዱ?",
