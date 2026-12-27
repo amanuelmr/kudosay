@@ -1,6 +1,7 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, unwrap, unwrapList, ApiError } from '@/api/client';
+import { boundsQuery, type Bounds } from '@/features/map/viewport';
 import { enqueueHelpfulVote } from '@/features/reviews/offline-queue';
 
 export type ReviewSort = 'newest' | 'highest' | 'lowest' | 'most_helpful';
@@ -149,4 +150,18 @@ export function useToggleHelpful(targetId: string | undefined) {
       queryClient.invalidateQueries({ queryKey: ['targets', 'reviews', targetId] });
     },
   });
+}
+
+export function useTargetsInBounds(bounds: Bounds, category: string | undefined) {
+  const { query, clamped } = boundsQuery(bounds);
+  const result = useQuery({
+    queryKey: ['targets', 'in-bounds', query, category],
+    queryFn: async () =>
+      unwrapList(
+        await apiClient.GET('/api/v1/targets/in-bounds', { params: { query: { ...query, category, limit: 200 } } })
+      ),
+    // Keeps the current markers on screen while the next region loads.
+    placeholderData: keepPreviousData,
+  });
+  return { ...result, clamped };
 }
