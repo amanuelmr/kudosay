@@ -16,7 +16,7 @@ succeeded**.
 | `partner_verified` | Transaction observed via a partner integration | Future phase; the level exists in the schema so ordering is stable | Yes |
 
 Order: `unverified < media_attached < receipt_submitted < location_verified <
-partner_verified` (`internal/reviews.levelRank`). `UpgradeVerification` is
+partner_verified` (`server/internal/reviews.levelRank`). `UpgradeVerification` is
 idempotent and refuses downgrades; when a published review crosses into the
 verified set, verified aggregates adjust in the same transaction.
 
@@ -76,7 +76,7 @@ transaction, and retrying an already completed finalization is idempotent.
 
 ## Business claims (identity verification for owners)
 
-Claims are a separate verification track (`internal/claims`): request with
+Claims are a separate verification track (`server/internal/claims`): request with
 method (`document | phone | email | other`) and message → moderator decision.
 Approval atomically grants business membership + the `business_owner` role and
 marks the business `claimed`; revocation removes control. Claiming **never**

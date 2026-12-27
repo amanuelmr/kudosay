@@ -84,22 +84,22 @@ app-install banner. Everything else on the web waits.
 
 ## 3. What the backend already provides
 
-Verified against `api/openapi.yaml` and `internal/`. No architectural change is
+Verified against `server/api/openapi.yaml` and `server/internal/`. No architectural change is
 needed to support a mobile client — these were designed for it:
 
 | Capability | Evidence |
 |---|---|
-| Bearer access + single-use refresh rotation with theft detection | `api/openapi.yaml` `/auth/refresh` |
+| Bearer access + single-use refresh rotation with theft detection | `server/api/openapi.yaml` `/auth/refresh` |
 | Multi-session listing and per-device revocation | `/auth/sessions`, `DELETE /auth/sessions/{id}` |
 | Cursor pagination (`meta.next_cursor`) | `components/parameters/cursor` |
 | `Idempotency-Key` on review creation; replays return the stored response | `POST /reviews` |
 | Idempotent helpful votes (`PUT`/`DELETE`) | `/reviews/{id}/helpful` |
 | Presigned direct-to-storage upload; server strips EXIF/GPS on finalize | `/reviews/{id}/media`, `/media/uploads/{id}/finalize` |
-| Durable notification outbox behind a pluggable `Provider` interface | `internal/notifications/dispatcher.go`, `provider.go` |
-| Notifications carry `event_type` + `data`, not server-rendered text | `internal/notifications/notifications.go` — client interpolates and localizes |
+| Durable notification outbox behind a pluggable `Provider` interface | `server/internal/notifications/dispatcher.go`, `provider.go` |
+| Notifications carry `event_type` + `data`, not server-rendered text | `server/internal/notifications/notifications.go` — client interpolates and localizes |
 | Stable machine-readable error `code` on every error | uniform `{"error": {"code", "message"}}` envelope |
 | Slugs on targets | `GET /targets/{idOrSlug}` — clean deep links / App Links |
-| Coordinates stored, with a partial geo index | `migrations/0004_businesses_targets.sql:79` |
+| Coordinates stored, with a partial geo index | `server/migrations/0004_businesses_targets.sql:79` |
 
 The last two matter: deep links work today, and the data for "near me" is already
 in the table — only the query is missing.
@@ -112,8 +112,8 @@ launch blocker; the §4.3 gaps each block a specific feature.
 ### 4.1 Verification delivery — decided: email only for v1
 
 **Status: implemented.** Verification codes and password resets now deliver
-over SMTP (`internal/auth/email.go`), enabled by setting `SMTP_HOST`. Email was
-already the preferred channel in `internal/auth/service.go`, and the schema has
+over SMTP (`server/internal/auth/email.go`), enabled by setting `SMTP_HOST`. Email was
+already the preferred channel in `server/internal/auth/service.go`, and the schema has
 always allowed email-only accounts, so this needed one `Provider`
 implementation rather than an auth redesign.
 
@@ -124,7 +124,7 @@ send. The cost of that choice is bounded by two facts:
 - **Reading never requires auth**, so email-only gates writers, not the
   majority-reader traffic in §1.
 - **Writing a review does not require a verified contact.** The `verified`
-  concept on reviews (`internal/reviews/models.go`) is evidence-based —
+  concept on reviews (`server/internal/reviews/models.go`) is evidence-based —
   `receipt_submitted`, `location_verified` — and is unrelated to account
   verification.
 
@@ -237,7 +237,7 @@ Adapting `frontend-handoff.md` §5 to an app:
 
 - Not Flutter: larger APK, and §7 makes download size a product constraint.
 - Not native Kotlin: too slow for a small team, and it forecloses iOS entirely.
-- **Generate the API client from `api/openapi.yaml`** rather than hand-writing it.
+- **Generate the API client from `server/api/openapi.yaml`** rather than hand-writing it.
   The contract is complete and typed; hand-writing 76 endpoints is wasted work and
   will drift.
 - The thin web layer should be server-rendered per `frontend-handoff.md` §4 —
@@ -274,7 +274,7 @@ research or on-device testing, not a decision from this document:
 - **Which SMS gateway**, if phone verification is funded later. Local providers
   with direct Ethio Telecom routes are the candidates; sender-ID registration
   with the ECA has bureaucratic lead time and should start before it is needed.
-- **The bilingual email copy** in `internal/auth/email.go` is a first draft and
+- **The bilingual email copy** in `server/internal/auth/email.go` is a first draft and
   needs a native Amharic review — it is trust-critical text.
 - **Ethiopian 12-hour day clock** for opening hours — unresolved in the handoff
   doc, still an open design question needing local user research.

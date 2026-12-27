@@ -30,6 +30,8 @@ flowchart LR
 
 ## Module layout
 
+Paths are relative to `server/`.
+
 ```
 cmd/api                 serve | migrate | seed
 internal/app            wiring shared by cmd and integration tests

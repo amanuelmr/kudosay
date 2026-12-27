@@ -3,7 +3,7 @@
 **Kudosay · Ethiopian trusted review platform · prepared 2026-07-17.**
 Backend-only phase is complete; this document gives the next (frontend) phase its direction. No frontend code exists or should be inferred to exist.
 
-The "API mapping" column/section references implemented endpoints; see `api/openapi.yaml` for schemas.
+The "API mapping" column/section references implemented endpoints; see `server/api/openapi.yaml` for schemas.
 
 ---
 
@@ -126,7 +126,7 @@ Context: a large share of connections are still 2G/3G; data cost is a real house
 
 **Text expansion & layout:**
 - Design buttons/labels for **+35% width tolerance**; allow two-line wrapping on chips/buttons; never hard-truncate translated labels.
-- Ethiopic wordspace (፡) and punctuation (። ፣ ፤) must render and line-break correctly. (The backend search layer normalizes these — see internal/search.)
+- Ethiopic wordspace (፡) and punctuation (። ፣ ፤) must render and line-break correctly. (The backend search layer normalizes these — see server/internal/search.)
 
 **Dates, numbers, calendar, clock:**
 - Backend stores UTC and returns RFC 3339 Gregorian — non-negotiable. Render **relative dates by default** ("ከ2 ሳምንት በፊት"), which sidesteps the Ethiopian-calendar question in most UI; where absolute dates appear, offer a user setting (Ethiopian ⇄ Gregorian) via a maintained conversion library (e.g., andegna/calender approach).

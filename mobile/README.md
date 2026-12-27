@@ -1,14 +1,14 @@
 # Kudosay mobile (Android-first)
 
 Native client for Kudosay, built with Expo + Expo Router. Companion to the
-Go backend in the repo root — see [`../docs/mobile-plan.md`](../docs/mobile-plan.md)
+Go backend in [`../server/`](../server/) — see [`../docs/mobile-plan.md`](../docs/mobile-plan.md)
 for product scope and phasing, and [`AGENTS.md`](./AGENTS.md) for Expo-specific
 conventions used in this directory.
 
 ## Get started
 
-Requires the backend running locally (`docker compose up -d --build` from the
-repo root) so the app has an API to talk to.
+Requires the backend running locally (`docker compose up -d --build` in
+`../server/`) so the app has an API to talk to.
 
 ```bash
 npm install
@@ -20,12 +20,12 @@ components, hooks, and constants live in `src/components/`, `src/hooks/`,
 `src/constants/`. `src/api/` holds the typed API client — `client.ts` wraps
 `openapi-fetch` (`apiClient`, and `unwrap()` to peel the `{data, meta}`
 envelope every endpoint returns and throw `ApiError` on failure), and
-`schema.d.ts` is generated from `../api/openapi.yaml`. Copy `.env.example` to
+`schema.d.ts` is generated from `../server/api/openapi.yaml`. Copy `.env.example` to
 `.env` to point at a non-default backend (see `src/api/env.ts`).
 
 ## Push notifications
 
-Delivery is raw FCM (matching the backend's `internal/notifications/fcm.go`
+Delivery is raw FCM (matching the backend's `server/internal/notifications/fcm.go`
 provider), not Expo's push relay, so:
 
 - **Requires a development build, not Expo Go** — Expo Go has dropped remote
@@ -42,7 +42,7 @@ provider), not Expo's push relay, so:
 English and Amharic only for now, covering navigation, auth, error messages,
 and the review disclosure step — the trust-critical surfaces
 docs/frontend-handoff.md §7 says to translate first/best. The Amharic text
-is a first draft, same caveat as `internal/auth/email.go`'s bilingual copy:
+is a first draft, same caveat as `server/internal/auth/email.go`'s bilingual copy:
 **needs a native review before launch.** Everything else (Discover, Search,
 Target Profile body copy, the rest of the review wizard) is still
 English-only; adding a language means adding matching keys to every file in
@@ -56,5 +56,5 @@ npx expo start          # dev server
 npx expo lint           # lint
 npx tsc --noEmit        # typecheck
 npx expo-doctor         # diagnose dependency/config issues
-npm run generate:api    # regenerate src/api/schema.d.ts after api/openapi.yaml changes
+npm run generate:api    # regenerate src/api/schema.d.ts after server/api/openapi.yaml changes
 ```

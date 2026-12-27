@@ -80,7 +80,7 @@ update from Play; plan that switch before it happens.
    environment variable named `GOOGLE_SERVICES_JSON` (visibility: secret)
    for the development, preview and production environments. Don't commit it.
    On the backend, upload the project's service-account key as a Render
-   secret file and set `FCM_CREDENTIALS_FILE` (see `../DEPLOY.md`).
+   secret file and set `FCM_CREDENTIALS_FILE` (see `../docs/deploy.md`).
 3. **Signing and App Links:** run the first `production` build and let EAS
    generate the keystore. Then `eas credentials -p android` → the profile →
    copy **SHA256 Fingerprint** and set it as `ANDROID_CERT_SHA256` on Render.
@@ -114,7 +114,7 @@ update from Play; plan that switch before it happens.
 ## Before the first public release
 
 - Native-speaker review of the Amharic strings: `src/lib/locales/am.json`
-  and `../internal/pages/i18n/am.json`. They were drafted without one.
+  and `../server/internal/pages/i18n/am.json`. They were drafted without one.
 - Check the APK/AAB size from the EAS build page against the 25 MB budget.
   The one-file ARM APK is 26.5 MB at 1.0.0, just over it; one file per ABI
   (19–20 MB each) would fit, at the cost of a second download link.
