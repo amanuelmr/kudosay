@@ -39,7 +39,8 @@
     "reportReview": "Report review",
     "addPlace": "Add a place",
     "yourData": "Your data and privacy",
-    "terms": "Terms of service"
+    "terms": "Terms of service",
+    "saved": "Saved places"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -637,5 +638,12 @@
     "beauty_salon": "Salons & barbers",
     "online_seller": "Online shops",
     "restaurant_cafe": "Food & cafés"
+  },
+  "saved": {
+    "save": "Save place",
+    "remove": "Remove from saved places",
+    "removeNamed": "Remove {{name}} from saved places",
+    "emptyTitle": "No saved places yet",
+    "emptyBody": "Tap the bookmark on a place to keep it here. Saved places stay on this phone."
   }
 }

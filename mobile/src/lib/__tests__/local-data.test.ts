@@ -27,6 +27,7 @@ it('removes drafts, the offline queue and saved review photos, and nothing else'
   await AsyncStorage.multiSet([
     ['kudosay.review-draft.v1:user-1:t1', '{}'],
     ['kudosay.review-draft.v1:user-2:t9', '{}'],
+    ['kudosay.saved-places.v1', '[]'],
     ['kudosay.settings', '{"dataSaver":true}'],
     ['kudosay.language', 'am'],
   ]);
