@@ -223,11 +223,33 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	if t.ModerationStatus != ModerationPublished {
 		p, ok := web.PrincipalFromContext(r.Context())
 		if !ok || !p.HasRole(web.RoleModerator) {
-			web.RespondError(w, r, web.ErrNotFound("target"))
+			h.respondUnpublished(w, r, t)
 			return
 		}
 	}
 	web.Respond(w, http.StatusOK, t)
+}
+
+// respondUnpublished is a 404. For a place merged into a published one it
+// names the survivor, so clients can follow as the website's redirect does.
+func (h *Handler) respondUnpublished(w http.ResponseWriter, r *http.Request, t Target) {
+	notFound := web.ErrNotFound("target")
+	into, err := h.repo.MergedInto(r.Context(), t.ID)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	if into != nil {
+		survivor, err := h.repo.GetByIDOrSlug(r.Context(), into.String())
+		if err != nil {
+			web.RespondError(w, r, err)
+			return
+		}
+		if survivor.ModerationStatus == ModerationPublished {
+			notFound = notFound.WithDetail("merged_into_slug", survivor.Slug)
+		}
+	}
+	web.RespondError(w, r, notFound)
 }
 
 type updateTargetRequest struct {

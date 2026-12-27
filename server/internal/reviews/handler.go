@@ -187,8 +187,21 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 		web.RespondError(w, r, web.ErrNotFound("review"))
 		return
 	}
-	rv.ForViewer(p.UserID, p.HasRole(web.RoleModerator))
-	web.Respond(w, http.StatusOK, rv)
+	// Only a published review has a public context; its author and
+	// moderators see other statuses as the bare review.
+	if rv.ModerationStatus != StatusPublished {
+		rv.ForViewer(p.UserID, p.HasRole(web.RoleModerator))
+		web.Respond(w, http.StatusOK, rv)
+		return
+	}
+	listed, err := h.repo.listed(r.Context(), rv.TargetID, rv.ID, p.UserID)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	listed.CriterionScores = rv.CriterionScores
+	listed.ForViewer(p.UserID, p.HasRole(web.RoleModerator))
+	web.Respond(w, http.StatusOK, listed)
 }
 
 func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
