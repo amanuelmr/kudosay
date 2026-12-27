@@ -41,7 +41,8 @@
     "yourData": "መረጃዎ እና ግላዊነት",
     "terms": "የአገልግሎት ውል",
     "saved": "የተቀመጡ ቦታዎች",
-    "claimPlace": "የቦታ ባለቤትነት"
+    "claimPlace": "የቦታ ባለቤትነት",
+    "moderation": "ይዘት ቁጥጥር"
   },
   "auth": {
     "signInTitle": "ግባ",
@@ -715,5 +716,36 @@
       "rejected": "አልጸደቀም",
       "revoked": "ተነስቷል"
     }
+  },
+  "moderation": {
+    "queues": {
+      "reports": "ክፍት ጥቆማዎች",
+      "places": "በመጠባበቅ ላይ ያሉ ቦታዎች",
+      "reviews": "በመጠባበቅ ላይ ያሉ ግምገማዎች",
+      "claims": "በመጠባበቅ ላይ ያሉ የባለቤትነት ጥያቄዎች"
+    },
+    "waiting_one": "{{count}} በመጠባበቅ ላይ",
+    "waiting_other": "{{count}} በመጠባበቅ ላይ",
+    "empty": "በመጠባበቅ ላይ ያለ ነገር የለም።",
+    "accessLost": "ከአሁን በኋላ የተቆጣጣሪ ፈቃድ የለዎትም።",
+    "ownItem": "ይህን ሌላ ተቆጣጣሪ መወሰን አለበት።",
+    "alreadyDecided": "ይህ ቀድሞውኑ ተወስኗል።",
+    "confirmBody": "እርግጠኛ ነዎት?",
+    "note": "ማስታወሻ (አማራጭ)",
+    "reason": "ምክንያት (ውድቅ ለማድረግ ያስፈልጋል)",
+    "noteRequired": "መጀመሪያ ምክንያት ይጻፉ።",
+    "done": "ተከናውኗል፦ {{action}}",
+    "review": "ግምገማ",
+    "rating": "ከ5 ኮከቦች {{rating}}",
+    "claimant": "ጠያቂ፦ {{name}}",
+    "owners_one": "ቀድሞ {{count}} ባለቤት አለ",
+    "owners_other": "ቀድሞ {{count}} ባለቤቶች አሉ",
+    "approve": "አጽድቅ",
+    "reject": "ውድቅ አድርግ",
+    "deny": "ከልክል",
+    "hide": "ይዘቱን ደብቅ",
+    "remove": "ይዘቱን አስወግድ",
+    "dismiss": "ጥቆማውን ዝጋ",
+    "suspend": "ተጠቃሚውን አግድ"
   }
 }

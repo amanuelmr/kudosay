@@ -20,6 +20,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAcceptPrivacyNotice, useAcceptTerms, useProfile, useUpdateProfile } from '@/features/profile/queries';
+import { canModerate } from '@/features/moderation/helpers';
 import { needsConsent } from '@/features/privacy/consent';
 import { openPrivacyNotice, openTerms } from '@/features/privacy/notice';
 import { MyReviewCard } from '@/features/reviews/my-review-card';
@@ -131,7 +132,11 @@ function SignedInAccount() {
           }
           ListEmptyComponent={
             !showingReviews ? (
-              <Settings onChangeLanguage={changeLanguage} emailVerified={profile.data?.email_verified} />
+              <Settings
+                onChangeLanguage={changeLanguage}
+                emailVerified={profile.data?.email_verified}
+                moderator={canModerate(profile.data?.roles)}
+              />
             ) : reviews.isPending ? (
               <ActivityIndicator style={styles.padded} />
             ) : reviews.isError ? (
@@ -279,9 +284,11 @@ function ConsentPrompt({ privacyVersion, termsVersion }: { privacyVersion?: stri
 function Settings({
   onChangeLanguage,
   emailVerified,
+  moderator,
 }: {
   onChangeLanguage: (language: AppLanguage) => void;
   emailVerified?: boolean;
+  moderator: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { logout, logoutAll } = useAuth();
@@ -300,6 +307,9 @@ function Settings({
         <ListRow icon="smartphone" label={t('auth.devicesLink')} onPress={() => router.push('/sessions')} divided />
         <ListRow icon="database" label={t('nav.yourData')} onPress={() => router.push('/your-data')} divided />
         <ListRow icon="file" label={t('nav.terms')} onPress={() => void openTerms(i18n.language)} divided />
+        {moderator ? (
+          <ListRow icon="shield" label={t('nav.moderation')} onPress={() => router.push('/moderation')} divided />
+        ) : null}
       </Group>
       <Preferences onChangeLanguage={onChangeLanguage} />
       <Group>
