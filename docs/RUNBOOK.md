@@ -63,8 +63,38 @@ WHERE revoked_at IS NULL;
   and act quickly.
 - **From a branch:** restore `main` from it, or set `DATABASE_URL` on Render to
   the branch's pooled URL.
-- A restore loses writes made after that point. It also brings back accounts
-  erased since then: set those erasure requests to `scheduled` again.
+- A restore loses writes made after that point, including erasure requests, and
+  brings back accounts erased since then.
+
+**Before restoring**, save this list (`<restore point>` is a timestamp such as
+`2027-05-01 12:00+00`):
+
+```sql
+SELECT user_id, status FROM data_erasure_requests
+WHERE status = 'scheduled' OR completed_at >= '<restore point>';
+```
+
+**After restoring**, re-insert any missing request for those user IDs:
+
+```sql
+BEGIN;
+INSERT INTO data_erasure_requests (id, user_id, reason, status, scheduled_for)
+SELECT gen_random_uuid(), u.id, 're-applied after restore', 'scheduled', now()
+FROM users u
+WHERE u.id IN ('<uuid>', '<uuid>')
+  AND NOT EXISTS (SELECT 1 FROM data_erasure_requests r
+                  WHERE r.user_id = u.id
+                    AND r.status IN ('pending', 'in_review', 'approved', 'scheduled'));
+UPDATE users SET status = 'deactivated'
+WHERE id IN ('<uuid>', '<uuid>') AND status = 'active';
+UPDATE auth_sessions SET revoked_at = now(), revoked_reason = 'erasure_requested'
+WHERE revoked_at IS NULL AND user_id IN ('<uuid>', '<uuid>');
+DELETE FROM device_tokens WHERE user_id IN ('<uuid>', '<uuid>');
+COMMIT;
+```
+
+Requests that the restore brought back as `scheduled` and overdue, like the
+re-inserted ones, run within about 15 minutes of the API reaching the database.
 
 ## Admins and moderators
 
@@ -142,6 +172,10 @@ DELETE FROM device_tokens
 WHERE user_id = (SELECT id FROM users WHERE email = 'person@example.com');
 COMMIT;
 ```
+
+For a phone-only account, use `phone = '+251...'` (E.164) in place of
+`email = '...'` in all four statements. The first statement should report
+`INSERT 0 1`; on anything else, run `ROLLBACK` instead of `COMMIT`.
 
 There is no admin export. For an export, help them sign in.
 
