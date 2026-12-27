@@ -42,23 +42,24 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 }
 
 type createTargetRequest struct {
-	TargetType  string            `json:"target_type"`
-	CategoryID  string            `json:"category_id"`
-	BusinessID  *string           `json:"business_id"`
-	Name        string            `json:"name"`
-	Description string            `json:"description"`
-	CityID      *string           `json:"city_id"`
-	AreaID      *string           `json:"area_id"`
-	AddressText string            `json:"address_text"`
-	Landmark    string            `json:"landmark"`
-	Floor       string            `json:"floor"`
-	Latitude    *float64          `json:"latitude"`
-	Longitude   *float64          `json:"longitude"`
-	OnlineOnly  bool              `json:"online_only"`
-	Phone       string            `json:"phone"`
-	Website     string            `json:"website"`
-	SocialLinks map[string]string `json:"social_links"`
-	Aliases     []string          `json:"aliases"`
+	TargetType   string            `json:"target_type"`
+	CategoryID   string            `json:"category_id"`
+	BusinessID   *string           `json:"business_id"`
+	Name         string            `json:"name"`
+	Description  string            `json:"description"`
+	CityID       *string           `json:"city_id"`
+	AreaID       *string           `json:"area_id"`
+	AddressText  string            `json:"address_text"`
+	Landmark     string            `json:"landmark"`
+	Floor        string            `json:"floor"`
+	OpeningHours OpeningHours      `json:"opening_hours"`
+	Latitude     *float64          `json:"latitude"`
+	Longitude    *float64          `json:"longitude"`
+	OnlineOnly   bool              `json:"online_only"`
+	Phone        string            `json:"phone"`
+	Website      string            `json:"website"`
+	SocialLinks  map[string]string `json:"social_links"`
+	Aliases      []string          `json:"aliases"`
 }
 
 func parseOptionalUUID(s *string, field string) (*uuid.UUID, error) {
@@ -156,6 +157,10 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		web.RespondError(w, r, err)
 		return
 	}
+	if err := req.OpeningHours.Validate(); err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
 	businessID, err := parseOptionalUUID(req.BusinessID, "business_id")
 	if err != nil {
 		web.RespondError(w, r, err)
@@ -177,25 +182,26 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t, err := h.repo.Create(r.Context(), CreateInput{
-		TargetType:  req.TargetType,
-		CategoryID:  categoryID,
-		BusinessID:  businessID,
-		Name:        req.Name,
-		Description: strings.TrimSpace(req.Description),
-		CityID:      cityID,
-		AreaID:      areaID,
-		AddressText: strings.TrimSpace(req.AddressText),
-		Landmark:    landmark,
-		Floor:       floor,
-		Latitude:    req.Latitude,
-		Longitude:   req.Longitude,
-		OnlineOnly:  req.OnlineOnly,
-		Phone:       req.Phone,
-		Website:     strings.TrimSpace(req.Website),
-		SocialLinks: req.SocialLinks,
-		Aliases:     aliases,
-		CreatedBy:   p.UserID,
-		AutoPublish: p.HasRole(web.RoleModerator),
+		TargetType:   req.TargetType,
+		CategoryID:   categoryID,
+		BusinessID:   businessID,
+		Name:         req.Name,
+		Description:  strings.TrimSpace(req.Description),
+		CityID:       cityID,
+		AreaID:       areaID,
+		AddressText:  strings.TrimSpace(req.AddressText),
+		Landmark:     landmark,
+		Floor:        floor,
+		OpeningHours: req.OpeningHours,
+		Latitude:     req.Latitude,
+		Longitude:    req.Longitude,
+		OnlineOnly:   req.OnlineOnly,
+		Phone:        req.Phone,
+		Website:      strings.TrimSpace(req.Website),
+		SocialLinks:  req.SocialLinks,
+		Aliases:      aliases,
+		CreatedBy:    p.UserID,
+		AutoPublish:  p.HasRole(web.RoleModerator),
 	})
 	if err != nil {
 		web.RespondError(w, r, err)
@@ -221,16 +227,17 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 }
 
 type updateTargetRequest struct {
-	Description *string           `json:"description"`
-	AddressText *string           `json:"address_text"`
-	Landmark    *string           `json:"landmark"`
-	Floor       *string           `json:"floor"`
-	Phone       *string           `json:"phone"`
-	Website     *string           `json:"website"`
-	CityID      *string           `json:"city_id"`
-	AreaID      *string           `json:"area_id"`
-	OnlineOnly  *bool             `json:"online_only"`
-	SocialLinks map[string]string `json:"social_links"`
+	Description  *string           `json:"description"`
+	AddressText  *string           `json:"address_text"`
+	Landmark     *string           `json:"landmark"`
+	Floor        *string           `json:"floor"`
+	OpeningHours *OpeningHours     `json:"opening_hours"`
+	Phone        *string           `json:"phone"`
+	Website      *string           `json:"website"`
+	CityID       *string           `json:"city_id"`
+	AreaID       *string           `json:"area_id"`
+	OnlineOnly   *bool             `json:"online_only"`
+	SocialLinks  map[string]string `json:"social_links"`
 }
 
 func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
@@ -303,6 +310,12 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 		}
 		*f.value = clean
 	}
+	if req.OpeningHours != nil {
+		if err := req.OpeningHours.Validate(); err != nil {
+			web.RespondError(w, r, err)
+			return
+		}
+	}
 	cityID, err := parseOptionalUUID(req.CityID, "city_id")
 	if err != nil {
 		web.RespondError(w, r, err)
@@ -315,16 +328,17 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	updated, err := h.repo.Update(r.Context(), t.ID, UpdateInput{
-		Description: req.Description,
-		AddressText: req.AddressText,
-		Landmark:    req.Landmark,
-		Floor:       req.Floor,
-		Phone:       req.Phone,
-		Website:     req.Website,
-		CityID:      cityID,
-		AreaID:      areaID,
-		OnlineOnly:  req.OnlineOnly,
-		SocialLinks: req.SocialLinks,
+		Description:  req.Description,
+		AddressText:  req.AddressText,
+		Landmark:     req.Landmark,
+		Floor:        req.Floor,
+		OpeningHours: req.OpeningHours,
+		Phone:        req.Phone,
+		Website:      req.Website,
+		CityID:       cityID,
+		AreaID:       areaID,
+		OnlineOnly:   req.OnlineOnly,
+		SocialLinks:  req.SocialLinks,
 	})
 	if err != nil {
 		web.RespondError(w, r, err)

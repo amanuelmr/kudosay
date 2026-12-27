@@ -16,6 +16,26 @@
     "amount": "ETB {{value}}",
     "typical": "Typical: {{median}} (range {{min}}–{{max}}, {{count}} reviews)"
   },
+  "hours": {
+    "today": "Today",
+    "week": "All hours",
+    "open": "Open now",
+    "closedNow": "Closed now",
+    "closed": "Closed",
+    "unknown": "Not listed",
+    "until": "Open until {{time}}",
+    "allDay": "Open 24 hours",
+    "ethiopian": "(Ethiopian)",
+    "day": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    }
+  },
   "target": {
     "landmark": "Directions: {{landmark}}",
     "floor": "Floor {{floor}}",

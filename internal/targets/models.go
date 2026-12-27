@@ -43,6 +43,7 @@ type Target struct {
 	AddressText        string            `json:"address_text,omitempty"`
 	Landmark           string            `json:"landmark,omitempty"`
 	Floor              string            `json:"floor,omitempty"`
+	OpeningHours       OpeningHours      `json:"opening_hours,omitempty"`
 	Latitude           *float64          `json:"latitude,omitempty"`
 	Longitude          *float64          `json:"longitude,omitempty"`
 	OnlineOnly         bool              `json:"online_only"`
@@ -124,7 +125,7 @@ var editSuggestionFields = map[string]bool{
 	"name": true, "description": true, "address_text": true, "phone": true,
 	"website": true, "city_id": true, "area_id": true, "online_only": true,
 	"social_links": true, "aliases": true, "category_id": true, "target_type": true,
-	"landmark": true, "floor": true,
+	"landmark": true, "floor": true, "opening_hours": true,
 }
 
 // Length limits, matching the CHECKs in migration 0026.

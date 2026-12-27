@@ -326,6 +326,7 @@ type targetPage struct {
 	Prices          *priceView
 	// Directions is the "landmark · floor" line, empty when the place has neither.
 	Directions string
+	Hours      *hoursView
 }
 
 func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
@@ -373,6 +374,7 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
 		p.Title = fmt.Sprintf("%s — %s★ (%d)", t.Name, p.Average, stats.ReviewCount)
 	}
 	p.Directions = directionsLine(p.base, t)
+	p.Hours = newHoursView(p.base, t.OpeningHours, time.Now())
 	p.Description = strings.Join(nonEmpty(p.Category, t.AddressText, p.T("tagline")), " · ")
 	p.JSONLD = h.targetStructuredData(t, stats, p.ShowAggregate)
 	h.setPlacePreview(&p.base, t, p.Category, stats)

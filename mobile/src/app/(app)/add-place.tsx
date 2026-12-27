@@ -21,6 +21,8 @@ import { ReviewStatus, ReviewStatusText } from '@/features/reviews/review-status
 import { FilterChip } from '@/features/search/filter-chip';
 import { TARGET_TYPES } from '@/features/search/types';
 import { categoryName } from '@/features/targets/category-name';
+import { draftToHours, type HoursDraft } from '@/features/targets/opening-hours';
+import { OpeningHoursEditor } from '@/features/targets/opening-hours-editor';
 import { useCategories } from '@/features/targets/queries';
 import { locateDevice } from '@/features/targets/use-device-location';
 import { selectionFeedback, successFeedback } from '@/lib/haptics';
@@ -53,6 +55,7 @@ export default function AddPlaceScreen() {
   const [address, setAddress] = useState('');
   const [landmark, setLandmark] = useState('');
   const [floor, setFloor] = useState('');
+  const [hoursDraft, setHoursDraft] = useState<HoursDraft>({});
   const [coords, setCoords] = useState<{ latitude: number; longitude: number }>();
   const [locating, setLocating] = useState(false);
   const [locationProblem, setLocationProblem] = useState<LocationProblem>();
@@ -61,14 +64,17 @@ export default function AddPlaceScreen() {
 
   const trimmed = name.trim();
   const nameOk = trimmed.length >= NAME_MIN && trimmed.length <= NAME_MAX;
-  const canSubmit = nameOk && !!categoryId;
+  const week = draftToHours(hoursDraft);
+  const canSubmit = nameOk && !!categoryId && !!week;
   const missing = canSubmit
     ? undefined
-    : !nameOk && !categoryId
-      ? t('places.needNameAndCategory')
-      : !nameOk
-        ? t('places.needName')
-        : t('places.needCategory');
+    : nameOk && categoryId
+      ? t('hours.invalid')
+      : !nameOk && !categoryId
+        ? t('places.needNameAndCategory')
+        : !nameOk
+          ? t('places.needName')
+          : t('places.needCategory');
 
   async function locateHere() {
     if (locating) return;
@@ -96,6 +102,7 @@ export default function AddPlaceScreen() {
         address_text: address.trim() || undefined,
         landmark: landmark.trim() || undefined,
         floor: floor.trim() || undefined,
+        opening_hours: week?.hours,
         latitude: coords?.latitude,
         longitude: coords?.longitude,
       },
@@ -347,6 +354,10 @@ export default function AddPlaceScreen() {
                 ) : null}
               </View>
             ) : null}
+          </Group>
+
+          <Group title={t('hours.title')} note={t('hours.editorNote')}>
+            <OpeningHoursEditor value={hoursDraft} onChange={setHoursDraft} />
           </Group>
         </View>
       </FormScreen>

@@ -466,6 +466,34 @@
     "typical": "Typical: {{median}} (range {{min}}–{{max}}, {{count}} reviews)",
     "today": "Today"
   },
+  "hours": {
+    "today": "Today",
+    "open": "Open now",
+    "closedNow": "Closed now",
+    "closed": "Closed",
+    "unknown": "Not listed",
+    "until": "Open until {{time}}",
+    "allDay": "Open 24 hours",
+    "ethiopian": "(Ethiopian)",
+    "day": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "title": "Opening hours",
+    "editorNote": "Optional. 24-hour international clock: 08:00 is 2:00 Ethiopian.",
+    "dayOpen": "Open",
+    "dayClosed": "Closed",
+    "from": "Opens",
+    "to": "Closes",
+    "invalid": "Check the opening hours: use times like 08:00, different for open and close.",
+    "showWeek": "Show all hours",
+    "hideWeek": "Hide all hours"
+  },
   "place": {
     "landmarkLine": "Directions: {{landmark}}",
     "floorLine": "Floor {{floor}}",

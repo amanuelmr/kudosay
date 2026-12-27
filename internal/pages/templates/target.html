@@ -8,6 +8,19 @@
     <h1 class="ph1">{{.Target.Name}}</h1>
     {{if .Target.AddressText}}<p class="paddr">{{template "icon-pin"}}{{.Target.AddressText}}</p>{{end}}
     {{with .Directions}}<p class="paddr">{{template "icon-pin"}}{{.}}</p>{{end}}
+    {{with .Hours}}
+    <div class="hours">
+      <p class="hours-today">{{if .Badge}}<span class="open-badge{{if .Open}} is-open{{end}}">{{.Badge}}</span>{{end}}<span>{{if .Until}}{{template "hours-line" .Until}}{{else}}{{$.T "hours.today"}}: {{template "hours-line" .Today}}{{end}}</span></p>
+      <details>
+        <summary>{{$.T "hours.week"}}</summary>
+        <dl>
+        {{range .Week}}
+          <div{{if .IsToday}} class="is-today"{{end}}><dt>{{.Day}}</dt><dd>{{template "hours-line" .Line}}</dd></div>
+        {{end}}
+        </dl>
+      </details>
+    </div>
+    {{end}}
   </div>
   {{if .ShowAggregate}}
   <div class="score">
@@ -70,3 +83,4 @@
 </div>
 {{template "band" .}}
 {{end}}
+{{define "hours-line"}}{{.Primary}}{{with .Secondary}} <span class="hours-alt">· {{.}}</span>{{end}}{{end}}
