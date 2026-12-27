@@ -56,7 +56,7 @@ the dashboard.
 Running them by hand is optional:
 
 ```sh
-DATABASE_URL='<neon pooled url>' go run ./cmd/api migrate
+DATABASE_URL='<neon direct url>' go run ./cmd/api migrate
 ```
 
 Prefer the **direct** (non-pooled) URL here: Neon's pooler is transaction-mode

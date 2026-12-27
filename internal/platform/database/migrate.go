@@ -27,6 +27,11 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS) (int, error) {
 	}
 	sort.Strings(files)
 
+	// With one connection the lock transaction would starve the migrator.
+	if n := pool.Config().MaxConns; n < 2 {
+		return 0, fmt.Errorf("migrating needs at least 2 database connections; DATABASE_MAX_CONNS is %d", n)
+	}
+
 	// The lock belongs to a transaction held open for the whole run, not to
 	// a session: a transaction-mode pooler (Neon's) can move a session
 	// between server connections, leaving a session lock that is never
@@ -37,19 +42,31 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS) (int, error) {
 	}
 	// Ending the transaction releases the lock. It wrote nothing, and ctx may
 	// already be done, so roll back on a fresh context.
-	defer func() {
+	rollback := func() error {
 		releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
-		if err := lock.Rollback(releaseCtx); err != nil {
-			slog.Error("releasing migration lock failed", "error", err)
-		}
-	}()
+		return lock.Rollback(releaseCtx)
+	}
 
 	// Arbitrary fixed key identifying "kudosay schema migration".
 	const lockKey = 7431_0001
-	if _, err := lock.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", lockKey); err != nil {
+	// The lock transaction sits idle while the files run; the server must not
+	// end it, and with it the lock.
+	_, err = lock.Exec(ctx, "SET LOCAL idle_in_transaction_session_timeout = 0")
+	if err == nil {
+		_, err = lock.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", lockKey)
+	}
+	if err != nil {
+		// A cancelled query closes the connection, so this can fail too;
+		// there is no lock to report on.
+		_ = rollback()
 		return 0, fmt.Errorf("acquiring migration lock: %w", err)
 	}
+	defer func() {
+		if err := rollback(); err != nil {
+			slog.Error("releasing migration lock failed", "error", err)
+		}
+	}()
 
 	conn, err := pool.Acquire(ctx)
 	if err != nil {
