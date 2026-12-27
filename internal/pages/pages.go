@@ -327,6 +327,8 @@ type targetPage struct {
 	// Directions is the "landmark · floor" line, empty when the place has neither.
 	Directions string
 	Hours      *hoursView
+	// Claimable shows the "claim it in the app" line.
+	Claimable bool
 }
 
 func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
@@ -347,6 +349,7 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) {
 
 	path := "/t/" + t.Slug
 	p := targetPage{base: h.newBase(r, path), Target: t}
+	p.Claimable = t.Claimed != nil && !*t.Claimed
 	p.Title = t.Name
 	p.AppLink = appLink(t.Slug)
 	p.BandTitle = p.T("target.beenTo", "name", t.Name)

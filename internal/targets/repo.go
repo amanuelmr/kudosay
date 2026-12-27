@@ -278,6 +278,14 @@ func (r *Repo) GetByIDOrSlug(ctx context.Context, idOrSlug string) (Target, erro
 	if err := rows.Err(); err != nil {
 		return Target{}, fmt.Errorf("iterating aliases: %w", err)
 	}
+	// Membership, not the business's verification status: revoking a claim
+	// removes the former but leaves the latter.
+	var claimed bool
+	if err := r.pool.QueryRow(ctx, `
+		SELECT EXISTS (SELECT 1 FROM business_members WHERE business_id = $1)`, t.BusinessID).Scan(&claimed); err != nil {
+		return Target{}, fmt.Errorf("checking claim: %w", err)
+	}
+	t.Claimed = &claimed
 	return t, nil
 }
 

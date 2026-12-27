@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kudosay-platform/backend/internal/businesses"
 	"github.com/kudosay-platform/backend/internal/notifications"
 	"github.com/kudosay-platform/backend/internal/platform/database"
 	"github.com/kudosay-platform/backend/internal/platform/web"
@@ -43,6 +44,8 @@ type Claim struct {
 	DecidedAt    *time.Time `json:"decided_at,omitempty"`
 	DecisionNote string     `json:"decision_note,omitempty"`
 	CreatedAt    time.Time  `json:"created_at"`
+	// BusinessName is filled in by Mine only.
+	BusinessName string `json:"business_name,omitempty"`
 }
 
 // Service persists claims.
@@ -72,14 +75,74 @@ func scanClaim(row pgx.Row) (Claim, error) {
 
 // Submit files a claim for a business.
 func (s *Service) Submit(ctx context.Context, businessID, userID uuid.UUID, method, message string) (Claim, error) {
+	if err := validateSubmit(method, message); err != nil {
+		return Claim{}, err
+	}
+	return insertClaim(ctx, s.pool, businessID, userID, method, message)
+}
+
+// SubmitForTarget files a claim for a place. Most places have no business
+// record yet, so the first claim creates an unverified one and links it. That
+// grants nothing: control still comes only from an approved claim.
+func (s *Service) SubmitForTarget(ctx context.Context, targetID, userID uuid.UUID, method, message string) (Claim, error) {
+	if err := validateSubmit(method, message); err != nil {
+		return Claim{}, err
+	}
+	var c Claim
+	err := database.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		var (
+			businessID *uuid.UUID
+			name       string
+		)
+		// The lock keeps two first claims from creating two businesses.
+		err := tx.QueryRow(ctx, `
+			SELECT business_id, name FROM review_targets
+			WHERE id = $1 AND moderation_status = 'published' FOR UPDATE`, targetID).Scan(&businessID, &name)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return web.ErrNotFound("target")
+		}
+		if err != nil {
+			return fmt.Errorf("loading target: %w", err)
+		}
+		if businessID == nil {
+			id := uuid.New()
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO businesses (id, name, slug, created_by) VALUES ($1, $2, $3, $4)`,
+				id, name, businesses.Slugify(name, id), userID); err != nil {
+				return fmt.Errorf("creating business: %w", err)
+			}
+			if _, err := tx.Exec(ctx, `
+				UPDATE review_targets SET business_id = $2 WHERE id = $1`, targetID, id); err != nil {
+				return fmt.Errorf("linking business: %w", err)
+			}
+			businessID = &id
+		}
+		c, err = insertClaim(ctx, tx, *businessID, userID, method, message)
+		return err
+	})
+	if err != nil {
+		return Claim{}, err
+	}
+	return c, nil
+}
+
+func validateSubmit(method, message string) error {
 	if !claimMethods[method] {
-		return Claim{}, web.ErrValidation("invalid claim").WithDetail("method", "must be document, phone, email, or other")
+		return web.ErrValidation("invalid claim").WithDetail("method", "must be document, phone, email, or other")
 	}
 	if len([]rune(message)) > 2000 {
-		return Claim{}, web.ErrValidation("invalid claim").WithDetail("message", "too long")
+		return web.ErrValidation("invalid claim").WithDetail("message", "too long")
 	}
+	return nil
+}
+
+type querier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
+func insertClaim(ctx context.Context, db querier, businessID, userID uuid.UUID, method, message string) (Claim, error) {
 	var exists bool
-	if err := s.pool.QueryRow(ctx, `
+	if err := db.QueryRow(ctx, `
 		SELECT EXISTS (SELECT 1 FROM businesses WHERE id = $1 AND status = 'active')`, businessID).Scan(&exists); err != nil {
 		return Claim{}, fmt.Errorf("checking business: %w", err)
 	}
@@ -87,7 +150,7 @@ func (s *Service) Submit(ctx context.Context, businessID, userID uuid.UUID, meth
 		return Claim{}, web.ErrNotFound("business")
 	}
 	var member bool
-	if err := s.pool.QueryRow(ctx, `
+	if err := db.QueryRow(ctx, `
 		SELECT EXISTS (SELECT 1 FROM business_members WHERE business_id = $1 AND user_id = $2)`,
 		businessID, userID).Scan(&member); err != nil {
 		return Claim{}, fmt.Errorf("checking membership: %w", err)
@@ -95,7 +158,7 @@ func (s *Service) Submit(ctx context.Context, businessID, userID uuid.UUID, meth
 	if member {
 		return Claim{}, web.ErrConflict("you already manage this business")
 	}
-	row := s.pool.QueryRow(ctx, `
+	row := db.QueryRow(ctx, `
 		INSERT INTO business_claims (id, business_id, user_id, method, message)
 		VALUES ($1, $2, $3, $4, $5)
 		RETURNING `+claimColumns, uuid.New(), businessID, userID, method, strings.TrimSpace(message))
@@ -113,16 +176,20 @@ func (s *Service) Submit(ctx context.Context, businessID, userID uuid.UUID, meth
 // Mine lists the caller's claims.
 func (s *Service) Mine(ctx context.Context, userID uuid.UUID) ([]Claim, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT `+claimColumns+` FROM business_claims WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`, userID)
+		SELECT c.id, c.business_id, c.user_id, c.method, c.message, c.status, c.decided_at, c.decision_note,
+			c.created_at, b.name
+		FROM business_claims c JOIN businesses b ON b.id = c.business_id
+		WHERE c.user_id = $1 ORDER BY c.created_at DESC LIMIT 50`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("querying claims: %w", err)
 	}
 	defer rows.Close()
 	var out []Claim
 	for rows.Next() {
-		c, err := scanClaim(rows)
-		if err != nil {
-			return nil, err
+		var c Claim
+		if err := rows.Scan(&c.ID, &c.BusinessID, &c.UserID, &c.Method, &c.Message, &c.Status,
+			&c.DecidedAt, &c.DecisionNote, &c.CreatedAt, &c.BusinessName); err != nil {
+			return nil, fmt.Errorf("scanning claim: %w", err)
 		}
 		out = append(out, c)
 	}
@@ -270,6 +337,7 @@ func NewHandler(svc *Service) *Handler { return &Handler{svc: svc} }
 
 func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.Handle("POST /api/v1/businesses/{id}/claims", web.RequireAuth(http.HandlerFunc(h.submit)))
+	mux.Handle("POST /api/v1/targets/{id}/claims", web.RequireAuth(http.HandlerFunc(h.submitForTarget)))
 	mux.Handle("GET /api/v1/claims/mine", web.RequireAuth(http.HandlerFunc(h.mine)))
 	mux.Handle("POST /api/v1/moderation/claims/{id}/decision",
 		web.RequireRole(web.RoleModerator)(http.HandlerFunc(h.decide)))
@@ -295,6 +363,26 @@ func (h *Handler) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c, err := h.svc.Submit(r.Context(), businessID, p.UserID, req.Method, req.Message)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	web.Respond(w, http.StatusCreated, c)
+}
+
+func (h *Handler) submitForTarget(w http.ResponseWriter, r *http.Request) {
+	p, _ := web.PrincipalFromContext(r.Context())
+	targetID, err := web.ParseUUID(r, "id")
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	var req submitRequest
+	if err := web.DecodeJSON(w, r, &req); err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	c, err := h.svc.SubmitForTarget(r.Context(), targetID, p.UserID, req.Method, req.Message)
 	if err != nil {
 		web.RespondError(w, r, err)
 		return

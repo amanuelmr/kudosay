@@ -244,6 +244,7 @@ html:not(:lang(am)) .mixed { font-family: "Figtree", system-ui, -apple-system, "
 .panel-cta { background: radial-gradient(120% 120% at 100% 0%, rgba(28, 186, 121, 0.20), rgba(28, 186, 121, 0) 60%), var(--surface); }
 .panel-cta h2 { font-size: 24px; line-height: 1.2; }
 .panel-cta p { margin: 8px 0 20px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.claim-line { margin: 14px 4px 0; font-size: 14px; color: var(--muted); }
 .panel .dl { flex-direction: column; align-items: stretch; gap: 8px; }
 .panel .btn-dl { min-height: 58px; padding: 0 22px 0 18px; }
 .panel .dl-title { font-size: 17px; }

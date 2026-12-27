@@ -68,6 +68,7 @@
       <p>{{.T "target.beenHereBody"}}</p>
       {{template "download" .}}
     </section>
+    {{if .Claimable}}<p class="claim-line"><a href="{{.Link "/" nil}}#download">{{.T "target.claim"}}</a></p>{{end}}
     {{end}}
   </aside>
 
