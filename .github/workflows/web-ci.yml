@@ -50,3 +50,18 @@ jobs:
         run: npm run build
       - name: Test the built site against a stub API
         run: npm run test:site
+
+  docker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Build image
+        run: docker build -t kudosay-web:ci .
+      - name: Start it and check /health
+        run: |
+          docker run -d --name web -p 3000:3000 -e PORT=3000 -e API_BASE_URL=http://127.0.0.1:9 -e BASE_URL=http://localhost:3000 kudosay-web:ci
+          for _ in $(seq 1 30); do curl -sf http://localhost:3000/health && exit 0; sleep 1; done
+          docker logs web; exit 1
