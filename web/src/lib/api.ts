@@ -13,9 +13,12 @@ export type PriceSummary = S['PriceSummary'];
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, path: string) {
+  /** Set when the place was merged into another: the survivor's slug. */
+  mergedInto?: string;
+  constructor(status: number, path: string, mergedInto?: string) {
     super(`API ${status} for ${path}`);
     this.status = status;
+    this.mergedInto = mergedInto;
   }
 }
 
@@ -38,7 +41,10 @@ const read = cache(async (url: string, path: string, revalidate: number): Promis
     ...(revalidate > 0 ? { next: { revalidate } } : { cache: 'no-store' as const }),
     signal: AbortSignal.timeout(8000),
   });
-  if (!res.ok) throw new ApiError(res.status, path);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => undefined)) as { error?: { details?: { merged_into_slug?: string } } } | undefined;
+    throw new ApiError(res.status, path, body?.error?.details?.merged_into_slug);
+  }
   return res.json();
 });
 

@@ -90,6 +90,12 @@ test('a merged place redirects permanently to the survivor', async () => {
   assert.equal(new URL(res.headers.get('location')!, base).pathname, '/t/stub-cafe');
 });
 
+test("a merged place's share image redirects to the survivor's", async () => {
+  const res = await get('/og/t/old-cafe.png?lang=am');
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('location'), '/og/t/stub-cafe.png?lang=am');
+});
+
 test('every response carries the security headers', async () => {
   for (const path of ['/', '/trust', '/nope', '/static/nope.css', '/og/nope', '/og/t/nope.png', '/static/site.css', '/_next/static/nope.js', '/favicon.ico', '/trust/', '/health', '/t/old-cafe']) {
     const { headers } = await get(path);

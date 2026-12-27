@@ -1,4 +1,4 @@
-import { get, segment, statusOf, type Category, type Stats, type Target } from '../../../../lib/api.ts';
+import { ApiError, get, segment, statusOf, type Category, type Stats, type Target } from '../../../../lib/api.ts';
 import { decodeParam } from '../../../../lib/context.ts';
 import { isLanguage } from '../../../../lib/language.ts';
 import { categoryName } from '../../../../lib/place.ts';
@@ -70,6 +70,10 @@ export async function GET(request: Request, context: { params: Promise<{ file: s
     if (match.includes(etag) || match.includes('*')) return new Response(null, { status: 304, headers });
     return new Response(await cached(version, d), { headers: { ...headers, 'Content-Type': 'image/png' } });
   } catch (err) {
+    if (err instanceof ApiError && err.mergedInto) {
+      const location = `/og/t/${encodeURIComponent(err.mergedInto)}.png?lang=${lang}`;
+      return new Response(null, { status: 301, headers: { Location: location } });
+    }
     if (statusOf(err) === 404) return notFound();
     console.error('drawing preview', slug, err);
     return unavailableResponse();
