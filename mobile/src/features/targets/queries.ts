@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, unwrap, unwrapList, ApiError } from '@/api/client';
-import { boundsQuery, type Bounds } from '@/features/map/viewport';
+import { boundsQuery, MAX_PLACES, type Bounds } from '@/features/map/viewport';
 import { enqueueHelpfulVote } from '@/features/reviews/offline-queue';
 
 export type ReviewSort = 'newest' | 'highest' | 'lowest' | 'most_helpful';
@@ -156,10 +156,15 @@ export function useTargetsInBounds(bounds: Bounds, category: string | undefined)
   const { query, clamped } = boundsQuery(bounds);
   const result = useQuery({
     queryKey: ['targets', 'in-bounds', query, category],
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       unwrapList(
-        await apiClient.GET('/api/v1/targets/in-bounds', { params: { query: { ...query, category, limit: 200 } } })
+        await apiClient.GET('/api/v1/targets/in-bounds', {
+          params: { query: { ...query, category, limit: MAX_PLACES } },
+          signal,
+        })
       ),
+    // A 4xx (the rate limit included) would only be refused again.
+    retry: (failures, error) => !(error instanceof ApiError && error.status < 500) && failures < 2,
     // Keeps the current markers on screen while the next region loads.
     placeholderData: keepPreviousData,
   });

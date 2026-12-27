@@ -6,14 +6,21 @@ export const DEFAULT_ZOOM = 12;
 
 /** The server's cap on each side of a query box (MaxBoundsSpanDegrees). */
 const MAX_SPAN = 2;
+/** The most places one query returns (the server's MaxBoundsLimit). */
+export const MAX_PLACES = 200;
 
 function clampAxis(min: number, max: number, limit: number): [number, number, boolean] {
   const clamped = max - min > MAX_SPAN;
   const mid = (min + max) / 2;
   const lo = clamped ? mid - MAX_SPAN / 2 : min;
   const hi = clamped ? mid + MAX_SPAN / 2 : max;
-  const round = (v: number) => Math.round(Math.max(-limit, Math.min(limit, v)) * 1000) / 1000;
-  return [round(lo), round(hi), clamped];
+  // Rounded outwards to thousandths, so a zoomed-in box never collapses to
+  // nothing; the tolerance ignores float noise on already-round values.
+  const bound = (v: number) => Math.max(-limit * 1000, Math.min(limit * 1000, v));
+  const low = bound(Math.floor(lo * 1000 + 1e-6));
+  const high = bound(Math.ceil(hi * 1000 - 1e-6));
+  const capped = Math.min(Math.max(high, low + 1), low + MAX_SPAN * 1000);
+  return [low / 1000, capped / 1000, clamped];
 }
 
 /**

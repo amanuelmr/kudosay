@@ -756,6 +756,7 @@
     "offline": "You’re offline. The map will update when you reconnect.",
     "loadFailed": "Couldn’t load places.",
     "empty": "No places in this area yet.",
+    "more": "Zoom in to see more places",
     "zoomIn": "Zoom in to see all places.",
     "close": "Close place card",
     "open": "Map"

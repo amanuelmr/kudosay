@@ -11,7 +11,7 @@ import type { components } from '@/api/schema';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { DEFAULT_CENTER, DEFAULT_ZOOM, type Bounds } from '@/features/map/viewport';
+import { DEFAULT_CENTER, DEFAULT_ZOOM, MAX_PLACES, type Bounds } from '@/features/map/viewport';
 import { categoryName } from '@/features/targets/category-name';
 import { useCategories, useTargetsInBounds } from '@/features/targets/queries';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,6 +31,9 @@ export default function MapScreen() {
   const [bounds, setBounds] = useState(INITIAL_BOUNDS);
   const [selectedId, setSelectedId] = useState<string>();
   const [styleFailed, setStyleFailed] = useState(false);
+  // Changing the key remounts the map, which loads the style again.
+  const [attempt, setAttempt] = useState(0);
+  const [view, setView] = useState({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM });
   const online = useSyncExternalStore(
     (onChange) => onlineManager.subscribe(onChange),
     () => onlineManager.isOnline()
@@ -38,6 +41,16 @@ export default function MapScreen() {
   const places = useTargetsInBounds(bounds, category);
 
   useEffect(() => () => clearTimeout(debounce.current), []);
+
+  useEffect(
+    () =>
+      onlineManager.subscribe((isOnline) => {
+        if (!isOnline || !styleFailed) return;
+        setStyleFailed(false);
+        setAttempt((n) => n + 1);
+      }),
+    [styleFailed]
+  );
 
   // Moves to the user only if they already allowed location; opening the map never prompts.
   useEffect(() => {
@@ -68,11 +81,14 @@ export default function MapScreen() {
         ? t('map.zoomIn')
         : places.isSuccess && !places.isPlaceholderData && markers.length === 0
           ? t('map.empty')
-          : undefined;
+          : markers.length >= MAX_PLACES
+            ? t('map.more')
+            : undefined;
 
   return (
     <View style={styles.container}>
       <Map
+        key={attempt}
         style={styles.container}
         mapStyle={MAP_STYLE}
         logo={false}
@@ -83,11 +99,15 @@ export default function MapScreen() {
         onDidFailLoadingMap={() => setStyleFailed(true)}
         onDidFinishLoadingMap={() => setStyleFailed(false)}
         onRegionDidChange={(event) => {
-          const next = event.nativeEvent.bounds;
+          const { bounds: next, center, zoom } = event.nativeEvent;
           clearTimeout(debounce.current);
-          debounce.current = setTimeout(() => setBounds(next), REGION_DEBOUNCE_MS);
+          debounce.current = setTimeout(() => {
+            setBounds(next);
+            // Where a remounted map picks up again.
+            setView({ center, zoom });
+          }, REGION_DEBOUNCE_MS);
         }}>
-        <Camera ref={camera} initialViewState={{ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM }} />
+        <Camera ref={camera} initialViewState={view} />
         <GeoJSONSource
           id="places"
           data={{
