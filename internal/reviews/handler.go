@@ -28,6 +28,7 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.Handle("PUT /api/v1/reviews/{id}", web.RequireAuth(http.HandlerFunc(h.update)))
 	mux.Handle("DELETE /api/v1/reviews/{id}", web.RequireAuth(http.HandlerFunc(h.remove)))
 	mux.HandleFunc("GET /api/v1/targets/{id}/reviews", h.listForTarget)
+	mux.HandleFunc("GET /api/v1/targets/{id}/price-summary", h.priceSummary)
 	mux.Handle("PUT /api/v1/reviews/{id}/helpful", web.RequireAuth(http.HandlerFunc(h.vote)))
 	mux.Handle("DELETE /api/v1/reviews/{id}/helpful", web.RequireAuth(http.HandlerFunc(h.unvote)))
 	mux.Handle("GET /api/v1/users/me/reviews", web.RequireAuth(http.HandlerFunc(h.listMine)))
@@ -232,6 +233,20 @@ func (h *Handler) remove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	web.Respond(w, http.StatusOK, map[string]string{"status": "removed"})
+}
+
+func (h *Handler) priceSummary(w http.ResponseWriter, r *http.Request) {
+	targetID, err := web.ParseUUID(r, "id")
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	s, err := h.repo.PriceSummary(r.Context(), targetID)
+	if err != nil {
+		web.RespondError(w, r, err)
+		return
+	}
+	web.Respond(w, http.StatusOK, s)
 }
 
 func (h *Handler) listForTarget(w http.ResponseWriter, r *http.Request) {

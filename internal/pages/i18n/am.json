@@ -11,6 +11,11 @@
     "terms": "የአገልግሎት ውል",
     "madeIn": "© {{year}} Kudosay · በአዲስ አበባ የተሰራ"
   },
+  "price": {
+    "title": "በቅርቡ የተከፈሉ ዋጋዎች",
+    "amount": "{{value}} ብር",
+    "typical": "የተለመደው፦ {{median}} (ከ{{min}} እስከ {{max}}፣ {{count}} ግምገማዎች)"
+  },
   "target": {
     "reviews_one": "{{count}} ግምገማ",
     "reviews_other": "{{count}} ግምገማዎች",

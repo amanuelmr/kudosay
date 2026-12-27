@@ -226,6 +226,10 @@ html:not(:lang(am)) .mixed { font-family: "Figtree", system-ui, -apple-system, "
 .w0 { width: 0%; } .w5 { width: 5%; } .w10 { width: 10%; } .w15 { width: 15%; } .w20 { width: 20%; } .w25 { width: 25%; } .w30 { width: 30%; } .w35 { width: 35%; } .w40 { width: 40%; } .w45 { width: 45%; } .w50 { width: 50%; } .w55 { width: 55%; } .w60 { width: 60%; } .w65 { width: 65%; } .w70 { width: 70%; } .w75 { width: 75%; } .w80 { width: 80%; } .w85 { width: 85%; } .w90 { width: 90%; } .w95 { width: 95%; } .w100 { width: 100%; }
 .hint { margin: 10px 0 0; font-size: 13.5px; color: var(--faint); }
 .panel-note { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.55; color: var(--muted); }
+.price-typical { margin: 12px 0 0; font-size: 15px; line-height: 1.55; }
+.prices { margin: 16px 0 0; padding: 0; list-style: none; }
+.prices li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.prices time { color: var(--muted); }
 .panel-cta { background: radial-gradient(120% 120% at 100% 0%, rgba(28, 186, 121, 0.20), rgba(28, 186, 121, 0) 60%), var(--surface); }
 .panel-cta h2 { font-size: 24px; line-height: 1.2; }
 .panel-cta p { margin: 8px 0 20px; font-size: 15px; line-height: 1.55; color: var(--muted); }

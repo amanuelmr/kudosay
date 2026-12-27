@@ -1018,6 +1018,29 @@ paths:
               schema: {$ref: '#/components/schemas/ReviewPage'}
         '422': {$ref: '#/components/responses/ValidationError'}
 
+  /api/v1/targets/{id}/price-summary:
+    get:
+      tags: [reviews]
+      summary: What reviewers recently paid at a target
+      description: |
+        ETB prices from the last 12 months in published reviews by users who are
+        not suspended. Each price is dated by the visit date, or the review date
+        when there is none. `data` is null with fewer than 3 prices.
+      parameters: [{$ref: '#/components/parameters/PathID'}]
+      responses:
+        '200':
+          description: Price summary, or null.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/DataEnvelope'
+                  - properties:
+                      data:
+                        nullable: true
+                        allOf: [{$ref: '#/components/schemas/PriceSummary'}]
+        '422': {$ref: '#/components/responses/ValidationError'}
+
   /api/v1/reviews:
     post:
       tags: [reviews]
@@ -2568,6 +2591,25 @@ components:
             data:
               type: array
               items: {$ref: '#/components/schemas/ListedReview'}
+
+    PriceSummary:
+      type: object
+      required: [currency, count, median, min, max, recent]
+      properties:
+        currency: {type: string, example: ETB}
+        count: {type: integer}
+        median: {type: number}
+        min: {type: number}
+        max: {type: number}
+        recent:
+          type: array
+          description: Up to 5 prices, latest first.
+          items:
+            type: object
+            required: [price, date]
+            properties:
+              price: {type: number}
+              date: {type: string, format: date}
 
     TargetStats:
       type: object

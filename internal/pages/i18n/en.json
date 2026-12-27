@@ -11,6 +11,11 @@
     "terms": "Terms",
     "madeIn": "© {{year}} Kudosay · Made in Addis Ababa"
   },
+  "price": {
+    "title": "Recent prices paid",
+    "amount": "ETB {{value}}",
+    "typical": "Typical: {{median}} (range {{min}}–{{max}}, {{count}} reviews)"
+  },
   "target": {
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
