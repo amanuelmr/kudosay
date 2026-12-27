@@ -161,16 +161,16 @@ func (p EmailProvider) deliver(ctx context.Context, to string, msg []byte) error
 // bilingual because a reader's language is not known at delivery time.
 var codeSubjects = map[string]string{
 	"email_verify":   "የKudosay ማረጋገጫ ኮድ / Kudosay verification code",
-	"password_reset": "የይለፍ ቃል ዳግም ማስጀመሪያ ኮድ / Kudosay password reset code",
+	"password_reset": "የKudosay የይለፍ ቃል መቀየሪያ ኮድ / Kudosay password reset code",
 }
 
 var codeBodies = map[string]string{
-	"email_verify": "የKudosay ማረጋገጫ ኮድዎ: %s\n" +
-		"ኮዱ በ%d ደቂቃ ውስጥ ጊዜው ያበቃል። ይህንን ካልጠየቁ ይህን መልእክት ችላ ይበሉ።\n\n" +
+	"email_verify": "የKudosay ማረጋገጫ ኮድዎ፦ %s\n" +
+		"ኮዱ የሚሠራው ለ%d ደቂቃ ብቻ ነው። ኮዱን እርስዎ ካልጠየቁ ይህን መልእክት ችላ ይበሉ።\n\n" +
 		"Your Kudosay verification code is: %s\n" +
 		"It expires in %d minutes. If you did not request it, you can ignore this email.\n",
-	"password_reset": "የይለፍ ቃል ዳግም ለማስጀመር ኮድዎ: %s\n" +
-		"ኮዱ በ%d ደቂቃ ውስጥ ጊዜው ያበቃል። ይህንን ካልጠየቁ የይለፍ ቃልዎ አልተቀየረም።\n\n" +
+	"password_reset": "የይለፍ ቃል መቀየሪያ ኮድዎ፦ %s\n" +
+		"ኮዱ የሚሠራው ለ%d ደቂቃ ብቻ ነው። ኮዱን እርስዎ ካልጠየቁ ምንም ማድረግ አያስፈልግም፤ የይለፍ ቃልዎ አልተቀየረም።\n\n" +
 		"Your Kudosay password reset code is: %s\n" +
 		"It expires in %d minutes. If you did not request it, your password has not changed.\n",
 }

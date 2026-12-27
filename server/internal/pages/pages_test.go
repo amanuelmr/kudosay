@@ -95,7 +95,7 @@ func TestTrustCenterRendersInBothLanguages(t *testing.T) {
 	am := get(mux, "/trust", "Accept-Language", "am")
 	require.Equal(t, http.StatusOK, am.Code)
 	assert.Contains(t, am.Body.String(), `<html lang="am">`)
-	assert.Contains(t, am.Body.String(), "የሚያዩት ደረጃ በጭራሽ አይስተካከልም")
+	assert.Contains(t, am.Body.String(), "የሚያዩትን ደረጃ በፍጹም አንነካካውም")
 }
 
 func TestTermsRenderInBothLanguages(t *testing.T) {
@@ -115,7 +115,7 @@ func TestTermsRenderInBothLanguages(t *testing.T) {
 	am := get(mux, "/terms?lang=am").Body.String()
 	assert.Contains(t, am, `<html lang="am">`)
 	assert.Contains(t, am, `<h1 class="ph1">የአገልግሎት ውል</h1>`)
-	assert.Contains(t, am, "መጨረሻ የተሻሻለው 2026-12-25።")
+	assert.Contains(t, am, "መጨረሻ የተሻሻለው፦ 2026-12-25።")
 
 	assert.Contains(t, body, "write to us at the address below", "with an address, appeals and disputes go to it")
 	assert.NotContains(t, body, "verified label", "moderators never take verification away")

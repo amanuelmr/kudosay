@@ -13,7 +13,7 @@ func TestClocks(t *testing.T) {
 	for minutes, want := range map[int][3]string{
 		0:          {"12:00 AM", "6:00 night", "ሌሊት 6:00"},
 		7 * 60:     {"7:00 AM", "1:00 morning", "ጠዋት 1:00"},
-		12*60 + 30: {"12:30 PM", "6:30 afternoon", "ከሰዓት 6:30"},
+		12*60 + 30: {"12:30 PM", "6:30 afternoon", "ቀን 6:30"},
 		18 * 60:    {"6:00 PM", "12:00 evening", "ማታ 12:00"},
 		24 * 60:    {"12:00 AM", "6:00 night", "ሌሊት 6:00"},
 		23*60 + 59: {"11:59 PM", "5:59 evening", "ማታ 5:59"},
