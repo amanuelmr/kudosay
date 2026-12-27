@@ -40,7 +40,8 @@
     "addPlace": "Add a place",
     "yourData": "Your data and privacy",
     "terms": "Terms of service",
-    "saved": "Saved places"
+    "saved": "Saved places",
+    "claimPlace": "Claim place"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -87,7 +88,8 @@
       "vote": "Sign in to vote — your vote will be saved.",
       "reportPlace": "Sign in to report this place.",
       "report": "Sign in to report this review.",
-      "addPlace": "Sign in to add a place."
+      "addPlace": "Sign in to add a place.",
+      "claimPlace": "Sign in to claim this place."
     }
   },
   "errors": {
@@ -684,5 +686,34 @@
     "removeNamed": "Remove {{name}} from saved places",
     "emptyTitle": "No saved places yet",
     "emptyBody": "Tap the bookmark on a place to keep it here. Saved places stay on this phone."
+  },
+  "claim": {
+    "action": "Own this place? Claim it",
+    "pending": "Your claim for this place is being reviewed.",
+    "heading": "Claim this place",
+    "body": "A moderator checks each claim. Once approved, you can answer reviews as the business.",
+    "roleLabel": "Your role",
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "representative": "Authorised representative"
+    },
+    "contactLabel": "Phone or email",
+    "contactHint": "So we can confirm you run this place.",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Anything that helps us check, such as your position or the best time to call.",
+    "submit": "Send claim",
+    "sentTitle": "Claim sent",
+    "sent": "We’ll review your claim. You can follow its status under Account, in Your businesses.",
+    "already": "You already have a claim for this place, or you already manage it.",
+    "invalid": "Check what you entered and try again.",
+    "rateLimited": "Too many attempts. Wait a while, then try again.",
+    "mine": "Your claims",
+    "status": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "revoked": "Withdrawn"
+    }
   }
 }

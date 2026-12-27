@@ -45,6 +45,7 @@ export default function AppLayout() {
           <Stack.Screen name="review/[id]/evidence" options={{ title: t('nav.addEvidence') }} />
           <Stack.Screen name="review/[id]/report" options={{ title: t('nav.reportReview') }} />
           <Stack.Screen name="target/[idOrSlug]/report" options={{ title: t('nav.reportPlace') }} />
+          <Stack.Screen name="target/[idOrSlug]/claim" options={{ title: t('nav.claimPlace') }} />
           <Stack.Screen name="add-place" options={{ title: t('nav.addPlace') }} />
           <Stack.Screen name="businesses/index" options={{ title: t('nav.yourBusinesses') }} />
           <Stack.Screen name="businesses/[id]/index" options={{ title: t('nav.locations') }} />

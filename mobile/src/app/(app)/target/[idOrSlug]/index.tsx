@@ -13,6 +13,7 @@ import { QueryError } from '@/components/query-error';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { ClaimEntry } from '@/features/businesses/claim-entry';
 import { PlaceHeader, PlaceHeaderSkeleton } from '@/features/targets/place-header';
 import { RatingSummary, RatingSummarySkeleton } from '@/features/targets/rating-summary';
 import { RealityCheckPanel } from '@/features/targets/reality-check-panel';
@@ -161,6 +162,7 @@ export default function TargetProfileScreen() {
                   </ThemedText>
                 </Pressable>
               </View>
+              <ClaimEntry place={place} />
 
               <View style={styles.section}>
                 {stats.isPending ? (
