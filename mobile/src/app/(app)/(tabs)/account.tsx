@@ -63,6 +63,7 @@ function SignedOutAccount() {
               <Button title={t('common.createAccount')} variant="secondary" onPress={() => router.push('/register')} />
             </View>
           </Card>
+          <SavedLink />
           <Preferences onChangeLanguage={(language) => setAppLanguage(language)} />
         </ScrollView>
       </SafeAreaView>
@@ -106,6 +107,7 @@ function SignedInAccount() {
           ListHeaderComponent={
             <View style={styles.header}>
               <ProfileHeader profile={profile} />
+              <SavedLink />
               <ConsentPrompt
                 privacyVersion={
                   profile.data?.privacy_notice && needsConsent(profile.data.privacy_notice)
@@ -149,6 +151,15 @@ function SignedInAccount() {
         />
       </SafeAreaView>
     </ThemedView>
+  );
+}
+
+function SavedLink() {
+  const { t } = useTranslation();
+  return (
+    <Card flush>
+      <ListRow icon="bookmark" label={t('nav.saved')} onPress={() => router.push('/saved')} />
+    </Card>
   );
 }
 

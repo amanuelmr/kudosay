@@ -29,6 +29,7 @@ import { TargetListSeparator } from '@/features/targets/target-list';
 import { categoryName } from '@/features/targets/category-name';
 import { FilterChip } from '@/features/search/filter-chip';
 import { WriteReviewCta } from '@/features/reviews/write-review-cta';
+import { useSavedPlaces } from '@/features/saved/use-saved-places';
 import { shareTarget } from '@/features/share/share';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -42,6 +43,7 @@ export default function TargetProfileScreen() {
   const theme = useTheme();
   const requireSignIn = useRequireSignIn();
   const target = useTarget(idOrSlug);
+  const saved = useSavedPlaces();
   const categories = useCategories();
   const stats = useTargetStats(target.data?.id);
   const category = categories.data?.find((c) => c.id === target.data?.category_id);
@@ -90,6 +92,18 @@ export default function TargetProfileScreen() {
 
   const place = target.data;
   const showAggregates = !stats.data || stats.data.confidence !== 'none';
+  const isSaved = saved.isSaved(place.id);
+
+  function toggleSaved() {
+    if (!place.id) return;
+    saved.toggle({
+      id: place.id,
+      slug: place.slug,
+      name: place.name ?? t('common.unnamed'),
+      categoryId: place.category_id,
+      area: place.address_text || undefined,
+    });
+  }
 
   return (
     <ThemedView style={styles.container}>
@@ -97,13 +111,23 @@ export default function TargetProfileScreen() {
         options={{
           ...screenOptions,
           headerRight: () => (
-            <Pressable
-              onPress={() => shareTarget(place)}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.share')}
-              hitSlop={12}>
-              <Icon name="share" size={22} color="text" />
-            </Pressable>
+            <View style={styles.headerActions}>
+              <Pressable
+                onPress={toggleSaved}
+                accessibilityRole="button"
+                accessibilityLabel={t(isSaved ? 'saved.remove' : 'saved.save')}
+                accessibilityState={{ selected: isSaved }}
+                hitSlop={8}>
+                <Icon name="bookmark" size={22} color="text" filled={isSaved} />
+              </Pressable>
+              <Pressable
+                onPress={() => shareTarget(place)}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.share')}
+                hitSlop={8}>
+                <Icon name="share" size={22} color="text" />
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -224,6 +248,10 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: Spacing.four,
   },
   list: {
     paddingHorizontal: Spacing.four,

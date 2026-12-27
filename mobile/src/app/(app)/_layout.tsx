@@ -38,6 +38,8 @@ export default function AppLayout() {
         <Stack.Screen name="category/[id]" options={{ title: '' }} />
         <Stack.Screen name="t/[slug]" options={{ headerShown: false }} />
         <Stack.Screen name="r/[id]" options={{ title: '' }} />
+        {/* Kept on the device, so it needs no account. */}
+        <Stack.Screen name="saved" options={{ title: t('nav.saved') }} />
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="target/[idOrSlug]/review" options={{ title: t('nav.writeReview') }} />
           <Stack.Screen name="review/[id]/evidence" options={{ title: t('nav.addEvidence') }} />
