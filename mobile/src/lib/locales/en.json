@@ -467,6 +467,8 @@
     "today": "Today"
   },
   "place": {
+    "landmarkLine": "Directions: {{landmark}}",
+    "floorLine": "Floor {{floor}}",
     "call": "Call",
     "directions": "Directions",
     "website": "Website",
@@ -594,8 +596,11 @@
     "whereNote": "Optional, but it helps people find it.",
     "city": "City",
     "area": "Area",
-    "landmark": "Landmark or address",
-    "landmarkPlaceholder": "e.g. behind Edna Mall",
+    "address": "Address",
+    "landmark": "Landmark directions",
+    "landmarkPlaceholder": "e.g. behind Bole Medhanialem church",
+    "floor": "Floor",
+    "floorPlaceholder": "e.g. G, 2, B1",
     "useLocation": "Use my current location",
     "locationBody": "If you're there now. Only this place's position is saved.",
     "locationSet": "Location added",

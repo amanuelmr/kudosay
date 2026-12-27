@@ -467,6 +467,8 @@
     "today": "ዛሬ"
   },
   "place": {
+    "landmarkLine": "አቅጣጫ፦ {{landmark}}",
+    "floorLine": "ፎቅ {{floor}}",
     "call": "ይደውሉ",
     "directions": "አቅጣጫ",
     "website": "ድረ-ገጽ",
@@ -594,8 +596,11 @@
     "whereNote": "አማራጭ ነው፣ ግን ሰዎች እንዲያገኙት ይረዳል።",
     "city": "ከተማ",
     "area": "አካባቢ",
-    "landmark": "ምልክት ወይም አድራሻ",
-    "landmarkPlaceholder": "ለምሳሌ ከኤድና ሞል ጀርባ",
+    "address": "አድራሻ",
+    "landmark": "የምልክት አቅጣጫ",
+    "landmarkPlaceholder": "ለምሳሌ ከቦሌ መድኃኔዓለም ቤተ ክርስቲያን ጀርባ",
+    "floor": "ፎቅ",
+    "floorPlaceholder": "ለምሳሌ G, 2, B1",
     "useLocation": "የአሁኑን አካባቢዬን ተጠቀም",
     "locationBody": "አሁን እዚያ ከሆኑ። የሚቀመጠው የዚህ ቦታ አቀማመጥ ብቻ ነው።",
     "locationSet": "አካባቢ ታክሏል",

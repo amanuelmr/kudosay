@@ -1799,7 +1799,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @description Allowlisted keys only (name, description, address_text, phone, website, city_id, area_id, online_only, social_links, aliases, category_id, target_type). */
+                        /** @description Allowlisted keys only (name, description, address_text, phone, website, city_id, area_id, online_only, social_links, aliases, category_id, target_type, landmark, floor). landmark and floor must be text within their length limits. */
                         changes: Record<string, never>;
                         note?: string;
                     };
@@ -4381,6 +4381,10 @@ export interface components {
             area_id?: string | null;
             /** @description Landmark-relative free text ("behind Edna Mall"). */
             address_text?: string;
+            /** @description How to find it: a landmark to head for. */
+            landmark?: string;
+            /** @description Floor in the building, e.g. "G", "2", "B1". */
+            floor?: string;
             latitude?: number | null;
             longitude?: number | null;
             online_only?: boolean;
@@ -4430,6 +4434,8 @@ export interface components {
             /** Format: uuid */
             area_id?: string | null;
             address_text?: string;
+            landmark?: string;
+            floor?: string;
             latitude?: number | null;
             longitude?: number | null;
             online_only?: boolean;
@@ -4444,6 +4450,10 @@ export interface components {
         TargetUpdate: {
             description?: string;
             address_text?: string;
+            /** @description Empty clears it. */
+            landmark?: string;
+            /** @description Empty clears it. */
+            floor?: string;
             phone?: string;
             website?: string;
             /** Format: uuid */

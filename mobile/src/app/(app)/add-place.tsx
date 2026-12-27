@@ -50,7 +50,9 @@ export default function AddPlaceScreen() {
   const [type, setType] = useState<TargetType>('business');
   const [cityId, setCityId] = useState<string>();
   const [areaId, setAreaId] = useState<string>();
+  const [address, setAddress] = useState('');
   const [landmark, setLandmark] = useState('');
+  const [floor, setFloor] = useState('');
   const [coords, setCoords] = useState<{ latitude: number; longitude: number }>();
   const [locating, setLocating] = useState(false);
   const [locationProblem, setLocationProblem] = useState<LocationProblem>();
@@ -91,7 +93,9 @@ export default function AddPlaceScreen() {
         target_type: type,
         city_id: cityId,
         area_id: areaId,
-        address_text: landmark.trim() || undefined,
+        address_text: address.trim() || undefined,
+        landmark: landmark.trim() || undefined,
+        floor: floor.trim() || undefined,
         latitude: coords?.latitude,
         longitude: coords?.longitude,
       },
@@ -244,11 +248,29 @@ export default function AddPlaceScreen() {
             ) : null}
 
             <TextField
+              label={t('places.address')}
+              value={address}
+              onChangeText={setAddress}
+              maxLength={300}
+              autoCorrect={false}
+            />
+
+            <TextField
               label={t('places.landmark')}
               placeholder={t('places.landmarkPlaceholder')}
               value={landmark}
               onChangeText={setLandmark}
               maxLength={200}
+              autoCorrect={false}
+            />
+
+            <TextField
+              label={t('places.floor')}
+              placeholder={t('places.floorPlaceholder')}
+              value={floor}
+              onChangeText={setFloor}
+              maxLength={10}
+              autoCapitalize="characters"
               autoCorrect={false}
             />
 
