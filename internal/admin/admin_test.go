@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -24,6 +25,10 @@ func TestCategoryInputValidate(t *testing.T) {
 		{"name too short", CategoryInput{Code: "ok", Name: "A"}, true, true},
 		{"name too long", CategoryInput{Code: "ok", Name: string(make([]rune, 81))}, true, true},
 		{"description too long", CategoryInput{Code: "ok", Name: "Electronics", Description: string(make([]rune, 501))}, true, true},
+		{"amharic description", CategoryInput{Name: "Electronics", DescriptionTranslations: map[string]string{"am": "የኤሌክትሮኒክስ ሱቆች"}}, false, false},
+		{"unknown translation language", CategoryInput{Name: "Electronics", DescriptionTranslations: map[string]string{"fr": "x"}}, false, true},
+		{"blank translation", CategoryInput{Name: "Electronics", DescriptionTranslations: map[string]string{"am": "  "}}, false, true},
+		{"translation too long", CategoryInput{Name: "Electronics", DescriptionTranslations: map[string]string{"am": strings.Repeat("a", 501)}}, false, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
