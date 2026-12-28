@@ -1,0 +1,67 @@
+name: Web CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "server/api/openapi.yaml"
+      - "server/internal/pages/**"
+      - "server/internal/users/models.go"
+      - ".github/workflows/web-ci.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "server/api/openapi.yaml"
+      - "server/internal/pages/**"
+      - "server/internal/users/models.go"
+      - ".github/workflows/web-ci.yml"
+
+# The default token can write to the repository; nothing here needs to.
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify the generated API types match server/api/openapi.yaml
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/lib/schema.d.ts
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Test the built site against a stub API
+        run: npm run test:site
+
+  docker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Build image
+        run: docker build -t kudosay-web:ci .
+      - name: Start it and check /health
+        run: |
+          docker run -d --name web -p 3000:3000 -e PORT=3000 -e API_BASE_URL=http://127.0.0.1:9 -e BASE_URL=http://localhost:3000 kudosay-web:ci
+          for _ in $(seq 1 30); do curl -sf http://localhost:3000/health && exit 0; sleep 1; done
+          docker logs web; exit 1

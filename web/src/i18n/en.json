@@ -1,0 +1,446 @@
+{
+  "siteName": "Kudosay",
+  "tagline": "Honest reviews of places in Ethiopia",
+  "langSwitch": "አማርኛ",
+  "footer": {
+    "trust": "How Kudosay works",
+    "openApp": "Open in the app",
+    "privacy": "Privacy",
+    "categories": "Categories",
+    "businesses": "For businesses",
+    "terms": "Terms",
+    "madeIn": "© {{year}} Kudosay · Made in Addis Ababa"
+  },
+  "price": {
+    "title": "Recent prices paid",
+    "amount": "ETB {{value}}",
+    "typical": "Typical: {{median}} (range {{min}}–{{max}}, {{count}} reviews)"
+  },
+  "hours": {
+    "today": "Today",
+    "week": "All hours",
+    "open": "Open now",
+    "closedNow": "Closed now",
+    "closed": "Closed",
+    "unknown": "Not listed",
+    "until": "Open until {{time}}",
+    "allDay": "Open 24 hours",
+    "ethiopian": "(Ethiopian)",
+    "day": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    }
+  },
+  "target": {
+    "landmark": "Directions: {{landmark}}",
+    "floor": "Floor {{floor}}",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "ratedSummary": "Rated {{rating}} out of 5 from {{count}} reviews",
+    "notEnough": "Not enough reviews yet for a reliable rating.",
+    "noReviews": "No reviews yet.",
+    "noReviewsAtRating": "No reviews at that rating.",
+    "filterAll": "All ratings",
+    "showingRating": "Showing {{stars}} reviews",
+    "older": "Older reviews",
+    "verified": "Verified reviews average {{rating}}",
+    "histogramRow_one": "{{stars}}: {{count}} review",
+    "histogramRow_other": "{{stars}}: {{count}} reviews",
+    "everyStar": "Every star, counted",
+    "chooseRow": "Choose a row to read only those reviews.",
+    "plainAverage": "This is the plain average of every published review. Nobody can pay to change it.",
+    "beenHere": "Been here?",
+    "beenHereBody": "Reviews are written in the Kudosay app. It’s free, and it takes a minute.",
+    "claim": "Own this place? Claim it in the Kudosay app",
+    "reviewsTitle": "Reviews",
+    "newestFirst": "Newest first",
+    "beenTo": "Been to {{name}}?",
+    "beenToBody": "Say how it went. Write your review in the Kudosay app, add a receipt to get it verified, and hear back when the owner replies.",
+    "fewSummary": "{{reviews}}. Not enough reviews yet for a reliable rating."
+  },
+  "review": {
+    "ownerResponse": "Owner response",
+    "helpful": "{{count}} found this helpful",
+    "verifiedBadge": "Verified",
+    "ratedOutOf5": "Rated {{rating}} out of 5",
+    "reviewOf": "Review of {{name}}",
+    "seeAll": "See all reviews of {{name}}",
+    "edited": "edited",
+    "formerMember": "Former member"
+  },
+  "disclosure": {
+    "incentive": "Received {{value}} for this review",
+    "connection": "Connection to the business: {{value}}",
+    "incentiveValue": {
+      "discount": "a discount",
+      "free_product_or_service": "a free product or service",
+      "payment": "payment",
+      "contest_entry": "a contest entry",
+      "loyalty_points": "loyalty points",
+      "other": "something else"
+    },
+    "connectionValue": {
+      "current_employee": "current employee",
+      "former_employee": "former employee",
+      "owner_or_executive": "owner or executive",
+      "family_or_friend": "family or friend of the owner",
+      "business_partner": "business partner",
+      "other": "other"
+    }
+  },
+  "notFound": {
+    "title": "Not found",
+    "body": "This page doesn't exist, or it was removed.",
+    "home": "How Kudosay works",
+    "toHome": "Go to the home page"
+  },
+  "trust": {
+    "title": "How Kudosay works",
+    "intro": "Kudosay is built so that reviews can be trusted — by readers, reviewers, and businesses alike. This page explains the rules every review and rating follows.",
+    "sections": [
+      {
+        "title": "The rating you see is never adjusted",
+        "paragraphs": [
+          "The average shown for a place is the plain average of its published reviews, rounded to two decimals. We never boost or lower it.",
+          "The full star distribution is always shown, so you can see how many people gave one star and how many gave five.",
+          "Rankings such as “top rated” use a separate, public formula that pulls places with few reviews toward a neutral 3.5, so one five-star review can’t beat a hundred good ones. That score is never shown as the rating."
+        ]
+      },
+      {
+        "title": "Small numbers are labeled as small",
+        "paragraphs": [
+          "Percentages such as “would recommend” are only shown once at least 5 people have answered. Below that, we show the counts instead.",
+          "Every rating carries a confidence level based on how many reviews it rests on: very few (under 3), low (under 10), medium (under 30), or high."
+        ]
+      },
+      {
+        "title": "What “verified” means",
+        "paragraphs": [
+          "A review is only labeled verified after a moderator has checked private proof — a receipt, an order screenshot, or a location code. A photo on its own adds context but does not make a review verified.",
+          "Proof is stored privately, is visible only to the reviewer and our moderators, and is never shown publicly."
+        ]
+      },
+      {
+        "title": "Paid or connected reviews are labeled",
+        "paragraphs": [
+          "Reviewers are asked whether they received anything for their review or have a connection to the business. Any answer other than “no” appears as a label on the review — the review stays, and readers can judge for themselves."
+        ]
+      },
+      {
+        "title": "Businesses can respond, not remove",
+        "paragraphs": [
+          "A business can post one public response to each review and can report a review it believes breaks the rules. There is no way — paid or otherwise — for a business to delete, change, or hide a customer’s review."
+        ]
+      },
+      {
+        "title": "How moderation works",
+        "paragraphs": [
+          "Reviews are published straight away. Reports never hide a review automatically; only a moderator’s decision can, and every decision is recorded.",
+          "You can report a review for spam, a made-up experience, a hidden conflict of interest, harassment, hate speech, sharing personal information, an unsupported accusation, being off-topic, being a duplicate, or manipulated evidence."
+        ]
+      },
+      {
+        "title": "Limits that keep reviews fair",
+        "paragraphs": [
+          "Each person can review a place once every 30 days — after that they update their existing review — and can post at most 5 reviews a day."
+        ]
+      },
+      {
+        "title": "Reality Check",
+        "paragraphs": [
+          "For restaurants and cafés, people who found a place on social media are asked whether it matched what they saw online. We show the combined answers — never accusations against a particular creator — and only as percentages once at least 5 people have answered."
+        ]
+      }
+    ],
+    "onThisPage": "On this page",
+    "pullQuote": "One five-star review can’t beat a hundred good ones.",
+    "sample": {
+      "initials": "DM",
+      "name": "Dawit M.",
+      "label": "Received a discount",
+      "body": "Coffee is good, but the food menu is short and the Wi-Fi drops often.",
+      "caption": "How a label looks on a review. The review stays up; you decide what it’s worth."
+    }
+  },
+  "home": {
+    "description": "Read and write honest reviews of restaurants, cafés, shops and services across Ethiopia.",
+    "topRated": "Top rated",
+    "trending": "Popular this month",
+    "categories": "Browse by category",
+    "thisMonth_one": "{{count}} new review this month",
+    "thisMonth_other": "{{count}} new reviews this month",
+    "hero1": "Know how it went,",
+    "hero2": "before you go.",
+    "lead": "Reviews of cafés, salons, repair shops and online sellers, from people who went. Ratings no one can buy, adjust or delete.",
+    "screens": "The Kudosay app: a place page with its rating, star breakdown and reviews, between the home screen and the activity feed.",
+    "factFree": "Free",
+    "factFreeRest": ", no ads, no tracking",
+    "factLang": "English and አማርኛ",
+    "factPaid": "Every paid review",
+    "factPaidRest": " labeled",
+    "factReceipts": "Receipts",
+    "factReceiptsRest": " checked by people",
+    "ratingTitle": "Every star, not a polished average.",
+    "ratingBody": "The rating on a place is the plain average of its published reviews, never boosted or lowered. The full breakdown sits right beside it, so you see the one-star reviews too.",
+    "fairTitle": "Rankings stay fair.",
+    "fairBody": "A place with one five-star review can’t outrank one with a hundred good ones.",
+    "paidTitle": "Paid reviews say so.",
+    "paidBody": "A discount, a gift or a link to the owner shows on the review itself.",
+    "ratingScreen": "A place page in the app: the 4.8 average, the count of each star, and the newest reviews.",
+    "receiptTitle": "Show the receipt. Earn the tick.",
+    "receiptBody": "Add a receipt, an order screenshot or a location code when you write a review. A moderator checks it, and your review gets the Verified mark. The proof stays private: only you and the moderator see it.",
+    "proofTitle": "Proof, not promises.",
+    "proofBody": "A photo adds colour. A checked receipt makes it Verified.",
+    "privateTitle": "Private by default.",
+    "privateBody": "Receipts never appear on your public review.",
+    "receiptScreen": "Writing a review in the app: a receipt attached, marked private, and the question about anything received for the review.",
+    "replyTitle": "Businesses can reply to any review.",
+    "replyTitle2": "They can never delete one.",
+    "replyBody": "Reports never hide a review automatically. Only a moderator can, for a stated rule, and every decision is recorded.",
+    "notifyTitle": "Hear back when they reply.",
+    "notifyBody": "Get a notification when a business answers your review, when a moderator verifies it, or when people find it helpful.",
+    "notifyScreen": "The activity feed: a business reply, a verified review and helpful votes.",
+    "nearTitle": "Good places, close by.",
+    "nearBody": "Search phones & repair, salons, online shops, food and cafés, or tap Near me. Your location is used for that search and never stored.",
+    "nearScreen": "The app’s home screen: search, the four categories and Near me.",
+    "ctaTitle": "Been somewhere lately? Say how it went.",
+    "ctaBody": "Download Kudosay for Android straight from this site. It’s free, and writing a review takes a minute, in English or Amharic.",
+    "placesTitle": "Places people are reviewing"
+  },
+  "place": {
+    "average": "{{rating}} ★"
+  },
+  "category": {
+    "description": "Reviews of {{name}} in Ethiopia.",
+    "topRated": "Top rated",
+    "all": "All places, newest first",
+    "empty": "No places in this category yet.",
+    "more": "More places",
+    "backHome": "All categories",
+    "rankedNote": "Ranked so one five-star review can’t beat a hundred good ones.",
+    "howRanking": "How ranking works",
+    "beenToOne": "Been to one of these?"
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "intro": "What Kudosay collects about you, why, who else sees it, how long it is kept, and how to get a copy or have it erased. It describes what the service actually does today.",
+    "updated": "Last updated {{date}}.",
+    "contact": "Questions or requests about your data: {{email}}.",
+    "contactInApp": "To see or erase your data, use Account in the app: “Download my data” and “Delete account”.",
+    "sections": [
+      {
+        "title": "What we collect",
+        "paragraphs": [
+          "Your account: the display name you choose, your email address or phone number, and your password, which is stored only as a one-way hash.",
+          "What you write: reviews, ratings, the optional details you add (such as the date of your visit, the price you paid, or a link to your post about it), the places you add, reports, and votes.",
+          "Photos you attach to a review. Before a photo is published we re-encode it, which removes its hidden metadata, including the location it was taken.",
+          "Receipts and other proof you submit to verify a review. These are private: only you and our moderators can open them, through links that expire after minutes.",
+          "To keep reviews honest: for each review, a scrambled code made from the network you were on (the first part of your internet address, never the full address) and a random identifier for your copy of the app. They are kept 90 days and seen only by moderators, to spot many reviews coming from one place.",
+          "For signing in and notifications: which device and app version each sign-in came from, and your device's notification token if you allow notifications.",
+          "If you use “Near me”, your approximate location is sent to find nearby places. It is used for that search only and is not stored.",
+          "If you open the map, the area you are viewing is sent to our server to find the places in it. It is used for that search only and is not stored with your account. If you have already allowed location, the map opens around where you are."
+        ]
+      },
+      {
+        "title": "Why we use it",
+        "paragraphs": [
+          "To run your account and show your reviews; to keep the platform free of fake and abusive reviews; to send you the notifications you asked for, such as a business replying to your review; and to keep the service secure.",
+          "We do not sell your data, show advertising, or use analytics or tracking services."
+        ]
+      },
+      {
+        "title": "What is public",
+        "paragraphs": [
+          "Your display name, your reviews and their details, your photos, and how many reviews you have written are public, on the web and in the app.",
+          "Your email, phone number, account ID, receipts, and the codes kept to prevent fraud are never public."
+        ]
+      },
+      {
+        "title": "Who else handles it",
+        "paragraphs": [
+          "We use a small number of service providers to run Kudosay: our hosting and database providers (Render and Neon, with servers in Frankfurt, Germany), an email service to send sign-in and verification codes, and Google Firebase to deliver notifications to Android phones. They process data only to provide those services to us.",
+          "The map’s background tiles are loaded directly from OpenFreeMap, which receives your IP address and the area you are viewing.",
+          "This means your data is stored and processed outside Ethiopia, in the European Union."
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "paragraphs": [
+          "Your account data is kept while you have an account. Fraud-prevention codes are deleted after 90 days.",
+          "Deactivating your account hides nothing and deletes nothing; signing in again reactivates it.",
+          "Deleting your account (erasure) is described below."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "paragraphs": [
+          "See your data: “Download my data” in the app gives you everything we hold about you in a file, including links to your photos and receipts.",
+          "Correct it: you can change your name and edit or remove your reviews at any time.",
+          "Erase it: “Delete account” in the app signs you out everywhere at once and erases your account seven days later. Signing in during those seven days cancels it. Erasure deletes your name, email, phone, password, photos, receipts, notifications and fraud-prevention codes. Your reviews and ratings stay, shown as by a “Former member”, because they describe real experiences other people rely on, and deleting them on request would let a business pressure reviewers into removing criticism. If you want a review gone too, remove it before deleting your account.",
+          "You can also object to how we use your data, or complain to Ethiopia's data protection authority."
+        ]
+      },
+      {
+        "title": "Security",
+        "paragraphs": [
+          "Connections to Kudosay are encrypted, passwords and codes are stored only as hashes, and receipts are kept in private storage. If a breach puts your data at risk, we will tell you and the authority as the law requires."
+        ]
+      },
+      {
+        "title": "Changes",
+        "paragraphs": [
+          "If we change this notice, we will update the date above, and tell you in the app if the change matters to how your data is used."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of service",
+    "intro": "The rules for using Kudosay, in plain language: what you can expect from us, what we expect from you, and what happens when something goes wrong.",
+    "updated": "Last updated {{date}}.",
+    "contact": "Questions about these terms: {{email}}.",
+    "contactInApp": "To flag a review or a place for a moderator, use Report in the app.",
+    "sections": [
+      {
+        "title": "What Kudosay is",
+        "paragraphs": [
+          "Kudosay is a free service, on the web and in the Kudosay app, where people share reviews of places and sellers in Ethiopia: restaurants, salons, repair shops, online sellers and more. It is a small, independent service based in Addis Ababa. “We” and “us” below means the people who run it.",
+          "By creating an account or posting on Kudosay, you agree to these terms. If you only read reviews, the sections “No guarantees” and “Limits on our responsibility” still apply to you.",
+          "Kudosay is free. Businesses cannot pay us to change ratings, rankings or reviews, and there is no paid option that would let them."
+        ]
+      },
+      {
+        "title": "Your account",
+        "paragraphs": [
+          "You must be at least 18 years old to create an account.",
+          "Use an email address or phone number that is yours, and keep your password to yourself. You are responsible for what is posted from your account. If you think someone else is using it, change your password and use “Sign out everywhere” in the app.",
+          "One person, one account. Don't create extra accounts to review a place more than once, to vote for your own reviews, or to get around a moderator's decision.",
+          "Your display name is public. Don't use someone else's name, or a name meant to mislead people about who you are."
+        ]
+      },
+      {
+        "title": "What you post stays yours",
+        "paragraphs": [
+          "You own the reviews, ratings, photos and other content you post. By posting it, you give Kudosay a free, non-exclusive, worldwide permission to store, display, format, translate and share it on Kudosay's website and app, and in links and previews of them, for as long as it is on Kudosay. We don't sell your content.",
+          "You can edit or remove your reviews at any time. If you delete your account, your photos are deleted, but your reviews and ratings stay, shown as by a “Former member”, as the privacy notice explains, and this permission continues for them. If you want a review gone, remove it before deleting your account.",
+          "Only post what you have the right to post: your own words and your own photos. Receipts and other proof you send for verification stay private and are used only to check your review."
+        ]
+      },
+      {
+        "title": "Honest reviews",
+        "paragraphs": [
+          "Only review places you have actually used or visited, and describe your own experience. Be accurate: give your opinion as opinion, and state as fact only what you know to be true.",
+          "If you received payment, a discount, a free product or any other reward for a review, say so. When you write a review, Kudosay asks whether you received anything for it and whether you have a connection to the business. Answer truthfully: any answer other than “no” is shown as a label on your review. The review stays, and readers judge for themselves.",
+          "Don't review your own business, your employer, a relative's business or a competitor. Any other connection to the business must be disclosed with the same question.",
+          "Each person can review a place once every 30 days (after that, update your existing review), and post at most 5 reviews a day.",
+          "Businesses must not offer rewards only for good reviews, pressure customers to change or remove a review, or post reviews of their own business or of competitors."
+        ]
+      },
+      {
+        "title": "What is not allowed",
+        "paragraphs": [
+          "Spam and advertising; made-up experiences; hidden conflicts of interest; harassment, threats or insults aimed at a person; hate speech; sharing anyone's personal information, such as a phone number, a home address or a photo of a private person without their permission; accusations of crimes you can't support; content that has nothing to do with the place; duplicate reviews; and edited or fake receipts or other proof.",
+          "Also: don't break the law, don't pretend to be someone else, and don't try to break, overload or automatically copy the service."
+        ]
+      },
+      {
+        "title": "For business owners",
+        "paragraphs": [
+          "An owner can claim their business's page by showing that they own or run it. A moderator checks every claim, and a claim can be withdrawn if it turns out to be wrong. Claiming a page gives no control over its reviews.",
+          "Owners can post one public response to each review, and edit it later. Keep responses polite and factual, and never share the reviewer's personal information. The rules above apply to responses too.",
+          "A business can report a review it believes breaks these rules. No business, paying or not, can delete, change or hide a customer's review."
+        ]
+      },
+      {
+        "title": "Reports and removal",
+        "paragraphs": [
+          "Anyone can report a review they believe breaks these rules, using Report in the app. A report never hides a review by itself: a moderator decides, and every decision is recorded.",
+          "A moderator may hide or remove content that breaks these terms or the law, including a review whose proof turns out to be false.",
+          {
+            "text": "If we hide your review and you think we got it wrong, write to us at the address below and we will look at it again.",
+            "if": "contact"
+          },
+          "If you believe a review or a place on Kudosay is unlawful, for example that it infringes your rights or is defamatory, report it with Report in the app and choose the closest reason. We will review it and act as Ethiopian law requires.",
+          {
+            "text": "You can also write to us at the address below, saying which content it is and why.",
+            "if": "contact"
+          }
+        ]
+      },
+      {
+        "title": "No guarantees",
+        "paragraphs": [
+          "Reviews are the opinions of the people who wrote them, not of Kudosay. We work to keep them honest, but we don't check every review and can't promise that any review, rating or listing is accurate, complete or up to date. Use your own judgment.",
+          "Kudosay is provided as it is. It may sometimes be unavailable, contain mistakes, or change. We may add, change or remove features."
+        ]
+      },
+      {
+        "title": "Limits on our responsibility",
+        "paragraphs": [
+          "As far as Ethiopian law allows, Kudosay is not responsible for losses that come from using or not being able to use the service, from content other people post, or from your dealings with any business you find on Kudosay. Nothing in these terms limits a responsibility that the law does not allow us to limit.",
+          "If you break these terms or the law and someone makes a claim against Kudosay because of it, you are responsible for that."
+        ]
+      },
+      {
+        "title": "Ending your account",
+        "paragraphs": [
+          "You can stop using Kudosay at any time, and delete your account in the app under “Your data and privacy”.",
+          "We may suspend or close an account that seriously or repeatedly breaks these terms, for example by posting fake reviews or harassing people. Content that breaks the rules may be hidden whether or not the account stays open."
+        ]
+      },
+      {
+        "title": "Which law applies",
+        "paragraphs": [
+          "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia.",
+          {
+            "text": "If you have a dispute with us, please write to us first at the address below; most problems can be sorted out directly.",
+            "if": "contact"
+          },
+          "Disputes that can't be settled go to the competent courts of Ethiopia.",
+          "If the English and Amharic versions of these terms differ, the English version applies."
+        ]
+      },
+      {
+        "title": "Changes to these terms",
+        "paragraphs": [
+          "We may update these terms as Kudosay changes. When we do, we will change the date above, and tell you in the app if the change is significant. Using Kudosay after a change means you accept the updated terms."
+        ]
+      }
+    ]
+  },
+  "nav": {
+    "howItWorks": "How it works",
+    "categories": "Categories",
+    "forBusinesses": "For businesses",
+    "skip": "Skip to content",
+    "main": "Main",
+    "breadcrumb": "Breadcrumb"
+  },
+  "download": {
+    "button": "Download",
+    "android": "Download for Android",
+    "meta": "Free · APK",
+    "metaSize": "Free · APK · {{size}}",
+    "iphone": "On iPhone?",
+    "invite": "Ask for an invite",
+    "byInvite": "By invite",
+    "install": "To install, open the downloaded file. If Android asks, allow your browser to install apps, then tap Install. When a new version is out, the app tells you and links back here.",
+    "metaFree": "Free",
+    "metaFreeSize": "Free · {{size}}"
+  },
+  "cta": {
+    "lately": "Been somewhere lately?",
+    "sayHow": "Say how it went.",
+    "body": "Reviews are written in the free Kudosay app, in English or Amharic. Download it for Android straight from this site."
+  },
+  "unavailable": {
+    "title": "Kudosay is unavailable for the moment",
+    "body": "Please try again in a moment.",
+    "retry": "Try again"
+  }
+}
