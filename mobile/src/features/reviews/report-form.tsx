@@ -20,10 +20,12 @@ export type ReportFormProps = {
   reasons: ReportReason[];
   /** Where the wording that names the subject lives: heading, body, already and reasons. */
   copy: 'report' | 'report.place';
+  /** Holds sending back until the subject is known. */
+  disabled?: boolean;
 };
 
 /** Picks a reason, sends the report and says how it went. */
-export function ReportForm({ report, reasons, copy }: ReportFormProps) {
+export function ReportForm({ report, reasons, copy, disabled }: ReportFormProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [reason, setReason] = useState<ReportReason>();
@@ -62,10 +64,10 @@ export function ReportForm({ report, reasons, copy }: ReportFormProps) {
           <Button
             title={t('report.submit')}
             icon="flag"
-            disabled={!reason}
+            disabled={disabled || !reason}
             loading={report.isPending}
             onPress={() =>
-              reason && report.mutate({ reason, details }, { onSuccess: () => successFeedback() })
+              !disabled && reason && report.mutate({ reason, details }, { onSuccess: () => successFeedback() })
             }
             style={styles.submit}
           />

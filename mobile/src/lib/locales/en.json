@@ -593,7 +593,7 @@
     "empty": "Nothing here yet",
     "emptyBody": "When someone replies to your review, or a place you added goes live, you'll see it here.",
     "signedOutTitle": "Your activity lives here",
-    "signedOutBody": "Sign in to see responses to your reviews, helpful votes, and updates on places you added.",
+    "signedOutBody": "Sign in to see responses to your reviews and updates on places you added.",
     "section": {
       "today": "Today",
       "yesterday": "Yesterday",
