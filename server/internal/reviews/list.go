@@ -2,14 +2,12 @@ package reviews
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 
 	"github.com/kudosay-platform/backend/internal/platform/web"
 )
@@ -234,22 +232,6 @@ func (r *Repo) ListForTarget(ctx context.Context, targetID uuid.UUID, viewer uui
 		return nil, nil, err
 	}
 	return out, next, nil
-}
-
-// GetListed returns one published review with the same public context a
-// listing shows (reviewer, helpful count, media, business response) — for
-// review permalinks. Anything not published is not found.
-func (r *Repo) GetListed(ctx context.Context, reviewID uuid.UUID) (ListedReview, error) {
-	var targetID uuid.UUID
-	err := r.pool.QueryRow(ctx, `
-		SELECT target_id FROM reviews WHERE id = $1 AND moderation_status = 'published'`, reviewID).Scan(&targetID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return ListedReview{}, web.ErrNotFound("review")
-	}
-	if err != nil {
-		return ListedReview{}, fmt.Errorf("loading review: %w", err)
-	}
-	return r.listed(ctx, targetID, reviewID, uuid.Nil)
 }
 
 // listed is the listing's row for one published review of a target.

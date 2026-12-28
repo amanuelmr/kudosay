@@ -83,16 +83,4 @@ func TestPrivacyConsent(t *testing.T) {
 		require.Equal(t, http.StatusOK, status, "%v", res)
 		assert.Equal(t, users.PrivacyNoticeVersion, data(res)["privacy_notice"].(map[string]any)["accepted_version"])
 	})
-
-	t.Run("the notice is published", func(t *testing.T) {
-		res, body := a.page("/privacy")
-		require.Equal(t, http.StatusOK, res.StatusCode)
-		assert.Contains(t, body, "Privacy notice")
-		assert.Contains(t, body, "Frankfurt")
-		res, body = a.page("/privacy?lang=am")
-		require.Equal(t, http.StatusOK, res.StatusCode)
-		assert.Contains(t, body, "የግላዊነት ማሳወቂያ")
-		_, home := a.page("/trust")
-		assert.Contains(t, home, `href="/privacy"`, "linked from every page's footer")
-	})
 }

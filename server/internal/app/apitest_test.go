@@ -229,3 +229,10 @@ func (a *testAPI) stats(targetID string) map[string]any {
 	require.Equal(a.t, http.StatusOK, status, "stats: %v", res)
 	return data(res)
 }
+
+func (a *testAPI) slugOf(targetID string) string {
+	a.t.Helper()
+	status, res := a.do("GET", "/api/v1/targets/"+targetID, nil, "")
+	require.Equal(a.t, http.StatusOK, status, "%v", res)
+	return data(res)["slug"].(string)
+}
