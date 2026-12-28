@@ -5,7 +5,7 @@ import i18n from '@/lib/i18n';
 // The public web pages (server/internal/pages): anyone can open these, app or not,
 // and Android App Links (app.json intentFilters) open them in the app when
 // it's installed.
-export const WEB_BASE_URL = (process.env.EXPO_PUBLIC_WEB_BASE_URL ?? 'https://adera.amanuel.work').replace(/\/$/, '');
+export const WEB_BASE_URL = (process.env.EXPO_PUBLIC_WEB_BASE_URL ?? 'https://kudosay.amanuel.work').replace(/\/$/, '');
 
 // Below this many reviews the app and web pages hide the aggregate
 // (confidence "none", server/internal/ratings); a share mustn't show it either.

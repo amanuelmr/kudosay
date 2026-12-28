@@ -27,6 +27,16 @@
           "data": [
             {
               "scheme": "https",
+              "host": "kudosay.amanuel.work",
+              "pathPrefix": "/t/"
+            },
+            {
+              "scheme": "https",
+              "host": "kudosay.amanuel.work",
+              "pathPrefix": "/r/"
+            },
+            {
+              "scheme": "https",
               "host": "adera.amanuel.work",
               "pathPrefix": "/t/"
             },
@@ -97,6 +107,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "71fbe11e-d6c4-4765-a3bc-29f4992fbea0"
+      }
+    },
+    "owner": "aman_uelmr"
   }
 }

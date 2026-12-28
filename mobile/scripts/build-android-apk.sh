@@ -48,8 +48,8 @@ fi
 : "${ANDROID_HOME:=$HOME/Library/Android/sdk}"
 # The same settings as eas.json's preview profile.
 export EAS_BUILD_PROFILE=preview NODE_ENV=production
-: "${EXPO_PUBLIC_API_BASE_URL:=https://adera.amanuel.work}"
-: "${EXPO_PUBLIC_WEB_BASE_URL:=https://adera.amanuel.work}"
+: "${EXPO_PUBLIC_API_BASE_URL:=https://api.kudosay.amanuel.work}"
+: "${EXPO_PUBLIC_WEB_BASE_URL:=https://kudosay.amanuel.work}"
 export JAVA_HOME ANDROID_HOME EXPO_PUBLIC_API_BASE_URL EXPO_PUBLIC_WEB_BASE_URL
 
 VERSION=$(node -p "require('./app.json').expo.version")
