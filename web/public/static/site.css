@@ -232,7 +232,7 @@ html:not(:lang(am)) .mixed { font-family: "Figtree", system-ui, -apple-system, "
 .bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 3px; background: var(--text); }
 .hist-c { text-align: right; color: var(--muted); }
-/* Bar lengths in 5% steps (pages.go rounds to them): the CSP allows no
+/* Bar lengths in 5% steps (the pages round to them): the CSP allows no
    inline styles. */
 .w0 { width: 0%; } .w5 { width: 5%; } .w10 { width: 10%; } .w15 { width: 15%; } .w20 { width: 20%; } .w25 { width: 25%; } .w30 { width: 30%; } .w35 { width: 35%; } .w40 { width: 40%; } .w45 { width: 45%; } .w50 { width: 50%; } .w55 { width: 55%; } .w60 { width: 60%; } .w65 { width: 65%; } .w70 { width: 70%; } .w75 { width: 75%; } .w80 { width: 80%; } .w85 { width: 85%; } .w90 { width: 90%; } .w95 { width: 95%; } .w100 { width: 100%; }
 .hint { margin: 10px 0 0; font-size: 13.5px; color: var(--faint); }

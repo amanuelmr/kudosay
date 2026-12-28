@@ -1,7 +1,7 @@
 import type { HeadData } from '../lib/head.ts';
 
 // React moves these into <head>. Written out by hand, not through the Metadata
-// API, so the tags match the Go pages and are never streamed into <body>.
+// API, so the tags are exactly these and are never streamed into <body>.
 export function Head({ head }: { head: HeadData }) {
   return (
     <>

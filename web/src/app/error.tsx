@@ -1,7 +1,6 @@
 'use client';
 
-// Next requires an error boundary to be a client component. Like the Go
-// pages, it says no more than that something failed on our side.
+// Next requires an error boundary to be a client component. It says no more than that something failed on our side.
 export default function ErrorPage() {
   return (
     <main className="wrap rhero nf">

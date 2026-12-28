@@ -6,7 +6,7 @@ import { translate } from './i18n.ts';
 import type { Lang } from './language.ts';
 
 // Changes whenever the drawing changes, so chat apps fetch previews again.
-// The Go renderer was version 1.
+// Version 1 was the API's own renderer.
 const drawingVersion = '2';
 
 export type PreviewData = {

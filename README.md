@@ -4,11 +4,13 @@ Kudosay helps Ethiopian consumers make better decisions before spending money �
 on electronics and phone repair, salons and barbers, online sellers and
 delivery, and restaurants and cafés discovered through TikTok and Instagram.
 
-This repository holds both halves of the product:
-- **Backend** (Go + PostgreSQL modular monolith) — [`server/`](server/)
+This repository holds the three parts of the product:
+- **Backend** (Go + PostgreSQL modular monolith): [`server/`](server/)
   (`cmd/`, `internal/`, `api/`, `migrations/`).
-- **Mobile app** (Expo + React Native, Android-first) — [`mobile/`](mobile/),
+- **Mobile app** (Expo + React Native, Android-first): [`mobile/`](mobile/),
   see [`mobile/README.md`](mobile/README.md).
+- **Website** (Next.js, at https://kudosay.amanuel.work): [`web/`](web/),
+  see [`web/README.md`](web/README.md).
 
 Product scope and phasing for the mobile client live in
 [`docs/mobile-plan.md`](docs/mobile-plan.md); the earlier web/UX research is in
@@ -67,6 +69,14 @@ docker compose up -d postgres minio
 cp .env.example .env && export $(grep -v '^#' .env | xargs)
 go run ./cmd/api seed
 go run ./cmd/api serve
+```
+
+For the website, with the API running:
+
+```bash
+cd web
+cp .env.example .env.local
+npm ci && npm run dev             # http://localhost:3000
 ```
 
 ### Development credentials (seed data — development only)
@@ -136,6 +146,7 @@ export SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_TLS=none \
 |---|---|
 | [`server/api/openapi.yaml`](server/api/openapi.yaml) | Full API contract (auth, schemas, errors, pagination, examples) |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Operating the live service: deploys, secrets, backups, takedowns, data requests |
+| [`docs/deploy.md`](docs/deploy.md) | Hosting the website and API, domains and environment variables |
 | [`docs/architecture.md`](docs/architecture.md) | System design, module map, Mermaid flows, ER diagram |
 | [`docs/authorization-matrix.md`](docs/authorization-matrix.md) | Role × endpoint matrix, object-level rules |
 | [`docs/rating-and-ranking.md`](docs/rating-and-ranking.md) | Aggregate formulas, rounding, sample rules, Bayesian ranking |

@@ -2,7 +2,7 @@ import { Share } from 'react-native';
 
 import i18n from '@/lib/i18n';
 
-// The public web pages (server/internal/pages): anyone can open these, app or not,
+// The public web pages (web/): anyone can open these, app or not,
 // and Android App Links (app.json intentFilters) open them in the app when
 // it's installed.
 export const WEB_BASE_URL = (process.env.EXPO_PUBLIC_WEB_BASE_URL ?? 'https://kudosay.amanuel.work').replace(/\/$/, '');

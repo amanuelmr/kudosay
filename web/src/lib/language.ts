@@ -1,5 +1,5 @@
 // An explicit ?lang= wins (and is what the language switch sets), then the
-// browser's Accept-Language, then English. Mirrors the Go pickLanguage.
+// browser's Accept-Language, then English.
 export const languages = ['en', 'am'] as const;
 export type Lang = (typeof languages)[number];
 

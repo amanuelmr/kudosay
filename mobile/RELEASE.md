@@ -54,15 +54,14 @@ from Play. That file is the `preview` APK: one file for every real phone.
 3. Publish it at a stable public HTTPS address, for example as an asset on a
    public GitHub release or in a public storage bucket, named
    `kudosay-<version>-android.apk`.
-4. On Render, set `APP_ANDROID_DOWNLOAD_URL` to that address and
-   `APP_ANDROID_DOWNLOAD_SIZE` to the size, rounded (e.g. `27 MB`). The web
-   pages show the download only once the URL is set.
-5. Optionally, set `APP_ANDROID_STORE_URL` to the same APK address, so the
-   app's "Update required" screen opens the new APK. Set it only after
-   `APP_ANDROID_DOWNLOAD_URL`: the store URL is also the download link's
-   fallback, so on its own it becomes the "Download for Android" target.
-   Never point it at the site's own `#download` link, which would make
-   that button link to itself.
+4. On Vercel (project `kudosay`), set `APP_ANDROID_DOWNLOAD_URL` to that
+   address and `APP_ANDROID_DOWNLOAD_SIZE` to the size, rounded (e.g.
+   `27 MB`), then redeploy. The website shows the download only once the URL
+   is set.
+5. Optionally, set `APP_ANDROID_STORE_URL` on Render to the same APK address,
+   so the app's "Update required" screen opens the new APK. If you set it on
+   Vercel too, it is the download link's fallback. Never point it at the
+   site's own `#download` link, which would make that button link to itself.
 
 Every APK must be signed with the same key, forever: Android refuses an
 update signed with a different key, and the only way past that is
@@ -113,13 +112,13 @@ update from Play; plan that switch before it happens.
 6. **Version gate:** once enough users are on the new release, retire broken
    old versions with `APP_ANDROID_MIN_VERSION` on Render (plain semver, e.g.
    `1.1.0`). Set `APP_ANDROID_LATEST_VERSION` and `APP_ANDROID_STORE_URL` to
-   the Play listing. The store URL also turns on the "Get the app" banner on
-   the web pages.
+   the Play listing. To point the website's download at Play too, set
+   `APP_ANDROID_DOWNLOAD_URL` on Vercel.
 
 ## Before the first public release
 
 - Native-speaker review of the Amharic strings: `src/lib/locales/am.json`
-  and `../server/internal/pages/i18n/am.json`. They were drafted without one.
+  and `../web/src/i18n/am.json`. They were drafted without one.
 - Check the APK/AAB size from the EAS build page against the 25 MB budget.
   The one-file ARM APK is 26.5 MB at 1.0.0, just over it; one file per ABI
   (19–20 MB each) would fit, at the cost of a second download link.

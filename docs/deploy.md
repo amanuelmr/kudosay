@@ -1,27 +1,32 @@
 # Deploying Kudosay
 
-**Live:** https://adera.amanuel.work — also reachable at
-`adera-api-9cfb.onrender.com`.
+**Live:**
 
-Runs the API on a free tier with no credit card at any step. Day-to-day
-operations (rollback, secrets, backups, takedowns, data requests) are in
+- Website: https://kudosay.amanuel.work
+- API: https://api.kudosay.amanuel.work, and https://adera.amanuel.work for
+  installed apps and old links. Render's own address is
+  `adera-api-9cfb.onrender.com`.
+
+Runs on free tiers with no credit card at any step. Day-to-day operations
+(rollback, secrets, backups, takedowns, data requests) are in
 [`docs/RUNBOOK.md`](RUNBOOK.md).
 
 | Piece | Service | Notes |
 | --- | --- | --- |
+| Website | Vercel (project `kudosay`, Frankfurt) | Builds `web/` |
 | Go API | Render (free web service, Frankfurt) | Builds `server/Dockerfile` |
 | Postgres | Neon (free tier, Frankfurt) | Auto-suspends, resumes in <1s |
 | Object storage | none | `STORAGE_ENABLED=false`; only evidence uploads need it |
 
-Total cost: nothing. The one compromise is Render's idle spin-down — see
-[Keeping it warm](#6-keep-it-warm).
+Total cost: nothing. The one compromise is Render's idle spin-down (see
+[Keeping it warm](#6-keep-it-warm)).
 
 Two things about the current setup, before you change anything:
 
-- Render deploys `main` automatically, so merging is deploying. If a merge
-  doesn't start a deploy, use *Manual Deploy* in the dashboard.
-- Free custom domains are capped at **2 per workspace**, and
-  `adera.amanuel.work` uses one of them.
+- Render deploys `main` automatically, so merging is deploying the API. If a
+  merge doesn't start a deploy, use *Manual Deploy* in the dashboard.
+- Render's free custom domains are capped at **2 per workspace**, and
+  `api.kudosay.amanuel.work` and `adera.amanuel.work` use both.
 
 ---
 
@@ -101,12 +106,6 @@ In the service's **Environment** tab:
 
 Changing any of these triggers a redeploy.
 
-### Optional: privacy contact
-
-`PRIVACY_CONTACT_EMAIL` puts an address for data requests on `/privacy`, and for appeals and disputes on `/terms`.
-Without it, the page points people to the app's own Download my data and
-Delete account. If a breach happens, follow `docs/incident-response.md`.
-
 ### Optional: email, push, and the version gate
 
 These are declared in `render.yaml` but left empty; each feature stays off
@@ -124,38 +123,57 @@ until its variables are set.
   a missing file.
 - **Version gate**: `APP_ANDROID_MIN_VERSION`, `APP_ANDROID_LATEST_VERSION`,
   `APP_ANDROID_STORE_URL`. Versions are plain semver (`1.2.0`, not `v1.2.0`).
-- **App downloads on the web pages**: `APP_ANDROID_DOWNLOAD_URL` is where
-  "Download for Android" points — the APK, since the app isn't in a store
-  (it falls back to `APP_ANDROID_STORE_URL`). `APP_ANDROID_DOWNLOAD_SIZE`
-  is shown on the button (`27 MB` for 1.0.0). How to build, publish and
-  measure that APK: `mobile/RELEASE.md`, "The website download".
-  `APP_IOS_INVITE_URL` is where iPhone users ask for an invite; without it
-  the pages say iPhone is by invite, with no link. With no Android URL the
-  pages show no download prompts.
-- **App Links**: `ANDROID_CERT_SHA256` — the signing certificate fingerprint
+- **App Links**: `ANDROID_CERT_SHA256`, the signing certificate fingerprint
   from EAS (`mobile/RELEASE.md`). Until it's set,
   `/.well-known/assetlinks.json` is a 404 and shared links open in the
-  browser rather than the app.
+  browser rather than the app. Set it here and on Vercel: each serves the file
+  for its own domains.
 
-### Web pages
+### What the API still does for the website
 
-The same service serves the thin web layer: `/t/{slug}` (a place and its
-reviews), `/r/{id}` (one review), and `/trust` (how ratings and moderation
-work), in English and Amharic. `BASE_URL` must be the public origin
-(`https://adera.amanuel.work`) so canonical and share-preview links are right.
+The pages live in `web/`. Old page addresses on this service (`/`, `/c/`,
+`/t/`, `/r/`, `/og/t/`, `/trust`, `/privacy`, `/terms`, `/sitemap.xml`,
+`/static/`, `/favicon.ico`) redirect with a 301 to the same path on `BASE_URL`,
+which must be `https://kudosay.amanuel.work`. With `BASE_URL` empty, or
+pointing at the host that was asked, they are a 404 instead.
 
-## 5. Point a domain at it
+## 5. Deploy the website
 
-Render issues `adera-api.onrender.com` and serves TLS on it. For a custom
-subdomain, add `adera.amanuel.work` under **Settings → Custom Domains**, then
-at Porkbun (DNS Management for `amanuel.work`) add:
+The site is the Vercel project `kudosay`, with root directory `web`. Vercel
+deploys `main` automatically and gives every pull request a preview.
+`web/vercel.json` pins its functions to `fra1`, next to the API. Set these
+under **Settings → Environment Variables** and redeploy after a change
+(`web/.env.example` describes each):
 
-| Type | Host | Answer |
-| --- | --- | --- |
-| CNAME | `adera` | the target Render shows |
+| Variable | Production value |
+| --- | --- |
+| `API_BASE_URL` | `https://api.kudosay.amanuel.work` |
+| `BASE_URL` | `https://kudosay.amanuel.work` |
+| `APP_ENV` | `production` |
+| `STORAGE_PUBLIC_BASE_URL` | the API's value; unset while storage is off |
+| `APP_ANDROID_DOWNLOAD_URL`, `APP_ANDROID_DOWNLOAD_SIZE` | the APK and its size (`mobile/RELEASE.md`, "The website download") |
+| `APP_ANDROID_STORE_URL` | optional; the download link's fallback |
+| `APP_IOS_INVITE_URL` | optional; without it iPhone is by invite, with no link |
+| `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` | as on Render, for App Links |
+| `PRIVACY_CONTACT_EMAIL` | optional; shown on `/privacy` and `/terms` |
+
+With no Android URL the pages show no download prompts. Without a privacy
+contact, `/privacy` points people to the app's own Download my data and Delete
+account. If a breach happens, follow `docs/incident-response.md`.
+
+## Domains and DNS
+
+At Porkbun (DNS Management for `amanuel.work`):
+
+| Type | Host | Answer | Domain added in |
+| --- | --- | --- | --- |
+| CNAME | `kudosay` | the target Vercel shows | Vercel project `kudosay` |
+| CNAME | `api.kudosay` | `adera-api-9cfb.onrender.com` | Render, **Settings → Custom Domains** |
+| CNAME | `adera` | `adera-api-9cfb.onrender.com` | Render, **Settings → Custom Domains** |
 
 Leave "Do not delete existing records" checked when submitting. Certificates
-issue automatically once DNS resolves.
+issue automatically once DNS resolves. Keep `adera`: installed apps and links
+already shared use it.
 
 ## 6. Keep it warm
 
@@ -190,7 +208,7 @@ address (e.g. from `curl -s https://ifconfig.me`):
 
 ```sh
 curl -s -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" \
-  https://adera.amanuel.work/api/v1/admin/request-info
+  https://api.kudosay.amanuel.work/api/v1/admin/request-info
 ```
 
 Pick the source that yields your address and that a caller can't forge:
@@ -208,10 +226,10 @@ change.
 ## Verifying
 
 ```sh
-curl -s https://adera.amanuel.work/health     # liveness
-curl -s https://adera.amanuel.work/ready      # checks the DB connection
+curl -s https://api.kudosay.amanuel.work/health     # liveness
+curl -s https://api.kudosay.amanuel.work/ready      # checks the DB connection
 curl -s -H "Authorization: Bearer $METRICS_TOKEN" \
-  https://adera.amanuel.work/metrics           # Prometheus metrics
+  https://api.kudosay.amanuel.work/metrics           # Prometheus metrics
 ```
 
 `/metrics` answers 404 in production unless `METRICS_TOKEN` is set (Render
@@ -234,7 +252,7 @@ and says which in the deploy log:
   fails at startup rather than silently using the default.
 
 `CORS_ALLOWED_ORIGINS` defaults to none in production. Neither the app nor the
-web pages need it; list an origin only for a browser client on another domain.
+website needs it (the site calls the API from its server); list an origin only for a browser client on another domain.
 
 ## Notes
 

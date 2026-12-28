@@ -1,6 +1,6 @@
 # Architecture
 
-Kudosay is a **modular monolith**: one deployable Go service, PostgreSQL for
+The Kudosay API is a **modular monolith**: one deployable Go service, PostgreSQL for
 data + search + aggregation, S3-compatible object storage for media. No Redis,
 no Elasticsearch, and no external message broker — PostgreSQL demonstrably
 covers MVP search, filtering, transactions, aggregation, and a transactional
@@ -12,7 +12,9 @@ trade-offs).
 
 ```mermaid
 flowchart LR
-    Client[Mobile-first web client\n(next phase)] -->|JSON /api/v1| API
+    Client[Android app\nmobile/] -->|JSON /api/v1| API
+    Browser[Browser] --> Web[Website\nweb/, Next.js on Vercel]
+    Web -->|JSON /api/v1| API
 
     subgraph API[Go service — modular monolith]
         direction TB
@@ -28,6 +30,11 @@ flowchart LR
     Ops[Prometheus] --> |/metrics| API
 ```
 
+The website (`web/`) renders its pages on its own server from the public API
+and has no database access. The Go service serves only the API. It redirects
+the page addresses it used to render to the website, and still serves
+`/.well-known/assetlinks.json` and `/robots.txt` for its own domains.
+
 ## Module layout
 
 Paths are relative to `server/`.
@@ -41,6 +48,7 @@ internal/platform/      config, web (errors/JSON/middleware/pagination/metrics),
 internal/<capability>/  auth, users, categories, locations, businesses,
                         targets, reviews, ratings, search, media, claims,
                         notifications, moderation, admin
+internal/website        redirects for old page addresses, assetlinks, robots
 migrations/             embedded, versioned, up-only SQL
 ```
 
