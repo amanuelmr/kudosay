@@ -16,6 +16,8 @@ on Neon).
 - **Roll back:** Render -> service -> *Events* -> *Rollback* on the last good
   deploy. A rollback turns auto-deploy off; turn it back on once `main` is
   fixed (or `git revert` on `main` instead).
+- **Website:** Vercel deploys `web/` from `main` too. Roll back with *Instant
+  Rollback* on the project page.
 - A rollback does **not** undo migrations. The older binary runs against the
   newer schema, so each migration must work with the previous release.
 - `render.yaml` is synced to the live service. Changing a value there changes
