@@ -19,6 +19,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "package": "work.amanuel.kudosay",
       "intentFilters": [
         {
@@ -76,7 +80,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Kudosay needs access to your photos so you can attach them to a review.",
-          "cameraPermission": "Kudosay needs access to your camera so you can photograph what you're reviewing."
+          "cameraPermission": "Kudosay needs access to your camera so you can photograph what you're reviewing.",
+          "microphonePermission": false
         }
       ],
       [

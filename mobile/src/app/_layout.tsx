@@ -1,5 +1,6 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Animated, StyleSheet, useColorScheme } from 'react-native';
 
@@ -48,6 +49,8 @@ export default function RootLayout() {
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <AuthProvider>
         <ThemeProvider value={colorScheme === 'dark' ? navigationThemes.dark : navigationThemes.light}>
+          {/* Android doesn't pick the icon colour from the theme by itself. */}
+          <StatusBar style="auto" />
           <AppGate />
         </ThemeProvider>
       </AuthProvider>

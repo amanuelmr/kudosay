@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
 import XIcon from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +29,8 @@ export function PhotoViewer({
 
   return (
     <Modal visible animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait']}>
+      {/* The viewer is black in both themes. */}
+      <StatusBar style="light" />
       <View style={styles.backdrop}>
         <FlatList
           data={photos}

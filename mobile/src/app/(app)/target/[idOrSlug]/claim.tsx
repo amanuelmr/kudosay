@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/button';
 import { FormScreen } from '@/components/form-screen';
+import { QueryError } from '@/components/query-error';
 import { RadioList } from '@/components/radio-list';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -18,6 +19,7 @@ import {
 } from '@/features/businesses/claim-message';
 import { useClaimPlace } from '@/features/businesses/queries';
 import { ReviewStatus, ReviewStatusText } from '@/features/reviews/review-status';
+import { useTarget } from '@/features/targets/queries';
 import { useTheme } from '@/hooks/use-theme';
 import { successFeedback } from '@/lib/haptics';
 
@@ -28,16 +30,18 @@ const ERROR_KEYS: Record<number, string> = {
 };
 
 export default function ClaimPlaceScreen() {
-  // The place page links here with the place's id, which is what the API takes.
+  // An id from the place page, a slug from a deep link; claims take only the id.
   const { idOrSlug } = useLocalSearchParams<{ idOrSlug: string }>();
   const { t } = useTranslation();
   const theme = useTheme();
-  const claim = useClaimPlace(idOrSlug);
+  const place = useTarget(idOrSlug);
+  const placeId = place.data?.id;
+  const claim = useClaimPlace(placeId ?? '');
   const [role, setRole] = useState<ClaimRole>();
   const [contact, setContact] = useState('');
   const [note, setNote] = useState('');
   const screenOptions = { headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } };
-  const ready = !!role && contact.trim().length >= 5;
+  const ready = !!placeId && !!role && contact.trim().length >= 5;
 
   if (claim.isSuccess) {
     return (
@@ -50,6 +54,15 @@ export default function ClaimPlaceScreen() {
           actions={<Button title={t('common.done')} onPress={() => router.back()} />}>
           <ReviewStatusText>{t('claim.sent')}</ReviewStatusText>
         </ReviewStatus>
+      </>
+    );
+  }
+
+  if (place.isError && !place.data) {
+    return (
+      <>
+        <Stack.Screen options={screenOptions} />
+        <QueryError onRetry={() => place.refetch()} retrying={place.isRefetching} />
       </>
     );
   }
