@@ -1,6 +1,6 @@
 import type { components } from '@/api/schema';
 
-// Keep in step with the website's copy of this logic (server/internal/pages/hours.go).
+// Keep in step with the website's copy of this logic (web/src/lib/hours.ts).
 
 export type OpeningHours = components['schemas']['OpeningHours'];
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;

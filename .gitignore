@@ -5,9 +5,6 @@
 /server/tmp
 .DS_Store
 
-# Lighthouse CI reports (scripts/lighthouse.sh)
-.lighthouseci/
-
 # Local planning notes, never committed
 /reports/
 /research_notes/

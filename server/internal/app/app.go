@@ -20,7 +20,6 @@ import (
 	"github.com/kudosay-platform/backend/internal/media"
 	"github.com/kudosay-platform/backend/internal/moderation"
 	"github.com/kudosay-platform/backend/internal/notifications"
-	"github.com/kudosay-platform/backend/internal/pages"
 	"github.com/kudosay-platform/backend/internal/platform/config"
 	"github.com/kudosay-platform/backend/internal/platform/ratelimit"
 	"github.com/kudosay-platform/backend/internal/platform/security"
@@ -32,6 +31,7 @@ import (
 	"github.com/kudosay-platform/backend/internal/search"
 	"github.com/kudosay-platform/backend/internal/targets"
 	"github.com/kudosay-platform/backend/internal/users"
+	"github.com/kudosay-platform/backend/internal/website"
 )
 
 // PrivacyFiles says where users' stored files live, for export and erasure.
@@ -125,24 +125,11 @@ func BuildAPI(cfg config.Config, pool *pgxpool.Pool, store storage.Store, provid
 	}).Routes(mux)
 	registerDocs(mux)
 
-	// The embedded templates are code, not input: failing to parse them is a
-	// build defect, surfaced at startup (and by every test that builds the API).
-	webPages, err := pages.NewHandler(
-		pages.Dependencies{Targets: targetsRepo, Ratings: ratingsRepo, Reviews: reviewsRepo, Categories: categoriesRepo},
-		pages.Config{
-			BaseURL:              cfg.BaseURL,
-			StoragePublicBaseURL: cfg.StoragePublicBaseURL,
-			AndroidDownloadURL:   cfg.AndroidDownloadURL,
-			AndroidDownloadSize:  cfg.AndroidDownloadSize,
-			IOSInviteURL:         cfg.IOSInviteURL,
-			AndroidPackage:       cfg.AndroidPackage,
-			AndroidCertSHA256s:   cfg.AndroidCertSHA256s,
-			PrivacyContact:       cfg.PrivacyContactEmail,
-		})
-	if err != nil {
-		panic(err)
-	}
-	webPages.Routes(mux)
+	website.Routes(mux, website.Config{
+		BaseURL:            cfg.BaseURL,
+		AndroidPackage:     cfg.AndroidPackage,
+		AndroidCertSHA256s: cfg.AndroidCertSHA256s,
+	})
 
 	// Operational endpoints. /metrics is served by web.MetricsEndpoint, ahead
 	// of user authentication.

@@ -88,7 +88,7 @@ Later-phase screens the design system should anticipate: dish/item-level ratings
 
 Context: a large share of connections are still 2G/3G; data cost is a real household expense; coverage outside Addis is inconsistent.
 
-**Payload budgets (enforce in CI via Lighthouse "Slow 3G"):**
+**Payload budgets (measure with Lighthouse "Slow 3G"; CI does not enforce them):**
 - First load of a target page: ≤ 300 KB total (HTML+CSS+JS+fonts), ≤ 500 KB with images.
 - JS bundle ≤ 100 KB gzipped for the core experience.
 - API responses: reviews paginated (20/page); target-detail JSON ≤ 30 KB; list DTOs are slim (no full review bodies in list views).

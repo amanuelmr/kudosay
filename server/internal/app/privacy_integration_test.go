@@ -236,10 +236,6 @@ func TestAccountErasure(t *testing.T) {
 		assert.NotContains(t, rv, "social_media_url")
 		assert.EqualValues(t, 1, rv["helpful_count"], "votes on it are kept")
 		assert.Equal(t, statsBefore["review_count"], a.stats(target)["review_count"], "ratings unchanged")
-
-		_, body := a.page("/t/" + a.slugOf(target))
-		assert.Contains(t, body, "Former member")
-		assert.NotContains(t, body, "Test erasure-user")
 	})
 
 	t.Run("its files are deleted", func(t *testing.T) {

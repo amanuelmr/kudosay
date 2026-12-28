@@ -28,7 +28,8 @@ The app exists for the people who come *back*:
 **Decision: build the Android app as the primary product, plus a thin
 server-rendered web layer for target profiles and review permalinks only** — so
 shared links land somewhere useful and convert to installs. The full web frontend
-described in `frontend-handoff.md` is deferred.
+described in `frontend-handoff.md` is deferred. (The web layer now lives in
+`web/`.)
 
 ### 1.1 Correcting one assumption in the handoff doc
 

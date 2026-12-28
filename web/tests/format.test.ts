@@ -6,7 +6,7 @@ test('prices', () => {
   assert.deepEqual([0, 45, 1500, 1234567, 12.5, 999.999].map(formatPrice), ['0', '45', '1,500', '1,234,567', '12.5', '1,000']);
 });
 
-test('averages round as the Go pages did', () => {
+test('averages round ties to even', () => {
   assert.deepEqual([4.27, 4.25, 4.75, 3, 4.33].map(formatOneDecimal), ['4.3', '4.2', '4.8', '3.0', '4.3']);
 });
 

@@ -8,7 +8,7 @@ export const roundStars = (avg: number) => clampStars(Math.round(avg));
 export const starText = (n: number) => '★'.repeat(clampStars(n)) + '☆'.repeat(5 - clampStars(n));
 
 /**
- * One decimal, ties to even, as Go's FormatFloat does: toFixed would write
+ * One decimal, ties to even, as the Go server formats: toFixed would write
  * 4.25 as "4.3" where the API's own surfaces say "4.2". Only multiples of
  * 0.25 are exact ties in binary.
  */

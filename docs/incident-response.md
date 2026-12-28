@@ -26,8 +26,8 @@ starts when we find out, not when we finish investigating.
   revokes their sessions. For a leaked admin, suspend the admin.
 - **Close the hole**: revert or hotfix the deploy. To stop the app while you
   do, set `APP_ANDROID_MIN_VERSION` above every released build (the app then
-  shows only "update required"); suspend the Render service to stop the web
-  pages and API too.
+  shows only "update required"); suspend the Render service to stop the API,
+  and pause the Vercel project `kudosay` to take the website down.
 - **Keep evidence**: copy the Render and Neon logs for the period before they
   rotate out, and note who did what and when, starting now.
 

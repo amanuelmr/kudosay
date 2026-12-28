@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"testing"
 	"time"
@@ -58,20 +57,6 @@ func TestPriceSummary(t *testing.T) {
 	require.Len(t, recent, 5)
 	assert.EqualValues(t, 100, recent[0].(map[string]any)["price"])
 	assert.EqualValues(t, 1500, recent[4].(map[string]any)["price"])
-
-	_, place := a.do("GET", "/api/v1/targets/"+target, nil, "")
-	slug := data(place)["slug"].(string)
-	page := func(lang string) string {
-		resp, err := a.srv.Client().Get(a.srv.URL + "/t/" + slug + "?lang=" + lang)
-		require.NoError(t, err)
-		defer resp.Body.Close()
-		require.Equal(t, http.StatusOK, resp.StatusCode)
-		body, err := io.ReadAll(resp.Body)
-		require.NoError(t, err)
-		return string(body)
-	}
-	assert.Contains(t, page("en"), "Typical: ETB 1,100 (range 100–2,000, 6 reviews)")
-	assert.Contains(t, page("am"), "1,100 ብር")
 }
 
 func TestPriceSummaryOnePricePerUser(t *testing.T) {

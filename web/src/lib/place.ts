@@ -4,8 +4,7 @@ import { link } from './head.ts';
 import { translate } from './i18n.ts';
 import type { Lang } from './language.ts';
 
-// The same rules as the Go pages: a list never shows a rating the place page
-// would withhold.
+// A list never shows a rating the place page would withhold.
 export const minSample = 3;
 
 export type PlaceItem = {

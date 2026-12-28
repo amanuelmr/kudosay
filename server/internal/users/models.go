@@ -14,12 +14,12 @@ import (
 	"github.com/kudosay-platform/backend/internal/platform/web"
 )
 
-// PrivacyNoticeVersion dates the privacy notice served at /privacy. Each
+// PrivacyNoticeVersion dates the privacy notice on the website (/privacy). Each
 // account records the version it accepted at registration; change it
 // whenever the notice changes in substance.
 const PrivacyNoticeVersion = "2026-12-27"
 
-// TermsVersion dates the terms of service served at /terms. Accounts record
+// TermsVersion dates the terms of service on the website (/terms). Accounts record
 // the version they accepted, as for the privacy notice; change it whenever
 // the terms change in substance.
 const TermsVersion = "2026-12-25"

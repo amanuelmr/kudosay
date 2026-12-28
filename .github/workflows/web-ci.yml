@@ -6,14 +6,12 @@ on:
     paths:
       - "web/**"
       - "server/api/openapi.yaml"
-      - "server/internal/pages/**"
       - "server/internal/users/models.go"
       - ".github/workflows/web-ci.yml"
   pull_request:
     paths:
       - "web/**"
       - "server/api/openapi.yaml"
-      - "server/internal/pages/**"
       - "server/internal/users/models.go"
       - ".github/workflows/web-ci.yml"
 

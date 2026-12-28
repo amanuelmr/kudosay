@@ -2,5 +2,3 @@
 .env
 .env.*
 testdata
-scripts
-.lighthouseci

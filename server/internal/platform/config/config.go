@@ -35,7 +35,7 @@ const (
 type Config struct {
 	Env      string
 	HTTPAddr string
-	BaseURL  string // public base URL of the API, used in docs and links
+	BaseURL  string // the website; old page addresses on the API redirect here
 
 	DatabaseURL          string
 	DatabaseMaxConns     int32
@@ -98,17 +98,8 @@ type Config struct {
 	IOSLatestVersion     string
 	IOSStoreURL          string
 
-	// Where the web pages send people to install the app: the Android APK
-	// (APP_ANDROID_DOWNLOAD_URL, falling back to the store URL), its size as
-	// shown on the button (APP_ANDROID_DOWNLOAD_SIZE, e.g. "35 MB"), and an
-	// invite link for iPhone (APP_IOS_INVITE_URL). With no Android URL the
-	// pages show no download at all.
-	AndroidDownloadURL  string
-	AndroidDownloadSize string
-	IOSInviteURL        string
-
 	// Android App Links: served at /.well-known/assetlinks.json so https
-	// links to the web pages open in the installed app. The SHA-256 values
+	// links to the website open in the installed app. The SHA-256 values
 	// are the app signing certificate fingerprints (comma-separated).
 	AndroidPackage     string
 	AndroidCertSHA256s []string
@@ -123,12 +114,6 @@ type Config struct {
 	// app install ID). Signals are not recorded when it is empty. Changing it
 	// stops new reviews matching older signals, so set it once per environment.
 	SignalHashKey string
-
-	// Address for privacy and data requests, shown on /privacy, and for
-	// appeals and disputes on /terms (PRIVACY_CONTACT_EMAIL). Optional:
-	// without it /privacy points to the app's own export and delete
-	// controls, and /terms leaves out the sentences that would use it.
-	PrivacyContactEmail string
 
 	// Bearer token for scraping /metrics (METRICS_TOKEN). In production the
 	// endpoint isn't served without one; elsewhere it is open.
@@ -198,17 +183,12 @@ func Load() (Config, error) {
 		IOSLatestVersion:     os.Getenv("APP_IOS_LATEST_VERSION"),
 		IOSStoreURL:          os.Getenv("APP_IOS_STORE_URL"),
 
-		AndroidDownloadURL:  getEnv("APP_ANDROID_DOWNLOAD_URL", os.Getenv("APP_ANDROID_STORE_URL")),
-		AndroidDownloadSize: os.Getenv("APP_ANDROID_DOWNLOAD_SIZE"),
-		IOSInviteURL:        os.Getenv("APP_IOS_INVITE_URL"),
-
 		AndroidPackage:     getEnv("ANDROID_PACKAGE", "work.amanuel.kudosay"),
 		AndroidCertSHA256s: splitAndTrim(os.Getenv("ANDROID_CERT_SHA256")),
 
-		CORSAllowedOrigins:  splitAndTrim(getEnv("CORS_ALLOWED_ORIGINS", defaultCORSOrigins())),
-		SignalHashKey:       os.Getenv("SIGNAL_HASH_KEY"),
-		MetricsToken:        os.Getenv("METRICS_TOKEN"),
-		PrivacyContactEmail: os.Getenv("PRIVACY_CONTACT_EMAIL"),
+		CORSAllowedOrigins: splitAndTrim(getEnv("CORS_ALLOWED_ORIGINS", defaultCORSOrigins())),
+		SignalHashKey:      os.Getenv("SIGNAL_HASH_KEY"),
+		MetricsToken:       os.Getenv("METRICS_TOKEN"),
 
 		RateLimitEnabled: r.bool("RATE_LIMIT_ENABLED", true),
 
@@ -259,11 +239,6 @@ func (c Config) Validate() error {
 	}
 	if c.SignalHashKey != "" && len(c.SignalHashKey) < 32 {
 		errs = append(errs, errors.New("SIGNAL_HASH_KEY must be at least 32 bytes"))
-	}
-	if c.PrivacyContactEmail != "" {
-		if _, err := mail.ParseAddress(c.PrivacyContactEmail); err != nil {
-			errs = append(errs, errors.New("PRIVACY_CONTACT_EMAIL must be a valid email address"))
-		}
 	}
 	if c.MetricsToken != "" && len(c.MetricsToken) < 32 {
 		errs = append(errs, errors.New("METRICS_TOKEN must be at least 32 bytes"))
@@ -408,7 +383,7 @@ func getEnv(key, fallback string) string {
 
 // defaultCORSOrigins allows a local web client in development. Production
 // allows no cross-origin callers unless they are listed: the app isn't a
-// browser, and the web pages are served from the API's own origin.
+// browser, and the website calls the API from its server.
 func defaultCORSOrigins() string {
 	if os.Getenv("APP_ENV") == EnvProduction {
 		return ""

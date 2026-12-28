@@ -9,7 +9,7 @@ const missingPath = '/_missing';
 const rewriteKey = crypto.randomUUID();
 
 // Per request: what the pages need to know about the URL, and the security
-// headers the Go server sent (internal/platform/web SecureHeaders, pages.go).
+// headers.
 export async function proxy(request: NextRequest) {
   const c = settings();
   const nonce = btoa(crypto.randomUUID());
@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
     // Not configured: photos aren't served from another origin.
   }
   const dev = process.env.NODE_ENV === 'development';
-  // Looser than the Go pages' policy only where Next needs it: it ships
+  // Only Next needs anything beyond styles, fonts and images: it ships
   // scripts, allowed here by nonce, and may fetch from its own origin.
   const csp =
     `default-src 'none'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}; ` +

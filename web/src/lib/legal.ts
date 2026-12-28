@@ -1,5 +1,5 @@
 // Versions of the privacy notice and terms (server/internal/users/models.go).
-// The API doesn't publish them; tests/parity.test.ts fails if they drift.
+// The API doesn't publish them; tests/legal.test.ts fails if they drift.
 export const privacyNoticeVersion = '2026-12-27';
 export const termsVersion = '2026-12-25';
 

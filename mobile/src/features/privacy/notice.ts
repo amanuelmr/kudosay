@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking';
 
 import { WEB_BASE_URL } from '@/features/share/share';
 
-// The privacy notice and the terms live on the web (server/internal/pages, /privacy
+// The privacy notice and the terms live on the web (web/src/app, /privacy
 // and /terms) so the same text is what the app links to, what search engines
 // index, and what the server dates.
 function webPageUrl(path: string, language: string): string {

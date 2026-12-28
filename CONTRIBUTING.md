@@ -20,6 +20,13 @@ make check   # go vet, go test, go test -race, govulncheck
 Integration tests need the compose PostgreSQL (they create disposable
 databases and are skipped when it's unreachable — CI always runs them).
 
+For changes under `web/` (matches `.github/workflows/web-ci.yml`):
+
+```bash
+cd web && npm ci && npm run lint && npm run typecheck && npm test \
+  && npm run build && npm run test:site
+```
+
 For changes under `mobile/` (matches `.github/workflows/mobile-ci.yml`, which
 only runs on `mobile/**` and `server/api/openapi.yaml` changes):
 

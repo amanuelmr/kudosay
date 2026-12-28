@@ -1,7 +1,6 @@
 package app
 
 import (
-	"io"
 	"net/http"
 	"testing"
 
@@ -24,18 +23,6 @@ func TestTargetOpeningHours(t *testing.T) {
 	slug := data(res)["slug"].(string)
 	path := "/api/v1/targets/" + slug
 
-	page := func() string {
-		res, err := http.Get(a.srv.URL + "/t/" + slug + "?lang=en")
-		require.NoError(t, err)
-		defer res.Body.Close()
-		require.Equal(t, http.StatusOK, res.StatusCode)
-		body, err := io.ReadAll(res.Body)
-		require.NoError(t, err)
-		return string(body)
-	}
-	assert.Contains(t, page(), "8:00 AM – 6:00 PM")
-	assert.Contains(t, page(), "2:00 morning – 12:00 evening (Ethiopian)")
-
 	for _, bad := range []any{
 		map[string]any{"mon": []any{[]any{"8", "18:00"}}},
 		map[string]any{"funday": []any{}},
@@ -53,5 +40,4 @@ func TestTargetOpeningHours(t *testing.T) {
 	status, res = a.do("PATCH", path, map[string]any{"opening_hours": map[string]any{}}, mod.Access)
 	require.Equal(t, http.StatusOK, status, "%v", res)
 	assert.Nil(t, data(res)["opening_hours"], "an empty week clears it")
-	assert.NotContains(t, page(), "All hours")
 }

@@ -1,5 +1,4 @@
-// Same variable names as the Go server (internal/platform/config). Read at
-// request time, so one built image serves any environment.
+// The variables are listed in .env.example. Read at request time, so one built image serves any environment.
 export function config(env: Record<string, string | undefined> = process.env) {
   return {
     apiBaseUrl: (env.API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, ''),
