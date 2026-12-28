@@ -23,7 +23,7 @@ type ListFilter struct {
 	DiscoverySource  string
 	ExpectationMatch string
 	Since            *time.Time
-	// ReviewID narrows to one review; set only internally (GetListed),
+	// ReviewID narrows to one review; set only internally (listed),
 	// never from request parameters.
 	ReviewID uuid.UUID
 }
@@ -249,7 +249,12 @@ func (r *Repo) GetListed(ctx context.Context, reviewID uuid.UUID) (ListedReview,
 	if err != nil {
 		return ListedReview{}, fmt.Errorf("loading review: %w", err)
 	}
-	items, _, err := r.ListForTarget(ctx, targetID, uuid.Nil, ListFilter{ReviewID: reviewID}, SortNewest, nil, 1)
+	return r.listed(ctx, targetID, reviewID, uuid.Nil)
+}
+
+// listed is the listing's row for one published review of a target.
+func (r *Repo) listed(ctx context.Context, targetID, reviewID, viewer uuid.UUID) (ListedReview, error) {
+	items, _, err := r.ListForTarget(ctx, targetID, viewer, ListFilter{ReviewID: reviewID}, SortNewest, nil, 1)
 	if err != nil {
 		return ListedReview{}, err
 	}

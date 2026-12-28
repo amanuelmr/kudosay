@@ -1763,7 +1763,9 @@ export interface paths {
         };
         /**
          * Get one target by UUID or slug
-         * @description Unpublished targets are 404 except for moderators.
+         * @description Unpublished targets are 404 except for moderators. For a place merged
+         *     into a published one, the 404 carries the survivor's slug in
+         *     `error.details.merged_into_slug`.
          */
         get: {
             parameters: {
@@ -2119,6 +2121,8 @@ export interface paths {
         /**
          * Get one review (with criterion scores)
          * @description Non-published reviews are visible only to their author and moderators.
+         *     A published review also carries what the place's review listing shows
+         *     (reviewer name, photos, business response, helpful count).
          */
         get: {
             parameters: {
@@ -2138,7 +2142,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DataEnvelope"] & {
-                            data?: components["schemas"]["Review"];
+                            data?: components["schemas"]["ListedReview"];
                         };
                     };
                 };

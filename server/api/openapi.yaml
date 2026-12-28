@@ -934,7 +934,10 @@ paths:
     get:
       tags: [targets]
       summary: Get one target by UUID or slug
-      description: Unpublished targets are 404 except for moderators.
+      description: |
+        Unpublished targets are 404 except for moderators. For a place merged
+        into a published one, the 404 carries the survivor's slug in
+        `error.details.merged_into_slug`.
       parameters: [{$ref: '#/components/parameters/PathIDOrSlug'}]
       responses:
         '200':
@@ -1127,7 +1130,10 @@ paths:
     get:
       tags: [reviews]
       summary: Get one review (with criterion scores)
-      description: Non-published reviews are visible only to their author and moderators.
+      description: |
+        Non-published reviews are visible only to their author and moderators.
+        A published review also carries what the place's review listing shows
+        (reviewer name, photos, business response, helpful count).
       parameters: [{$ref: '#/components/parameters/PathID'}]
       responses:
         '200':
@@ -1138,7 +1144,7 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/DataEnvelope'
                   - properties:
-                      data: {$ref: '#/components/schemas/Review'}
+                      data: {$ref: '#/components/schemas/ListedReview'}
         '404': {$ref: '#/components/responses/NotFound'}
     put:
       tags: [reviews]
