@@ -5,8 +5,8 @@
   "build": {
     "base": {
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://adera.amanuel.work",
-        "EXPO_PUBLIC_WEB_BASE_URL": "https://adera.amanuel.work"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.kudosay.amanuel.work",
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://kudosay.amanuel.work"
       }
     },
     "development": {

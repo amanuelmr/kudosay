@@ -12,7 +12,8 @@ marked per release.
 | `preview` | APK, ARM only | Side-load to testers or share over Telegram. |
 | `production` | AAB | Google Play. EAS increments `versionCode` on every build (`appVersionSource: remote`). |
 
-Both release profiles point the app at `https://adera.amanuel.work`
+Both release profiles point the app at `https://api.kudosay.amanuel.work` and
+`https://kudosay.amanuel.work`
 (`EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_WEB_BASE_URL`). Without that the app
 would call the emulator-only `10.0.2.2`.
 
@@ -87,7 +88,7 @@ update from Play; plan that switch before it happens.
    If Play App Signing re-signs the app, also add the *app signing key*
    fingerprint from Play Console → Setup → App integrity (comma-separate
    both). Check it with
-   `curl https://adera.amanuel.work/.well-known/assetlinks.json`.
+   `curl https://kudosay.amanuel.work/.well-known/assetlinks.json`.
 4. **Play submission:** create a Google Play service account with release
    permissions and save its key as `mobile/play-service-account.json`
    (gitignored). The first upload of a new app must be done by hand in Play
@@ -118,5 +119,5 @@ update from Play; plan that switch before it happens.
 - Check the APK/AAB size from the EAS build page against the 25 MB budget.
   The one-file ARM APK is 26.5 MB at 1.0.0, just over it; one file per ABI
   (19–20 MB each) would fit, at the cost of a second download link.
-- Run Lighthouse on `https://adera.amanuel.work/t/<a real slug>` on a
+- Run Lighthouse on `https://kudosay.amanuel.work/t/<a real slug>` on a
   throttled mobile profile (docs/frontend-handoff.md §5).

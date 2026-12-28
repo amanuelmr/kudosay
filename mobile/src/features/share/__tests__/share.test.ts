@@ -11,8 +11,8 @@ jest.mock('@/lib/i18n', () => ({
 }));
 
 it('links to the public web pages, which App Links open in the app', () => {
-  expect(buildTargetLink('tomoca-piassa')).toBe('https://adera.amanuel.work/t/tomoca-piassa');
-  expect(buildReviewLink('0b7e…')).toBe('https://adera.amanuel.work/r/0b7e%E2%80%A6');
+  expect(buildTargetLink('tomoca-piassa')).toBe('https://kudosay.amanuel.work/t/tomoca-piassa');
+  expect(buildReviewLink('0b7e…')).toBe('https://kudosay.amanuel.work/r/0b7e%E2%80%A6');
 });
 
 it('only shares a rating the profile would show (3+ reviews)', () => {

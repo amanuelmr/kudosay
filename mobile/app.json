@@ -27,6 +27,16 @@
           "data": [
             {
               "scheme": "https",
+              "host": "kudosay.amanuel.work",
+              "pathPrefix": "/t/"
+            },
+            {
+              "scheme": "https",
+              "host": "kudosay.amanuel.work",
+              "pathPrefix": "/r/"
+            },
+            {
+              "scheme": "https",
               "host": "adera.amanuel.work",
               "pathPrefix": "/t/"
             },

@@ -3,13 +3,15 @@
 Short operating notes for one maintainer. Setup is in [deploy.md](deploy.md);
 breaches are in [incident-response.md](incident-response.md).
 
-Live: `https://adera.amanuel.work` (Render service `adera-api`, database on Neon).
+Live: the website is `https://kudosay.amanuel.work` (Vercel project `kudosay`, `web/`);
+the API is `https://api.kudosay.amanuel.work` (Render service `adera-api`, database
+on Neon).
 
 ## Deploy and roll back
 
 - **Deploy:** merge to `main`; Render deploys it. If nothing starts, use
   *Manual Deploy -> Deploy latest commit* and check the auto-deploy setting.
-- **Check:** `curl -s https://adera.amanuel.work/ready`, then read the deploy log.
+- **Check:** `curl -s https://api.kudosay.amanuel.work/ready`, then read the deploy log.
   A deploy that fails to start leaves the old instance serving.
 - **Roll back:** Render -> service -> *Events* -> *Rollback* on the last good
   deploy. A rollback turns auto-deploy off; turn it back on once `main` is
@@ -128,7 +130,7 @@ is not in the queue: report it yourself, or use the API.
 API fallback (get `data.tokens.access_token` by signing in):
 
 ```sh
-API=https://adera.amanuel.work/api/v1
+API=https://api.kudosay.amanuel.work/api/v1
 curl -s "$API/auth/login" -H 'Content-Type: application/json' \
   -d '{"identifier":"you@example.com","password":"..."}'
 AUTH="Authorization: Bearer $ADMIN_ACCESS_TOKEN"

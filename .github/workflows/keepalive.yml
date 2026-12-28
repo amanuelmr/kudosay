@@ -38,7 +38,7 @@ jobs:
           # takes 30-50s, and that is exactly the case worth waiting out.
           code=$(curl -sS -o /dev/null -w '%{http_code}' \
                    --max-time 90 --retry 2 --retry-delay 15 \
-                   https://adera.amanuel.work/health) || true
+                   https://api.kudosay.amanuel.work/health) || true
 
           echo "health -> ${code:-no response}"
           [ "$code" = "200" ] || { echo "::warning::health check returned ${code:-no response}"; exit 0; }
